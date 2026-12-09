@@ -1,0 +1,90 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Logo, PillLink } from "@/components/ui/brand";
+import { Cart, Close, Menu, Search } from "@/components/ui/icons";
+import { useCartCount, useSession } from "@/lib/session";
+
+const LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/prescriptions", label: "Prescriptions" },
+  { href: "/#delivery", label: "Delivery" },
+];
+
+function accountLink(role?: string) {
+  if (role === "ADMIN") return { href: "/admin", label: "Admin" };
+  if (role === "PHARMACIST") return { href: "/staff", label: "Staff desk" };
+  if (role === "CUSTOMER") return { href: "/account", label: "My account" };
+  return { href: "/login", label: "Log in" };
+}
+
+/** Floating white pill nav that sits inside the top slab of every public page (reference section 1). */
+export function SiteNav() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const { data: user } = useSession();
+  const count = useCartCount(user?.role === "CUSTOMER");
+  const account = accountLink(user?.role);
+  useEffect(() => setOpen(false), [path]);
+
+  const current = (href: string) => {
+    if (href.includes("#")) return undefined;
+    const on = href === "/" ? path === "/" : path.startsWith(href);
+    return on ? ("page" as const) : undefined;
+  };
+
+  return (
+    <nav className="site-nav" aria-label="Main">
+      <Logo />
+      <ul className="site-nav__links">
+        {LINKS.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} aria-current={current(l.href)}>
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="site-nav__end">
+        <Link href="/shop?focus=search" className="site-nav__icon" aria-label="Search medicines">
+          <Search />
+        </Link>
+        {(!user || user.role === "CUSTOMER") && (
+          <Link href="/cart" className="site-nav__icon" aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}>
+            <Cart />
+            {count > 0 && <span className="site-nav__count">{count}</span>}
+          </Link>
+        )}
+        <Link href={account.href} className="site-nav__account">
+          {account.label}
+        </Link>
+        <PillLink href="/shop" size="sm" className="site-nav__cta">
+          Shop now
+        </PillLink>
+        <button
+          type="button"
+          className="site-nav__icon site-nav__toggle"
+          aria-expanded={open}
+          aria-controls="site-nav-panel"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <Close /> : <Menu />}
+        </button>
+      </div>
+      <div id="site-nav-panel" className="site-nav__panel" data-open={open}>
+        <ul>
+          {[...LINKS, account].map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} aria-current={current(l.href)}>
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}

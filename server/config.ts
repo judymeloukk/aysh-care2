@@ -1,0 +1,48 @@
+/** All configuration comes from environment variables (no secrets in Git — web capstone 2.4). */
+import "dotenv/config";
+
+function required(name: string, fallbackForDev?: string): string {
+  const value = process.env[name];
+  if (value) return value;
+  if (process.env.NODE_ENV !== "production" && fallbackForDev !== undefined) return fallbackForDev;
+  throw new Error(`Missing environment variable ${name}`);
+}
+
+const isTest = process.env.NODE_ENV === "test";
+
+export const config = {
+  env: process.env.NODE_ENV ?? "development",
+  isProd: process.env.NODE_ENV === "production",
+  isTest,
+  port: Number(process.env.PORT ?? 3000),
+  baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
+  databaseUrl: isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"),
+  directUrl: process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
+  jwtSecret: required("JWT_SECRET", "dev-only-secret-change-me-dev-only-secret-change-me"),
+  fileKey: required("FILE_ENCRYPTION_KEY", "ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0xMjM0NTY="),
+  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
+  storageDriver: (process.env.STORAGE_DRIVER ?? "local") as "local" | "cloudinary",
+  cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",
+  notifier: (process.env.NOTIFIER ?? "outbox") as "outbox" | "smtp",
+  smtp: {
+    host: process.env.SMTP_HOST ?? "",
+    port: Number(process.env.SMTP_PORT ?? 587),
+    user: process.env.SMTP_USER ?? "",
+    password: process.env.SMTP_PASSWORD ?? "",
+    from: process.env.MAIL_FROM ?? "Aysh Care <no-reply@ayshcare.local>",
+  },
+  adminEmail: process.env.ADMIN_EMAIL ?? "admin@ayshcare.local",
+  timezone: "Africa/Cairo",
+  // Security values from the SRS.
+  accessTokenMinutes: 15,
+  idleTimeoutMinutes: 30, // FR-013: refresh token slides; unused for 30 minutes = logged out
+  refreshTokenDays: 7, // absolute limit of a refresh-token family
+  lockoutAttempts: 5, // FR-011
+  lockoutMinutes: 15, // FR-011
+  verifyTokenHours: 24, // FR-004
+  resetTokenMinutes: 30, // FR-012
+  prescriptionMaxBytes: 5 * 1024 * 1024, // FR-048
+  productImageMaxBytes: 2 * 1024 * 1024,
+};
+
+export type Config = typeof config;

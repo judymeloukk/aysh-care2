@@ -10,6 +10,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
+    // `||`, not `??`: .env.example ships DIRECT_URL empty for local development.
+    url: process.env["DIRECT_URL"] || process.env["DATABASE_URL"],
   },
 });

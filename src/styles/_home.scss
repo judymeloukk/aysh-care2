@@ -1,0 +1,547 @@
+// Home page sections, in reference order.
+
+// ---- 1-2. Hero slab ----
+.hero {
+  min-height: min(880px, calc(100svh - 24px));
+  display: flex;
+  flex-direction: column;
+}
+.hero__grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 545px);
+  gap: 40px;
+  align-items: center;
+  padding: 24px 24px 24px clamp(24px, 3vw, 40px);
+}
+.hero__copy {
+  max-width: 560px;
+  padding-block: 32px;
+  .tag {
+    margin-bottom: 28px;
+  }
+  .t-hero {
+    margin-bottom: 28px;
+  }
+  p {
+    max-width: 400px;
+    margin-bottom: 32px;
+    color: var(--on-ink-80);
+  }
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero__collage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 290px 290px;
+  gap: 8px;
+  align-self: stretch;
+  align-content: center;
+}
+.hero__tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--ink-2);
+  img {
+    object-fit: cover;
+  }
+}
+.hero__tile--wide {
+  grid-column: 1 / -1;
+}
+.hero__tile--sky {
+  background: var(--sky-soft);
+}
+.hero__slides {
+  position: absolute;
+  inset: 0;
+}
+.hero__slides img {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  &[data-active="true"] {
+    opacity: 1;
+  }
+}
+.hero__stats {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+.hero__stat {
+  width: 128px;
+  padding: 14px;
+  border-radius: var(--r-tile);
+  background: #fff;
+  color: var(--ink);
+  strong {
+    display: block;
+    margin-bottom: 6px;
+    font: 400 1.5rem/1 var(--display);
+    letter-spacing: -0.03em;
+  }
+  span {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--ink-80);
+  }
+}
+.hero__stat--sky {
+  background: var(--sky);
+}
+@media (max-width: 991.98px) {
+  .hero {
+    min-height: 0;
+  }
+  .hero__grid {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+  .hero__collage {
+    grid-template-rows: 240px 220px;
+  }
+}
+@media (max-width: 575.98px) {
+  .hero__grid {
+    padding: 16px;
+  }
+  .hero__collage {
+    grid-template-rows: 200px 180px;
+  }
+  .hero__stats {
+    position: static;
+    grid-column: 1 / -1;
+  }
+  .hero__stat {
+    flex: 1;
+    width: auto;
+  }
+}
+
+// ---- 3. Category strip ----
+.cats {
+  text-align: center;
+}
+.cats .marquee {
+  margin: 40px 0 28px;
+}
+.cat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 248px;
+  margin-right: 12px;
+  padding: 8px 20px 8px 8px;
+  border-radius: var(--r-tile);
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: left;
+  transition: background-color 0.2s;
+  &:hover {
+    background: var(--sky-tint);
+    color: var(--ink);
+  }
+  .cat-card__img {
+    position: relative;
+    flex: none;
+    width: 80px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    img {
+      object-fit: cover;
+    }
+  }
+  span {
+    font: 400 1.25rem/1.1 var(--display);
+    letter-spacing: -0.02em;
+  }
+}
+.link-u {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+// ---- 4. Sky section ----
+.sky {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(96px, 11vw, 150px);
+  background: linear-gradient(180deg, var(--page) 0%, #d6e5ff 22%, #c4d9ff 46%, var(--page) 100%);
+  text-align: center;
+}
+.sky__head {
+  position: relative;
+  z-index: 2;
+  .tag {
+    margin-bottom: 18px;
+  }
+}
+.sky__photo {
+  position: relative;
+  z-index: 1;
+  width: min(1100px, 100%);
+  aspect-ratio: 16 / 9;
+  margin: -40px auto 0;
+  // Fade all four edges so the people sit inside the sky instead of in a rectangle.
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 20%, #000 80%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 26%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  img {
+    object-fit: cover;
+    object-position: center 35%;
+  }
+}
+.sky__caption {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+@media (max-width: 575.98px) {
+  .sky__photo {
+    aspect-ratio: 4 / 5;
+    margin-top: 0;
+  }
+  .sky__caption {
+    white-space: normal;
+    width: calc(100% - 48px);
+  }
+}
+
+// ---- 5. Bento ----
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: -40px;
+  position: relative;
+  z-index: 4;
+}
+.bento__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 444px;
+  padding: 40px;
+  border-radius: var(--r-slab);
+  overflow: hidden;
+  text-align: center;
+  p {
+    color: var(--ink-80);
+    margin: 10px auto 0;
+    max-width: 300px;
+  }
+}
+.bento__card--lavender {
+  background: var(--lavender);
+  text-align: left;
+  p {
+    margin: auto 0 0;
+    max-width: 240px;
+    position: relative;
+    z-index: 2;
+  }
+}
+.bento__card--cream {
+  background: var(--cream);
+}
+.bento__card--mist {
+  background: var(--mist);
+}
+.bento__big {
+  font: 400 clamp(3rem, 2rem + 3vw, 4rem) / 1 var(--display);
+  letter-spacing: -0.05em;
+}
+.bento__spill {
+  position: absolute;
+  right: -40px;
+  top: 118px;
+  width: 70%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  transform: rotate(-4deg);
+  img {
+    object-fit: cover;
+  }
+}
+.bento__hold {
+  position: relative;
+  flex: 1;
+  margin: 24px -40px -40px;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 30%);
+  img {
+    object-fit: cover;
+    object-position: center 40%;
+  }
+}
+.bento__chat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+.bubble {
+  max-width: 230px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink-80);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.bubble--dots {
+  padding: 8px 12px;
+}
+.bento__avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  img {
+    object-fit: cover;
+    object-position: center 25%;
+  }
+}
+@media (max-width: 991.98px) {
+  .bento {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+  .bento__card {
+    min-height: 400px;
+    padding: 32px;
+  }
+}
+
+// ---- 6. Delivery slab (the reference's "locations" block) ----
+.places {
+  text-align: center;
+  padding: clamp(72px, 8vw, 112px) clamp(16px, 3vw, 40px) clamp(40px, 4vw, 56px);
+}
+.places__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 48px;
+  text-align: left;
+}
+.place {
+  display: flex;
+  flex-direction: column;
+}
+.place__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  overflow: hidden;
+  img {
+    object-fit: cover;
+  }
+}
+.place__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 24px;
+  border-radius: 0 0 var(--r-card) var(--r-card);
+  background: #fff;
+  color: var(--ink);
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 12px;
+    display: grid;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--ink-80);
+  }
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    margin-top: 1px;
+  }
+}
+.place__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+@media (max-width: 991.98px) {
+  .places__grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+}
+
+// ---- 7. Steps ----
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+.steps__photo {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  border-radius: var(--r-slab);
+  overflow: hidden;
+  img {
+    object-fit: cover;
+    object-position: center;
+  }
+}
+.steps__list {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 28px;
+  li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+  }
+  b {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #fff;
+    font: 500 0.875rem/1 var(--text);
+  }
+  h3 {
+    font: 500 1rem/1.3 var(--text);
+    margin: 2px 0 4px;
+  }
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-80);
+  }
+}
+@media (max-width: 991.98px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .steps__photo {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+// ---- 8. FAQ wall (replaces the reference's review wall: we never invent reviews) ----
+.faq {
+  text-align: center;
+}
+.faq__wall {
+  columns: 3 300px;
+  column-gap: 12px;
+  margin-top: 48px;
+  text-align: left;
+  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+}
+.faq__item {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  padding: 24px;
+  border-radius: var(--r-card);
+  background: #fff;
+  h3 {
+    font: 500 1rem/1.35 var(--text);
+    margin-bottom: 8px;
+  }
+  p {
+    margin: 0;
+    color: var(--ink-80);
+    font-size: 0.9375rem;
+  }
+}
+.faq__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--ink-80);
+}
+
+// ---- 9. Delivery CTA ----
+.cta {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(560px, 70vw, 760px);
+  padding: 48px 16px;
+  > img {
+    object-fit: cover;
+  }
+}
+.cta__card {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 100%);
+  padding: 32px 28px 28px;
+  border-radius: var(--r-slab);
+  background: #fff;
+  text-align: center;
+  .logo svg {
+    width: 34px;
+    height: 34px;
+  }
+  .t-sub {
+    font-size: 1.875rem;
+    margin: 18px 0 10px;
+  }
+  p {
+    color: var(--ink-80);
+    font-size: 0.875rem;
+    margin: 0 auto 20px;
+    max-width: 220px;
+  }
+}
+.cta__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 20px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  img {
+    object-fit: cover;
+  }
+}

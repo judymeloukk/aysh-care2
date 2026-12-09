@@ -1,0 +1,50 @@
+/**
+ * Production/dev entry point: one Node process, one HTTPS origin on Render.
+ *   Express (REST API /api/v1, health, media)  +  Socket.IO (/socket.io)  +  pg-boss jobs  +  Next.js (pages).
+ * Next.js is mounted as the catch-all handler (custom server), so cookies stay first-party and WebSockets
+ * share the origin.
+ */
+import { createServer } from "node:http";
+import next from "next";
+import { config } from "./config";
+import { createApp } from "./app";
+import { disconnect } from "./db";
+import { startJobs, stopJobs } from "./jobs/queue";
+import { attachRealtime } from "./realtime/socket";
+
+async function main() {
+  const dev = !config.isProd;
+  const nextApp = next({ dev, dir: process.cwd() });
+  const handle = nextApp.getRequestHandler();
+  await nextApp.prepare();
+
+  const app = createApp();
+  app.all("/{*splat}", (req, res) => handle(req, res));
+
+  const server = createServer(app);
+  attachRealtime(server);
+
+  try {
+    await startJobs();
+  } catch (err) {
+    console.error("Job queue did not start; e-mails will be sent directly.", err);
+  }
+
+  server.listen(config.port, () => {
+    console.log(`> Aysh Care on ${config.baseUrl} (port ${config.port}, ${config.env})`);
+  });
+
+  const shutdown = async () => {
+    server.close();
+    await stopJobs();
+    await disconnect();
+    process.exit(0);
+  };
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
