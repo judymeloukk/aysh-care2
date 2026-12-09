@@ -1,0 +1,311 @@
+// Aysh Care database (ERD-01, SRS v2.1 Section 12) — PostgreSQL.
+// Table and column names are the same as the SRS/ERD (snake_case via @@map/@map), so ERD-01 and the
+// table specifications stay valid. Changes from v2.1: role PHARMACIST added, refresh_tokens table added.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  PHARMACIST
+  ADMIN
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum OrderStatus {
+  PENDING
+  AWAITING_RX
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CARD
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PrescriptionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id               Int       @id @default(autoincrement()) @map("user_id")
+  fullName         String    @map("full_name") @db.VarChar(100)
+  email            String    @unique @db.VarChar(120)
+  passwordHash     String    @map("password_hash") @db.VarChar(255)
+  phone            String?   @db.VarChar(20)
+  role             Role      @default(CUSTOMER)
+  isActive         Boolean   @default(false) @map("is_active")
+  failedLoginCount Int       @default(0) @map("failed_login_count")
+  lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  tokens            AuthToken[]
+  refreshTokens     RefreshToken[]
+  addresses         Address[]
+  cart              Cart?
+  orders            Order[]
+  prescriptions     Prescription[]       @relation("PrescriptionOwner")
+  reviewed          Prescription[]       @relation("PrescriptionReviewer")
+  statusChanges     OrderStatusHistory[]
+  auditLogs         AuditLog[]
+
+  @@index([role, createdAt])
+  @@map("users")
+}
+
+model AuthToken {
+  id        Int       @id @default(autoincrement()) @map("token_id")
+  userId    Int       @map("user_id")
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  tokenType TokenType @map("token_type")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tokenHash, tokenType])
+  @@map("auth_tokens")
+}
+
+// Rotating refresh tokens for JWT sessions (web capstone 2.2). One row per issued token; a family id ties
+// rotations together so that reuse of an old token revokes the whole family.
+model RefreshToken {
+  id         Int       @id @default(autoincrement()) @map("refresh_id")
+  userId     Int       @map("user_id")
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(255)
+  familyId   String    @map("family_id") @db.VarChar(64)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  lastUsedAt DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  replacedBy Int?      @map("replaced_by")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Address {
+  id        Int     @id @default(autoincrement()) @map("address_id")
+  userId    Int     @map("user_id")
+  street    String  @db.VarChar(150)
+  city      String  @db.VarChar(60)
+  phone     String? @db.VarChar(20)
+  isDefault Boolean @default(false) @map("is_default")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement()) @map("category_id")
+  name        String    @unique @db.VarChar(80)
+  description String?   @db.VarChar(255)
+  imageUrl    String?   @map("image_url") @db.VarChar(255)
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id                   Int      @id @default(autoincrement()) @map("product_id")
+  categoryId           Int      @map("category_id")
+  name                 String   @db.VarChar(150)
+  manufacturer         String?  @db.VarChar(100)
+  description          String?
+  price                Decimal  @db.Decimal(10, 2)
+  dosageForm           String?  @map("dosage_form") @db.VarChar(40)
+  requiresPrescription Boolean  @default(false) @map("requires_prescription")
+  imageUrl             String?  @map("image_url") @db.VarChar(255)
+  isActive             Boolean  @default(true) @map("is_active")
+  category             Category @relation(fields: [categoryId], references: [id])
+
+  inventory  Inventory?
+  alerts     StockAlert[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([name])
+  @@index([manufacturer])
+  @@index([categoryId, isActive])
+  @@map("products")
+}
+
+model Inventory {
+  id              Int       @id @default(autoincrement()) @map("inventory_id")
+  productId       Int       @unique @map("product_id")
+  quantityInStock Int       @map("quantity_in_stock")
+  reorderLevel    Int       @default(10) @map("reorder_level")
+  expiryDate      DateTime? @map("expiry_date") @db.Date
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  product         Product   @relation(fields: [productId], references: [id])
+
+  @@map("inventory")
+}
+
+model StockAlert {
+  id         Int       @id @default(autoincrement()) @map("alert_id")
+  productId  Int       @map("product_id")
+  qtyAtAlert Int       @map("qty_at_alert")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  isResolved Boolean   @default(false) @map("is_resolved")
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(6)
+  product    Product   @relation(fields: [productId], references: [id])
+
+  @@index([isResolved, productId])
+  @@map("stock_alerts")
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement()) @map("cart_id")
+  userId    Int        @unique @map("user_id")
+  updatedAt DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement()) @map("cart_item_id")
+  cartId    Int     @map("cart_id")
+  productId Int     @map("product_id")
+  quantity  Int
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              Int           @id @default(autoincrement()) @map("order_id")
+  orderNumber     String        @unique @map("order_number") @db.VarChar(20)
+  userId          Int           @map("user_id")
+  orderDate       DateTime      @default(now()) @map("order_date") @db.Timestamptz(6)
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod @map("payment_method")
+  shippingAddress String        @map("shipping_address") @db.VarChar(255)
+  shippingPhone   String?       @map("shipping_phone") @db.VarChar(20)
+  subtotal        Decimal       @db.Decimal(10, 2)
+  deliveryFee     Decimal       @map("delivery_fee") @db.Decimal(8, 2)
+  totalAmount     Decimal       @map("total_amount") @db.Decimal(10, 2)
+  user            User          @relation(fields: [userId], references: [id])
+
+  items        OrderItem[]
+  history      OrderStatusHistory[]
+  payment      Payment?
+  prescription Prescription?
+
+  @@index([userId, orderDate])
+  @@index([status, orderDate])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement()) @map("order_item_id")
+  orderId   Int     @map("order_id")
+  productId Int     @map("product_id")
+  quantity  Int
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id        Int         @id @default(autoincrement()) @map("history_id")
+  orderId   Int         @map("order_id")
+  status    OrderStatus
+  changedBy Int?        @map("changed_by")
+  changedAt DateTime    @default(now()) @map("changed_at") @db.Timestamptz(6)
+  note      String?     @db.VarChar(255)
+  order     Order       @relation(fields: [orderId], references: [id])
+  user      User?       @relation(fields: [changedBy], references: [id])
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model Payment {
+  id             Int           @id @default(autoincrement()) @map("payment_id")
+  orderId        Int           @unique @map("order_id")
+  amount         Decimal       @db.Decimal(10, 2)
+  method         PaymentMethod
+  status         PaymentStatus
+  transactionRef String?       @map("transaction_ref") @db.VarChar(64)
+  paidAt         DateTime?     @map("paid_at") @db.Timestamptz(6)
+  order          Order         @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+model Prescription {
+  id           Int                @id @default(autoincrement()) @map("prescription_id")
+  orderId      Int                @unique @map("order_id")
+  userId       Int                @map("user_id")
+  fileUrl      String             @map("file_url") @db.VarChar(255)
+  originalName String?            @map("original_name") @db.VarChar(255)
+  contentType  String?            @map("content_type") @db.VarChar(100)
+  uploadedAt   DateTime           @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  status       PrescriptionStatus @default(PENDING)
+  reviewedBy   Int?               @map("reviewed_by")
+  reviewedAt   DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  reviewNote   String?            @map("review_note") @db.VarChar(255)
+  order        Order              @relation(fields: [orderId], references: [id])
+  user         User               @relation("PrescriptionOwner", fields: [userId], references: [id])
+  reviewer     User?              @relation("PrescriptionReviewer", fields: [reviewedBy], references: [id])
+
+  @@index([status, uploadedAt])
+  @@map("prescriptions")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement()) @map("log_id")
+  userId     Int?     @map("user_id")
+  entityType String   @map("entity_type") @db.VarChar(40)
+  entityId   Int?     @map("entity_id")
+  action     String   @db.VarChar(40)
+  oldValue   String?  @map("old_value")
+  newValue   String?  @map("new_value")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([entityType, createdAt])
+  @@map("audit_logs")
+}
+
+model Setting {
+  key         String   @id @map("setting_key") @db.VarChar(50)
+  value       String   @map("setting_value") @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("settings")
+}
