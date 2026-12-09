@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { Toaster } from "@/components/ui/toast";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +36,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <SmoothScroll />
       {children}
+      <Toaster />
     </QueryClientProvider>
   );
 }

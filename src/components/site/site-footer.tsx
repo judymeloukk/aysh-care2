@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { AddMe, Logo, LogoMark } from "@/components/ui/brand";
+import { STORE_FACTS } from "@/lib/store-facts";
+import { Logo, LogoMark } from "@/components/ui/brand";
 import { Chat, Lock, Mail, Phone, ShieldCheck, Truck } from "@/components/ui/icons";
 
 /** Dark footer slab with the giant clipped wordmark (reference section 10). */
@@ -55,7 +56,7 @@ export function SiteFooter() {
               <Link href="/orders">Your orders</Link>
             </li>
             <li>
-              Licence no. <AddMe>pharmacy licence number</AddMe>
+              Licence no. {STORE_FACTS.licenceNumber}
             </li>
           </ul>
         </div>
@@ -63,13 +64,13 @@ export function SiteFooter() {
           <h2>Reach us</h2>
           <ul>
             <li>
-              <Phone /> <AddMe>phone</AddMe>
+              <Phone /> <a href={`tel:${STORE_FACTS.phoneLink}`}>{STORE_FACTS.phone}</a>
             </li>
             <li>
-              <Chat /> <AddMe>WhatsApp</AddMe>
+              <Chat /> <a href={`https://wa.me/${STORE_FACTS.whatsappLink}`}>WhatsApp {STORE_FACTS.whatsapp}</a>
             </li>
             <li>
-              <Mail /> <AddMe>e-mail</AddMe>
+              <Mail /> <a href={`mailto:${STORE_FACTS.email}`}>{STORE_FACTS.email}</a>
             </li>
           </ul>
         </div>

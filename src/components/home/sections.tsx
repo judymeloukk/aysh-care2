@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AddMe, LogoMark, PillLink, Tag } from "@/components/ui/brand";
+import { STORE_FACTS } from "@/lib/store-facts";
+import { LogoMark, PillLink, Tag } from "@/components/ui/brand";
 import { Card, Check, Clock, File, Lock, ShieldCheck, Sparkle, Truck } from "@/components/ui/icons";
 import { egp } from "@/lib/format";
 import type { Category, StoreInfo } from "@/lib/types";
@@ -130,7 +131,7 @@ export function Places({ store }: { store: StoreInfo }) {
                 <ShieldCheck /> Prescription items wait for a pharmacist&apos;s approval
               </li>
               <li>
-                <Clock /> Delivery hours: <AddMe>delivery hours</AddMe>
+                <Clock /> Delivery hours: {STORE_FACTS.deliveryHours}
               </li>
             </ul>
             <div className="place__actions">
@@ -151,7 +152,7 @@ export function Places({ store }: { store: StoreInfo }) {
                 <Truck /> Free on orders from {egp(d.freeFrom)}
               </li>
               <li>
-                <Check /> Areas we cover: <AddMe>delivery areas</AddMe>
+                <Check /> Areas we cover: {STORE_FACTS.deliveryAreas}
               </li>
             </ul>
             <div className="place__actions">
