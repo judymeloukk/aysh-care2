@@ -852,6 +852,7 @@ textarea.field__control {
   }
   dd {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 }
 .done {
@@ -1286,7 +1287,7 @@ a.stat:hover {
   color: var(--ink-60);
 }
 .stat__value {
-  font: 400 2rem/1 var(--display);
+  font: 400 clamp(1.5rem, 1.1rem + 1vw, 2rem)/1.1 var(--display);
   letter-spacing: -0.02em;
 }
 .stat--alert .stat__value {

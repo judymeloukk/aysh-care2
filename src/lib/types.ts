@@ -97,7 +97,7 @@ export type OrderDetail = OrderRow & {
     reviewNote: string | null;
     reviewer: { fullName: string } | null;
   } | null;
-  nextStatus: OrderStatus[];
+  nextStatus: OrderStatus | null;
   canCancel: boolean;
 };
 

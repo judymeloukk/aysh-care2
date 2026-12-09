@@ -3,7 +3,7 @@ import type { OrderStatus, PaymentMethod } from "./types";
 /** "500.00" → "500 EGP", "42.50" → "42.50 EGP". Prices arrive from the API as decimal strings. */
 export function egp(value: string | number): string {
   const n = Number(value);
-  return `${Number.isInteger(n) ? n.toString() : n.toFixed(2)} EGP`;
+  return `${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} EGP`;
 }
 
 export function date(value: string | Date, withTime = false): string {
