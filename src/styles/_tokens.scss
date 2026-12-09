@@ -1,0 +1,38 @@
+// Design tokens: Midnight navy palette (team decision 2026-12-09), shapes and type scale taken from the reference.
+$ink: #0b1b33; // navy: dark slabs, text, primary buttons
+$ink-2: #13284a; // raised surface on navy
+$sky: #a9c8ff; // accent
+$sky-soft: #dce8ff; // active nav pill, soft tiles
+$sky-tint: #eef4ff;
+$lavender: #e3e1f6;
+$cream: #f7f1e3;
+$mist: #e4e7ec; // grey tile
+$page: #eef0f3; // page background
+$white: #ffffff;
+$danger: #b42318;
+$success: #1f7a4d;
+$warning: #9a6700;
+
+:root {
+  --ink: #{$ink};
+  --ink-2: #{$ink-2};
+  --ink-80: rgba(11, 27, 51, 0.8);
+  --ink-60: rgba(11, 27, 51, 0.62);
+  --ink-12: rgba(11, 27, 51, 0.12);
+  --sky: #{$sky};
+  --sky-soft: #{$sky-soft};
+  --sky-tint: #{$sky-tint};
+  --lavender: #{$lavender};
+  --cream: #{$cream};
+  --mist: #{$mist};
+  --page: #{$page};
+  --on-ink-80: rgba(255, 255, 255, 0.8);
+  --on-ink-60: rgba(255, 255, 255, 0.62);
+  --r-slab: 24px;
+  --r-card: 16px;
+  --r-tile: 12px;
+  --slab-inset: 12px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --display: var(--font-display), "Segoe UI", system-ui, sans-serif;
+  --text: var(--font-text), "Segoe UI", system-ui, sans-serif;
+}
