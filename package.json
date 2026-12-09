@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "tsx watch --clear-screen=false --ignore ./.next --ignore ./src server/index.ts",
     "build": "prisma generate && next build",
-    "start": "node --import tsx server/index.ts",
+    "start": "cross-env NODE_ENV=production node --import tsx server/index.ts",
     "db:start": "tsx scripts/dev-db.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
@@ -15,8 +16,7 @@
     "test": "cross-env NODE_ENV=test vitest run",
     "test:api": "cross-env NODE_ENV=test vitest run tests/api tests/unit",
     "test:ui": "cross-env NODE_ENV=test vitest run tests/ui",
-    "test:e2e": "playwright test",
-    "start:prod": "cross-env NODE_ENV=production node --import tsx server/index.ts"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

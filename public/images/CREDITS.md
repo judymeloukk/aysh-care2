@@ -18,7 +18,6 @@ All photos are from [Unsplash](https://unsplash.com) under the [Unsplash License
 | `catalog/skin.jpg` | Eveling Salazar | https://unsplash.com/photos/a-jar-of-white-cream-on-a-rock-VRnf9ErHwUE | 62 KB |
 | `catalog/stomach.jpg` | Sasun Bughdaryan | https://unsplash.com/photos/a-person-holding-their-stomach-in-pain-_cJT-w00-VE | 35 KB |
 | `catalog/vitamins.jpg` | Leohoho | https://unsplash.com/photos/brown-and-yellow-medication-tablets-DRchVK5apjw | 47 KB |
-| `home/bento-spill-alt.jpg` | Alexander Grey | https://unsplash.com/photos/shallow-focus-photography-of-prescription-bottle-with-capsules-FEPfs43yiPE | 149 KB |
 | `home/bento-spill.jpg` | Towfiqu barbhuiya | https://unsplash.com/photos/colorful-pills-spilling-from-orange-bottle-w8p9cQDLX7I | 37 KB |
 | `home/bento-vial.jpg` | Towfiqu barbhuiya | https://unsplash.com/photos/person-holding-white-plastic-bottle-cOH3j5lQDYo | 67 KB |
 | `home/cta-bag.jpg` | Lucrezia Carnelos | https://unsplash.com/photos/blue-and-brown-tote-bag-wQ9VuP_Njr4 | 183 KB |

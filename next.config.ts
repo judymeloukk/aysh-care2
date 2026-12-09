@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   sassOptions: {
     quietDeps: true,
     // Bootstrap 5.3 still uses @import and global Sass functions; silence those warnings from its sources.
-    silenceDeprecations: ["import", "global-builtin", "color-functions", "legacy-js-api"],
+    silenceDeprecations: ["import", "global-builtin", "color-functions", "legacy-js-api", "if-function"],
   },
   images: { formats: ["image/avif", "image/webp"] },
 };
