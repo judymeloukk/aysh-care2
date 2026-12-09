@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { useLive } from "@/lib/live";
 import { useLogout } from "@/lib/session";
@@ -38,10 +38,11 @@ function Frame({ role, name, children }: { role: string; name: string; children:
   const path = usePathname();
   const qc = useQueryClient();
   const logout = useLogout();
-  const [open, setOpen] = useState(false);
+  // The menu is open only on the page where it was opened, so it closes itself on navigation.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === path;
   const base = role === "ADMIN" ? "/admin" : "/staff";
   const dash = useQuery({ queryKey: ["dashboard", 30], queryFn: () => api<Dashboard>("/staff/dashboard?days=30"), refetchInterval: 120_000 });
-  useEffect(() => setOpen(false), [path]);
 
   const refresh = (...keys: string[]) => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   useLive(true, {
@@ -92,7 +93,7 @@ function Frame({ role, name, children }: { role: string; name: string; children:
       <aside className="desk__side" data-open={open}>
         <div className="desk__top">
           <Logo href={base} label="Aysh Care" />
-          <button type="button" className="btn-solid btn-solid--ghost btn-solid--sm desk__menu" style={{ color: "#fff" }} aria-expanded={open} onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"}>
+          <button type="button" className="btn-solid btn-solid--ghost btn-solid--sm desk__menu" style={{ color: "#fff" }} aria-expanded={open} onClick={() => setOpenAt(open ? null : path)} aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <Close /> : <Menu />}
           </button>
         </div>

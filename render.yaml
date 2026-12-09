@@ -1,0 +1,48 @@
+# Render blueprint: one Node web service (Express API + Socket.IO + jobs + Next.js pages).
+# The database is Neon (PostgreSQL) and pictures go to Cloudinary; their connection strings are entered in the
+# Render dashboard when the blueprint is applied (sync: false), never committed.
+services:
+  - type: web
+    name: aysh-care
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: BASE_URL
+        sync: false # e.g. https://aysh-care.onrender.com
+      - key: CORS_ORIGINS
+        sync: false # same as BASE_URL
+      - key: DATABASE_URL
+        sync: false # Neon pooled connection string
+      - key: DIRECT_URL
+        sync: false # Neon direct (non-pooled) connection string, for migrations and the job queue
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FILE_ENCRYPTION_KEY
+        sync: false # 32 random bytes in base64; keep a copy — without it prescription files cannot be read
+      - key: STORAGE_DRIVER
+        value: cloudinary
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: NOTIFIER
+        value: smtp
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false

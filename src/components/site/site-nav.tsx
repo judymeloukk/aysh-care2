@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Logo, PillLink } from "@/components/ui/brand";
 import { Cart, Close, Menu, Search } from "@/components/ui/icons";
 import { useCartCount, useSession } from "@/lib/session";
@@ -23,11 +23,12 @@ function accountLink(role?: string) {
 /** Floating white pill nav that sits inside the top slab of every public page (reference section 1). */
 export function SiteNav() {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
+  // The menu is open only on the page where it was opened, so it closes itself on navigation.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === path;
   const { data: user } = useSession();
   const count = useCartCount(user?.role === "CUSTOMER");
   const account = accountLink(user?.role);
-  useEffect(() => setOpen(false), [path]);
 
   const current = (href: string) => {
     if (href.includes("#")) return undefined;
@@ -69,7 +70,7 @@ export function SiteNav() {
           aria-expanded={open}
           aria-controls="site-nav-panel"
           aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setOpenAt(open ? null : path)}
         >
           {open ? <Close /> : <Menu />}
         </button>
