@@ -9,8 +9,12 @@ TypeScript app, REST API, three roles, real-time features, cloud deployment) and
 Flask version. The module names (MOD-01 to MOD-09), services, repositories and database tables stay the same, so
 the existing diagrams still map onto the code.
 
-> **Status (December 2026):** the backend and the home page are complete. The shop, product, cart, checkout, order
-> tracking, account, staff and admin pages are in progress. Automated tests, CI/CD and the live deployment come next.
+> **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
+> desk and the admin area all run on the REST API; 41 automated tests pass and CI runs on every push. The live
+> deployment waits for the team's Render, Neon and Cloudinary accounts (see [Deployment](#deployment)).
+>
+> Store contact details on the site (phone, WhatsApp, e-mail, delivery hours and areas, licence number) are
+> **sample values** in [`src/lib/store-facts.ts`](src/lib/store-facts.ts). Replace them before launch.
 
 ## Features
 
@@ -45,7 +49,9 @@ Roles are enforced on the server for every API route, not only hidden in the int
 - **Security:** bcrypt password hashing, JWT access cookie (15 min) with rotating refresh tokens and reuse
   detection, httpOnly cookies, helmet, CORS allowlist, Origin check against CSRF, rate limiting, input validation,
   parameterised queries
-- **Planned hosting:** Render (web service), Neon (managed PostgreSQL), Cloudinary (files)
+- **Charts:** Recharts on the staff dashboard (each chart also has a table view)
+- **Testing:** Vitest, Supertest, Testing Library; GitHub Actions CI
+- **Hosting:** Render (web service), Neon (managed PostgreSQL), Cloudinary (files)
 
 ## Architecture
 
@@ -131,7 +137,8 @@ In development, e-mails are not sent: they are written as `.eml` files to `var/o
 | `npm run db:seed` | Load demo data (only into an empty catalogue) |
 | `npm run db:reset` | Drop and recreate the database (destroys local data) |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Automated tests (being added) |
+| `npm test` | All automated tests (unit, API against `aysh_test`, UI) |
+| `npm run lint` | ESLint |
 
 ### Environment variables
 
@@ -146,6 +153,46 @@ All variables are documented in [`.env.example`](.env.example). The real `.env` 
 | `STORAGE_DRIVER`, `CLOUDINARY_URL` | `local` files or Cloudinary |
 | `NOTIFIER`, `SMTP_*`, `MAIL_FROM` | `outbox` files or real SMTP e-mail |
 
+## Testing
+
+```bash
+npm run db:start   # the tests use the aysh_test database from TEST_DATABASE_URL
+npm test
+```
+
+The test run applies the migrations to `aysh_test`, loads the demo seed if the catalogue is empty, and then runs
+41 tests named after the SE Phase-2 test cases (TC-01 … TC-62):
+
+| File | Covers |
+|---|---|
+| `tests/unit/rules.test.ts` | Bill and free delivery, order state machine (SM-01), password policy, card checks |
+| `tests/api/auth.test.ts` | Registration, verification, roles on every route, lockout, log-out, user deactivation, profile, addresses, data removal |
+| `tests/api/shop.test.ts` | Search and filters, hidden products, injection, cart limits, COD and card checkout, declined card, prescription upload / approve / reject with refund, privacy between customers, status workflow, cancellation, two buyers for the last unit, restock, audit, settings |
+| `tests/ui/components.test.tsx` | Bill display, accessible form errors, status labels, pagination |
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs type check, lint, tests and a production
+build on every push and pull request, with a PostgreSQL service container.
+
+## Deployment
+
+[`render.yaml`](render.yaml) is a Render blueprint for one Node web service (pages, API, Socket.IO and jobs in one
+process). To deploy:
+
+1. Create a Neon project and copy its pooled (`DATABASE_URL`) and direct (`DIRECT_URL`) connection strings.
+2. Create a Cloudinary account and copy its `CLOUDINARY_URL`.
+3. In Render choose **New → Blueprint**, pick this repository, and fill in the values the blueprint asks for
+   (`BASE_URL` and `CORS_ORIGINS` are the Render URL; `FILE_ENCRYPTION_KEY` as in Setup; SMTP details for e-mail).
+4. The build runs `prisma migrate deploy`. To load the demo catalogue and accounts once, run `npm run db:seed` on
+   your machine with `DATABASE_URL` set to the Neon direct connection string.
+
+The health check is `/api/health`. Secrets are entered in the Render dashboard and never committed.
+
+## Documentation
+
+- [`docs/openapi.yaml`](docs/openapi.yaml): OpenAPI 3.1 description of all API routes
+- [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md): where each SE Phase-2 diagram (IMPL-01, class diagrams V1–V3,
+  ERD-01, SD-01 … SD-12, SM-01, patterns) and test case lives in this code
+
 ## API overview
 
 All endpoints are under `/api/v1` and return JSON. Errors share one shape:
@@ -153,7 +200,7 @@ All endpoints are under `/api/v1` and return JSON. Errors share one shape:
 
 | Group | Examples |
 |---|---|
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me`, `GET /auth/session` |
 | Catalogue | `GET /store`, `/categories`, `/products?q=&category=&inStock=&rx=&sort=&page=`, `/products/:id` |
 | Customer | `GET/POST/PATCH/DELETE /cart…`, `POST /orders` (multipart, optional prescription), `GET /orders`, `POST /orders/:id/cancel`, `/account…` |
 | Staff | `GET /staff/dashboard`, `/staff/orders`, `POST /staff/orders/:id/status`, `/staff/prescriptions`, `POST /staff/orders/:id/prescription/approve\|reject`, `/staff/inventory` |
@@ -175,10 +222,12 @@ server/
   realtime/        Socket.IO
 src/
   app/             Next.js pages and layouts
-  components/      site, home and UI components
+  components/      site, home, shop, desk (staff/admin) and UI components
   lib/             API clients, session hooks, formatting
   styles/          design tokens, Bootstrap theme, components, motion
 public/images/     photos (see CREDITS.md)
+tests/             unit, API and UI tests
+docs/              OpenAPI and diagram traceability
 ```
 
 ## Credits

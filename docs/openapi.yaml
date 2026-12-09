@@ -432,7 +432,7 @@ paths:
       responses: { "200": { description: Page of orders } }
     post:
       tags: [Customer]
-      summary: Check out (UC-06, SD-05). Revalidates stock and prices, reserves stock in one transaction, takes payment.
+      summary: Check out (UC-06, SD-06, SD-07). Revalidates stock and prices, reserves stock in one transaction, takes payment.
       description: |
         Orders with a prescription-only product need a `prescription` file (JPG, PNG or PDF, max 5 MB) and start as
         AWAITING_RX (BR-1). Card details go to the payment gateway only; nothing but the last four digits is stored.
@@ -530,7 +530,7 @@ paths:
   /staff/orders/{id}/prescription/approve:
     post:
       tags: [Staff]
-      summary: Approve the prescription (UC-09, SD-07); the order becomes CONFIRMED
+      summary: Approve the prescription (UC-09, SD-08); the order becomes CONFIRMED
       parameters: [{ $ref: "#/components/parameters/Id" }]
       responses: { "200": { description: Order }, "409": { $ref: "#/components/responses/Conflict" } }
   /staff/orders/{id}/prescription/reject:
