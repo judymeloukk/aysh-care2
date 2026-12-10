@@ -127,7 +127,7 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
     scrollTween.current?.kill();
     wheel.focus = i;
     const r = reduced();
-    gsap.to(wheel, { detail: 1, duration: r ? 0 : 1.1, ease: "power3.inOut", overwrite: "auto" });
+    gsap.to(wheel, { detail: 1, duration: r ? 0 : 1.5, ease: "power2.inOut", overwrite: "auto" });
     gsap.to(shapeRef.current, { opacity: 0, y: "12%", duration: r ? 0 : 0.7, ease: "power2.in", overwrite: "auto" });
     gsap.to(barRef.current, { opacity: 0, y: 14, duration: r ? 0 : 0.4, ease: "power2.in", overwrite: "auto" });
     gsap.to(pillRef.current, { autoAlpha: 0, duration: 0.2, overwrite: "auto" });
@@ -303,7 +303,7 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
     const panel = detailRef.current!;
     const r = reduced();
     const tl = gsap
-      .timeline({ delay: r ? 0 : 0.35 })
+      .timeline({ delay: r ? 0 : 0.8 })
       .fromTo(stageRef.current!.querySelectorAll(".skin-detail__line > span"), { yPercent: 110 }, { yPercent: 0, duration: r ? 0 : 0.95, ease: "power3.out", stagger: 0.08 })
       .fromTo(panel.querySelectorAll("[data-detail-fade]"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: r ? 0 : 0.6, ease: "power2.out", stagger: 0.07 }, r ? 0 : 0.35);
     closeRef.current?.focus({ preventScroll: true });

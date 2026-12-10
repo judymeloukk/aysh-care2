@@ -44,7 +44,7 @@ export class SkinCareWheel {
   private clock = new THREE.Clock();
   private frameId = 0;
   private running = false;
-  private view = { w: 1, h: 1, size: 1, gap: 1, radius: 1, centerY: 0, narrow: false };
+  private view = { w: 1, h: 1, size: 1, gap: 1, radius: 1, centerY: 0, narrow: false, aspect: 1 };
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -108,7 +108,8 @@ export class SkinCareWheel {
   /** Matches the drawing buffer and the wheel geometry to the stage size (CSS pixels). */
   resize(width: number, height: number) {
     if (!width || !height) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // At most 2x, and 1.5x on phones (their GPUs fill many more pixels per CSS pixel).
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2));
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
@@ -125,7 +126,7 @@ export class SkinCareWheel {
     const size = Math.min(0.46 * h, (narrow ? 0.68 : 0.62) * w);
     // Neighbours a quarter of the width away on desktop; on phones they sit half off the edges of the screen.
     const gap = narrow ? 0.5 * w : Math.max(0.27 * w, size * 0.95);
-    this.view = { w, h, size, gap, radius: gap / Math.sin(STEP), centerY: (narrow ? 0.12 : 0.03) * h, narrow };
+    this.view = { w, h, size, gap, radius: gap / Math.sin(STEP), centerY: (narrow ? 0.12 : 0.03) * h, narrow, aspect: w / h };
   }
 
   start() {
@@ -171,7 +172,7 @@ export class SkinCareWheel {
 
   private render() {
     const t = this.clock.getElapsedTime();
-    const { h, size, radius, centerY, narrow } = this.view;
+    const { h, size, radius, centerY, narrow, aspect } = this.view;
     const d = ease(Math.min(1, Math.max(0, this.detail)));
     this.items.forEach((it, i) => {
       const o = this.offset(i);
@@ -185,12 +186,15 @@ export class SkinCareWheel {
       // Turned away while entering, then a slight turn while travelling along the wheel, plus a slow idle sway.
       let yaw = (1 - p) * Math.PI + o * 0.55 + (this.still ? 0 : Math.sin(t * 0.6 + i * 1.7) * 0.07);
       if (i === this.focus) {
-        // Detail view: the product moves under the title and grows. On phones it stays above the buy panel instead.
+        // Detail view (reference frames 474-496): the product straightens, turns once and moves down while growing,
+        // then settles large at the bottom centre, cut off by the bottom edge, in front of its title. The wider the
+        // stage, the larger it gets (it must stay clear of the buy panel). On phones it stays above the buy panel.
+        const grow = narrow ? -0.12 : 0.15 + 0.4 * Math.min(1, Math.max(0, (aspect - 1.2) / 0.6));
         x *= 1 - d;
-        y += ((narrow ? 0.07 : -0.17) * h - y) * d;
-        scale *= 1 + (narrow ? -0.12 : 0.3) * d;
+        y += ((narrow ? 0.07 : -0.36) * h - y) * d;
+        scale *= 1 + grow * d;
         tilt *= 1 - d;
-        yaw += d * (this.still ? 0 : Math.sin(t * 0.45) * 0.22);
+        yaw += this.still ? 0 : Math.sin(d * Math.PI) * 0.9 + d * Math.sin(t * 0.45) * 0.18;
       } else {
         y -= d * 0.35 * h;
       }
