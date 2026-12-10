@@ -7,6 +7,10 @@
  * up a little (a few pixels); flakes beside it fall past, and nothing is ever drawn through a product. The piles belong
  * to their element, so they scroll with it, and they are cleared when the page changes.
  *
+ * Snow also gathers at the bottom of the screen in soft, uneven mounds that grow slowly up to a small cap (22 px, 10 px on
+ * phones) and slowly melt. Wherever a button, link, text, picture or the 3D view sits on the bottom edge, the snow there
+ * melts away within a second, so it never covers anything to read or click; on a page change it all melts.
+ *
  * One canvas at device-pixel ratio 1 over the page, `pointer-events: none`. An element marked `data-snow-host` (the
  * Skin Care stage) gets its own canvas inside it, so the snow there falls behind the 3D products drawn above it.
  */
@@ -34,6 +38,25 @@ type Solid = { el: Element; r: DOMRect };
 type Host = { el: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 
 const BIN = 6; // px of card width per pile column
+const GROUND_BIN = 8; // px of screen width per column of the snow at the bottom
+/** What the snow at the bottom must never cover, besides lines of text. */
+const KEEP_CLEAR = "a, button, input, select, textarea, label, summary, [role='button'], [role='link'], img, svg, video, canvas, iframe";
+const range = typeof document !== "undefined" ? document.createRange() : null;
+
+/** Whether the element at a point on the bottom edge is something to click, a picture, or has a line of text within
+ *  the band [top, bottom] near x. */
+function keepClear(el: Element | null, x: number, top: number, bottom: number) {
+  if (!el || el === document.body || el === document.documentElement) return false;
+  if (el.closest(KEEP_CLEAR)) return true;
+  for (const n of el.childNodes) {
+    if (n.nodeType !== Node.TEXT_NODE || !n.textContent?.trim() || !range) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      if (r.bottom > top && r.top < bottom && r.left - 3 * GROUND_BIN < x && r.right + 3 * GROUND_BIN > x) return true;
+    }
+  }
+  return false;
+}
 
 /** A soft round flake: white centre, blurred edge and a faint navy rim so it still shows on the white pages. */
 function sprite(soft: boolean) {
@@ -95,6 +118,14 @@ export function startSnow() {
 
   const phone = () => W < 768;
 
+  // Snow at the bottom of the screen: height per column, a fixed random cap per column (so the mounds are uneven) and
+  // the columns where something to read or click sits on the bottom edge.
+  let ground = new Float32Array(0);
+  let groundCap = new Float32Array(0);
+  let clearCols = new Uint8Array(0);
+  let meltAll = 0; // seconds of quick melting left after a page change
+  const groundMax = () => (phone() ? 10 : 22);
+
   function flake(atTop: boolean): Flake {
     const base = Math.min(W, 1440);
     const t = Math.random();
@@ -119,6 +150,20 @@ export function startSnow() {
     H = window.innerHeight;
     main.width = W;
     main.height = H;
+    const cols = Math.ceil(W / GROUND_BIN) + 1;
+    if (ground.length !== cols) {
+      ground = new Float32Array(cols);
+      groundCap = new Float32Array(cols);
+      clearCols = new Uint8Array(cols);
+      // Smooth random ups and downs: a few overlapping waves of random length.
+      const waves = Array.from({ length: 4 }, () => ({ k: 0.02 + Math.random() * 0.12, p: Math.random() * 6.3, a: 0.5 + Math.random() }));
+      const sum = waves.reduce((t, w) => t + w.a, 0);
+      for (let i = 0; i < cols; i++) {
+        const v = waves.reduce((t, w) => t + w.a * Math.sin(i * w.k + w.p), 0) / sum; // -1..1
+        groundCap[i] = 0.45 + 0.55 * (0.5 + 0.5 * v);
+      }
+      probe();
+    }
     const count = phone() ? 22 : 40;
     if (flakes.length > count) flakes.length = count;
     while (flakes.length < count) flakes.push(flake(false));
@@ -198,6 +243,90 @@ export function startSnow() {
     ctx.fill();
   }
 
+  /** Look along the bottom edge for anything the snow must not cover (every third column, spread to its neighbours). */
+  function probe() {
+    const n = ground.length;
+    clearCols.fill(0);
+    for (let i = 1; i < n; i += 3) {
+      const x = Math.min(W - 1, i * GROUND_BIN);
+      const top = H - groundMax() - 4;
+      if (keepClear(document.elementFromPoint(x, H - 3), x, top, H) || keepClear(document.elementFromPoint(x, H - groundMax()), x, top, H)) {
+        for (let j = i - 2; j <= i + 2; j++) if (j >= 0 && j < n) clearCols[j] = 1;
+      }
+    }
+  }
+  let probeTimer = 0;
+  const probeSoon = () => {
+    if (probeTimer) return;
+    probeTimer = window.setTimeout(() => {
+      probeTimer = 0;
+      probe();
+    }, 150);
+  };
+  const probeEvery = window.setInterval(probe, 700);
+  window.addEventListener("scroll", probeSoon, { passive: true });
+
+  function groundAt(x: number) {
+    const i = Math.max(0, Math.min(ground.length - 1, Math.round(x / GROUND_BIN)));
+    return ground[i];
+  }
+
+  /** A flake reaching the bottom: it adds a small rounded clump of random width around where it lands. */
+  function settle(f: Flake) {
+    const c = f.x / GROUND_BIN;
+    const w = 1.2 + Math.random() * 3;
+    const amp = Math.min(f.d, 9) * (0.1 + Math.random() * 0.15);
+    const max = groundMax();
+    for (let i = Math.max(0, Math.floor(c - 2 * w)); i <= Math.min(ground.length - 1, Math.ceil(c + 2 * w)); i++) {
+      if (clearCols[i]) continue;
+      const k = Math.exp(-(((i - c) / w) ** 2));
+      ground[i] = Math.min(max * groundCap[i], ground[i] + amp * k);
+    }
+  }
+
+  function melt(dt: number) {
+    const max = groundMax();
+    for (let i = 0; i < ground.length; i++) {
+      if (ground[i] <= 0) continue;
+      const rate = clearCols[i] ? 30 : meltAll > 0 ? 25 : 0.2 + 0.8 * (ground[i] / max) ** 2;
+      ground[i] = Math.max(0, ground[i] - rate * dt);
+    }
+    meltAll = Math.max(0, meltAll - dt);
+  }
+
+  /** The snow at the bottom: one smooth white outline over the columns, a little bluer at the foot. */
+  function drawGround() {
+    const n = ground.length;
+    let any = false;
+    for (let i = 0; i < n; i++) if (ground[i] > 0.3) any = true;
+    if (!any) return;
+    const h = (i: number) => (ground[i - 1] ?? ground[i]) * 0.25 + ground[i] * 0.5 + (ground[i + 1] ?? ground[i]) * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    let px = 0;
+    let py = H - h(0);
+    ctx.lineTo(px, py);
+    for (let i = 1; i < n; i++) {
+      const x = i * GROUND_BIN;
+      const y = H - h(i);
+      ctx.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2);
+      px = x;
+      py = y;
+    }
+    ctx.lineTo(px, py);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, H - groundMax(), 0, H);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#e6efff");
+    ctx.fillStyle = grad;
+    ctx.shadowColor = `rgba(${NAVY},0.28)`;
+    ctx.shadowBlur = 5;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+  }
+
   function draw(g: CanvasRenderingContext2D, f: Flake) {
     const s = f.d * 1.7;
     g.globalAlpha = f.a;
@@ -231,6 +360,12 @@ export function startSnow() {
         continue;
       }
       const after = f.y + f.d * 0.3;
+      const col = Math.round(f.x / GROUND_BIN);
+      if (after >= H - groundAt(f.x) && f.x >= 0 && f.x < W && !clearCols[col]) {
+        settle(f);
+        Object.assign(f, flake(true));
+        continue;
+      }
       for (const { el, r } of solids) {
         if (f.x < r.left || f.x > r.right) continue;
         if (before <= r.top && after >= r.top) {
@@ -245,6 +380,7 @@ export function startSnow() {
       }
     }
 
+    melt(dt);
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.beginPath();
@@ -273,6 +409,7 @@ export function startSnow() {
     }
     ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
+    drawGround();
 
     if (host && hr && hr.bottom > 0 && hr.top < H) {
       const w = Math.round(hr.width);
@@ -298,14 +435,19 @@ export function startSnow() {
   raf = requestAnimationFrame(frame);
 
   return {
-    /** A new page: forget the old piles and look for the new page's products. */
+    /** A new page: forget the old piles, melt the snow at the bottom and look for the new page's products. */
     clear() {
       piles.clear();
+      meltAll = 1.2;
       scan();
+      probeSoon();
     },
     stop() {
       cancelAnimationFrame(raf);
       window.clearTimeout(scanTimer);
+      window.clearTimeout(probeTimer);
+      window.clearInterval(probeEvery);
+      window.removeEventListener("scroll", probeSoon);
       mo.disconnect();
       io.disconnect();
       main.remove();
