@@ -56,7 +56,7 @@ export function SkySection() {
         </h2>
       </div>
       <div className="sky__photo" data-sky-photo>
-        <Image src="/images/home/sky.jpg" alt="Two friends hugging and laughing in a sunny field" fill sizes="(max-width: 1100px) 100vw, 1100px" />
+        <Image src="/images/home/doorstep-delivery.webp" alt="A smiling woman at her front door receiving a pharmacy bag from a courier" fill sizes="(max-width: 1100px) 100vw, 1100px" />
       </div>
       <p className="sky__caption">Order in minutes, then follow every step live</p>
     </section>
@@ -79,7 +79,7 @@ export function Bento({ store }: { store: StoreInfo }) {
           <h3 className="t-card">Stock you can see</h3>
           <p>Every product shows live stock, so you know before you order. Up to {store.delivery.maxQtyPerProduct} of each item per order.</p>
           <div className="bento__hold">
-            <Image src="/images/home/bento-vial.jpg" alt="A gloved hand holding a small medicine bottle" fill sizes="(max-width: 991px) 100vw, 400px" />
+            <Image src="/images/home/stockroom.webp" alt="Pharmacy shelves stocked with boxes of medicine" fill sizes="(max-width: 991px) 100vw, 400px" />
           </div>
         </article>
         <article className="bento__card bento__card--mist" data-reveal data-chat>
@@ -143,7 +143,7 @@ export function Places({ store }: { store: StoreInfo }) {
         </article>
         <article className="place" data-reveal>
           <div className="place__img">
-            <Image src="/images/home/tile-jar.jpg" alt="An amber medicine bottle on a counter" fill sizes="(max-width: 991px) 100vw, 380px" />
+            <Image src="/images/home/counter-packing.webp" alt="A pharmacist packing a customer's order into a paper bag" fill sizes="(max-width: 991px) 100vw, 380px" className="place__photo--packing" />
           </div>
           <div className="place__body">
             <h3 className="t-card">{egp(d.fee)} delivery</h3>
@@ -164,7 +164,7 @@ export function Places({ store }: { store: StoreInfo }) {
         </article>
         <article className="place" data-reveal>
           <div className="place__img">
-            <Image src="/images/home/hero-1.jpg" alt="A pharmacist picking a box from the shelves" fill sizes="(max-width: 991px) 100vw, 380px" />
+            <Image src="/images/home/checkout-scan.webp" alt="A medicine box being scanned at the pharmacy till" fill sizes="(max-width: 991px) 100vw, 380px" />
           </div>
           <div className="place__body">
             <h3 className="t-card">Pay your way</h3>
@@ -292,7 +292,7 @@ export function DeliveryCta() {
         </h2>
         <p>Medicines and daily care, brought to your door.</p>
         <div className="cta__img">
-          <Image src="/images/catalog/form-capsule.jpg" alt="" fill sizes="300px" />
+          <Image src="/images/home/blister-packs.webp" alt="" fill sizes="300px" />
         </div>
         <PillLink href="/shop" className="w-100 justify-content-between">
           Start shopping

@@ -82,7 +82,7 @@ export function SiteFooter() {
           Prices and stock can change.
         </p>
         <p className="mb-0">
-          Aysh Care, a student project ({new Date().getFullYear()}). Photos from Unsplash, see <Link href="/credits">credits</Link>.
+          Aysh Care, a student project ({new Date().getFullYear()}). Photos from Unsplash and the team, see <Link href="/credits">credits</Link>.
         </p>
       </div>
       <div className="site-footer__mark" aria-hidden="true">

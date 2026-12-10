@@ -1,6 +1,6 @@
 # Image credits
 
-All photos are from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license) (free to use, attribution appreciated). Downloaded and resized on 2026-12-09. No photos, illustrations or copy were taken from the reference site.
+Photos in the first table are from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license) (free to use, attribution appreciated), downloaded and resized on 2026-12-09. Photos in the second table were supplied by the team on 2026-12-10. No photos, illustrations or copy were taken from the reference site.
 
 | File | Photographer | Source | Size |
 |---|---|---|---|
@@ -19,12 +19,25 @@ All photos are from [Unsplash](https://unsplash.com) under the [Unsplash License
 | `catalog/stomach.jpg` | Sasun Bughdaryan | https://unsplash.com/photos/a-person-holding-their-stomach-in-pain-_cJT-w00-VE | 35 KB |
 | `catalog/vitamins.jpg` | Leohoho | https://unsplash.com/photos/brown-and-yellow-medication-tablets-DRchVK5apjw | 47 KB |
 | `home/bento-spill.jpg` | Towfiqu barbhuiya | https://unsplash.com/photos/colorful-pills-spilling-from-orange-bottle-w8p9cQDLX7I | 37 KB |
-| `home/bento-vial.jpg` | Towfiqu barbhuiya | https://unsplash.com/photos/person-holding-white-plastic-bottle-cOH3j5lQDYo | 67 KB |
 | `home/cta-bag.jpg` | Lucrezia Carnelos | https://unsplash.com/photos/blue-and-brown-tote-bag-wQ9VuP_Njr4 | 183 KB |
 | `home/hero-1.jpg` | National Cancer Institute | https://unsplash.com/photos/pharmacist-reaching-for-medication-on-shelf-byGTytEGjBo | 179 KB |
 | `home/hero-2.jpg` | National Cancer Institute | https://unsplash.com/photos/pharmacist-showing-pill-bottle-to-woman-NNpo-liY5aU | 353 KB |
 | `home/hero-3.jpg` | Eben Kassaye | https://unsplash.com/photos/a-woman-holding-a-stethoscope-in-her-right-hand-Z7TAIOQgjWA | 217 KB |
-| `home/sky.jpg` | Joshua Koblin | https://unsplash.com/photos/two-happy-women-hugging-in-a-grassy-field-oAbvkTcystE | 148 KB |
 | `home/steps-paper.jpg` | 2H Media | https://unsplash.com/photos/a-wooden-table-topped-with-papers-and-a-pen-VnK5iT01HYQ | 137 KB |
 | `home/tile-hand.jpg` | Ksenia Yakovleva | https://unsplash.com/photos/colorful-pills-in-open-palm-YT6COuf1gY0 | 70 KB |
-| `home/tile-jar.jpg` | NutraSeller Manufacturing | https://unsplash.com/photos/amber-bottle-with-white-label-on-counter-78MSOwXof1M | 47 KB |
+
+## Supplied by the team (2026-12-10)
+
+Converted to WebP (max 2000 px wide). **Source and licence still to be confirmed by the team before the site is public.**
+If any of these are stock photos, record the provider and licence here, or replace them.
+
+| File | Shows | Used in | Source | Size |
+|---|---|---|---|---|
+| `home/pharmacist-advice.webp` | Pharmacist explaining a box to a customer | Home hero slideshow | To be confirmed | 104 KB |
+| `home/shelf-check.webp` | Pharmacist facing the shelves | Home hero slideshow | To be confirmed | 33 KB |
+| `home/capsules-blue.webp` | Navy and white capsules on pale blue | Home hero tile | To be confirmed | 11 KB |
+| `home/doorstep-delivery.webp` | Courier handing a pharmacy bag at a front door | "Care that comes to you" | To be confirmed | 79 KB |
+| `home/stockroom.webp` | Stocked pharmacy shelves | Bento "Stock you can see" | To be confirmed | 75 KB |
+| `home/counter-packing.webp` | Pharmacist packing an order at the counter | Delivery card | To be confirmed | 164 KB |
+| `home/checkout-scan.webp` | Medicine box scanned at the till | "Pay your way" card | To be confirmed | 47 KB |
+| `home/blister-packs.webp` | Assorted blister packs | Delivery call to action | To be confirmed | 94 KB |
