@@ -33,8 +33,8 @@ export type ProductDto = ReturnType<typeof toProductDto>;
 export class CatalogService {
   private products = new ProductRepository(db());
 
-  async categories() {
-    const rows = await this.products.categories();
+  async categories({ includeSkinCareLine = false } = {}) {
+    const rows = await this.products.categories({ includeSkinCareLine });
     return rows.map((c) => ({ id: c.id, name: c.name, description: c.description, imageUrl: c.imageUrl, productCount: c._count.products }));
   }
 

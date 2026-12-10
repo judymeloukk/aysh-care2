@@ -41,9 +41,10 @@ export interface SearchFilters {
 export class ProductRepository {
   constructor(private readonly db: Tx) {}
 
-  categories() {
+  /** Medicine categories for the shop; `includeSkinCareLine` adds the skin care line (admin screens). */
+  categories({ includeSkinCareLine = false } = {}) {
     return this.db.category.findMany({
-      where: { name: { not: SKIN_CARE_LINE } },
+      where: includeSkinCareLine ? undefined : { name: { not: SKIN_CARE_LINE } },
       orderBy: { name: "asc" },
       include: { _count: { select: { products: { where: { isActive: true } } } } },
     });

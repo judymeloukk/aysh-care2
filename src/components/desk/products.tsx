@@ -13,8 +13,9 @@ import { toast } from "@/components/ui/toast";
 import { ProductImage } from "@/components/shop/product-card";
 import { DeskTitle } from "./shell";
 
+/** Every category for the admin screens, the skin care line included (the shop's /categories leaves it out). */
 export function useCategories() {
-  return useQuery({ queryKey: ["categories"], queryFn: () => api<{ items: Category[] }>("/categories") });
+  return useQuery({ queryKey: ["admin-categories"], queryFn: () => api<{ items: Category[] }>("/admin/categories") });
 }
 
 export function ProductsDesk() {

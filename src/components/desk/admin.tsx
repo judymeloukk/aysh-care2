@@ -20,7 +20,7 @@ export function CategoriesDesk() {
   const cats = useCategories();
   const [editing, setEditing] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const reload = () => qc.invalidateQueries({ queryKey: ["categories"] });
+  const reload = () => qc.invalidateQueries({ queryKey: ["admin-categories"] });
   const add = useSubmit((d) => api("/admin/categories", { method: "POST", json: formObject(d) }), () => {
     reload();
     toast("Category added.", "ok");
