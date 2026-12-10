@@ -14,6 +14,7 @@
 .page-head__body {
   margin-top: clamp(32px, 5vw, 64px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr); // may be narrower than the search field's natural width (375 px phones)
   gap: 16px;
 }
 .page-head__eyebrow {
