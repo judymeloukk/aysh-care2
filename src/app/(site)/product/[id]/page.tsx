@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
         </nav>
         <article className="pdp">
           <div className="pdp__media">
-            <ProductImage src={p.imageUrl} alt={`${p.name}${p.dosageForm ? `, ${p.dosageForm}` : ""}`} />
+            <ProductImage src={p.imageUrl} alt={`${p.name}${p.dosageForm ? `, ${p.dosageForm}` : ""}`} sizes="(max-width: 991.98px) 92vw, 560px" />
             {p.requiresPrescription && <span className="pcard__rx">Prescription</span>}
           </div>
           <div className="pdp__info">

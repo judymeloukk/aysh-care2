@@ -62,7 +62,7 @@ export function CartScreen() {
         <ul className="lines">
           {c.lines.map((l) => (
             <li key={l.productId} className={`line${l.problem ? " line--problem" : ""}`} aria-busy={busy === l.productId}>
-              <ProductImage src={l.imageUrl} alt="" className="line__img" />
+              <ProductImage src={l.imageUrl} alt="" className="line__img" sizes="72px" />
               <div className="line__main">
                 <Link href={`/product/${l.productId}`} className="line__name">
                   {l.name}

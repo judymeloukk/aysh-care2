@@ -1,12 +1,19 @@
+import Image from "next/image";
 import Link from "next/link";
 import { egp } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { AddToCart } from "./add-to-cart";
 
-export function ProductImage({ src, alt, className }: { src: string | null; alt: string; className?: string }) {
-  // Product pictures may come from the seed (local) or from Cloudinary uploads, so a plain lazy <img> is used.
+/** Default rendered width of a catalogue card picture; pages that show it larger pass their own `sizes`. */
+const CARD_SIZES = "(max-width: 575.98px) 92vw, (max-width: 991.98px) 45vw, 360px";
+
+export function ProductImage({ src, alt, className, sizes = CARD_SIZES }: { src: string | null; alt: string; className?: string; sizes?: string }) {
+  const url = src || "/images/catalog/form-tablet.jpg";
+  // Seeded pack shots live in /public (960x720 WebP): let Next.js serve them resized as AVIF/WebP.
+  if (url.startsWith("/")) return <Image src={url} alt={alt} className={className} width={960} height={720} sizes={sizes} />;
+  // Pictures uploaded by staff come from Cloudinary, which already serves optimised files, so a plain lazy <img> is used.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src || "/images/catalog/form-tablet.jpg"} alt={alt} className={className} loading="lazy" decoding="async" />;
+  return <img src={url} alt={alt} className={className} loading="lazy" decoding="async" />;
 }
 
 /** Catalogue card (FR-019): name, form, price, availability, Rx flag, add to cart. */

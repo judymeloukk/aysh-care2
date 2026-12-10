@@ -664,7 +664,8 @@ textarea.field__control {
   img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    // Pack shots on white: show the whole pack in the square frame.
+    object-fit: contain;
   }
 }
 .pdp__info {
@@ -747,7 +748,8 @@ textarea.field__control {
   width: 72px;
   height: 72px;
   border-radius: 12px;
-  object-fit: cover;
+  background: #fff;
+  object-fit: contain;
 }
 .line__main {
   display: grid;

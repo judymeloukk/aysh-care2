@@ -201,7 +201,7 @@ export function ProductForm({ id }: { id?: number }) {
         </label>
         <div className="field-row">
           <Field label="Picture" name="image" type="file" accept="image/jpeg,image/png,image/webp" error={fe.image} hint="JPG, PNG or WebP. Leave empty to keep the current picture." />
-          {p?.imageUrl && <ProductImage src={p.imageUrl} alt={`Current picture of ${p.name}`} className="line__img" />}
+          {p?.imageUrl && <ProductImage src={p.imageUrl} alt={`Current picture of ${p.name}`} className="line__img" sizes="72px" />}
         </div>
         {id && <p className="t-caption t-muted">Stock changes go through Inventory → Restock, so every change is recorded.</p>}
         <SubmitButton busy={form.busy}>{id ? "Save changes" : "Add product"}</SubmitButton>

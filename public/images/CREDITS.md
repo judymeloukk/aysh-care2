@@ -41,3 +41,9 @@ If any are stock photos, record the provider and licence here so the credit is c
 | `home/counter-packing.webp` | Pharmacist packing an order at the counter | Delivery card | To be confirmed | 164 KB |
 | `home/checkout-scan.webp` | Medicine box scanned at the till | "Pay your way" card | To be confirmed | 47 KB |
 | `home/blister-packs.webp` | Assorted blister packs | Delivery call to action | To be confirmed | 94 KB |
+
+## Product pack photos (supplied by the team, 2026-12-10)
+
+`products/*.webp`: one pack photo per catalogue product, supplied by the team. Each was trimmed, placed on a white
+960x720 (4:3) canvas and saved as WebP (7 to 40 KB). Pack designs and brand names belong to their manufacturers and are
+shown only to identify the products sold. `products/star-pimple-patches.webp` is the team's own Aysh Care pack design.
