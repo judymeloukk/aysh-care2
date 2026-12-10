@@ -3,6 +3,8 @@ import { Inter, Marcellus, Rethink_Sans } from "next/font/google";
 import "@/styles/main.scss";
 import { Providers } from "./providers";
 import { Splash } from "@/components/site/splash";
+import { Snow } from "@/components/site/snow";
+import { CHRISTMAS } from "@/config/season";
 
 // Self-hosted at build time by next/font (SIL Open Font License).
 const display = Rethink_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-display", display: "swap" });
@@ -29,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Splash />
+        {CHRISTMAS && <Snow />}
         <a href="#main" className="skip-link">
           Skip to content
         </a>

@@ -33,6 +33,7 @@ import { ArrowRight } from "@/components/ui/icons";
 import { egp } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import { SKIN_LOADER_DONE, SkinCareLoader } from "./loader";
+import { CHRISTMAS } from "@/config/season";
 import { SKIN_CARE_MODELS, WHEEL_STEP_DEG, shortName, twoLines, type SkinCareModel } from "./models";
 import type { SkinCareWheel } from "./scene";
 
@@ -470,6 +471,9 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
                 ))}
               </h2>
             )}
+
+            {/* Christmas snow falls here, behind the 3D products (components/site/snow-engine.ts). */}
+            {CHRISTMAS && <div className="skin__snow" data-snow-host aria-hidden="true" />}
 
             <canvas
               ref={canvasRef}

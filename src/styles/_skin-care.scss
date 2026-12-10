@@ -68,6 +68,13 @@
   }
 }
 
+// Layer for the Christmas snow, between the navy shape and the products.
+.skin__snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .skin__canvas {
   position: absolute;
   inset: 0;
