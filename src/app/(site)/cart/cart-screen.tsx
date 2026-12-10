@@ -50,7 +50,7 @@ export function CartScreen() {
     return (
       <Empty title="Your cart is empty.">
         <p>Find what you need in the shop.</p>
-        <PillLink href="/shop">Browse medicines</PillLink>
+        <PillLink href="/medicine">Browse medicines</PillLink>
       </Empty>
     );
 
@@ -102,7 +102,7 @@ export function CartScreen() {
             Go to checkout
           </Link>
         )}
-        <Link href="/shop" className="link-quiet">
+        <Link href="/medicine" className="link-quiet">
           Continue shopping
         </Link>
       </aside>

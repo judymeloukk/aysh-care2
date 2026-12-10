@@ -22,7 +22,7 @@ export function RoleGate({ roles, children }: { roles: Role[]; children: (user: 
         <h2 className="t-card">This page is not available for your account.</h2>
         <p>
           You are logged in as {user.fullName} ({user.role.toLowerCase()}).{" "}
-          <Link href={user.role === "CUSTOMER" ? "/shop" : user.role === "ADMIN" ? "/admin" : "/staff"}>Go to your start page</Link>.
+          <Link href={user.role === "CUSTOMER" ? "/medicine" : user.role === "ADMIN" ? "/admin" : "/staff"}>Go to your start page</Link>.
         </p>
       </div>
     );

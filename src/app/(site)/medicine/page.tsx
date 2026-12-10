@@ -7,7 +7,7 @@ import { serverGet } from "@/lib/server-api";
 import { plural } from "@/lib/format";
 import type { Category, ProductSearch } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Shop medicines" };
+export const metadata: Metadata = { title: "Medicine" };
 export const dynamic = "force-dynamic";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -15,7 +15,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 const KEYS = ["q", "category", "inStock", "rx", "minPrice", "maxPrice", "sort"] as const;
 
 /** Catalogue: keyword search, filters, sorting and server-side pagination (UC-03, UC-04; FR-018..FR-025). */
-export default async function ShopPage({ searchParams }: { searchParams: Promise<Params> }) {
+export default async function MedicinePage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
   const f = Object.fromEntries(KEYS.map((k) => [k, one(sp[k])])) as Record<(typeof KEYS)[number], string>;
   const page = Math.max(1, Number(one(sp.page)) || 1);
@@ -25,7 +25,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     const q = new URLSearchParams(query);
     if (p > 1) q.set("page", String(p));
     const s = q.toString();
-    return s ? `/shop?${s}` : "/shop";
+    return s ? `/medicine?${s}` : "/medicine";
   };
   query.set("page", String(page));
   const [result, cats] = await Promise.all([serverGet<ProductSearch>(`/products?${query}`), serverGet<{ items: Category[] }>("/categories")]);
@@ -33,8 +33,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHead eyebrow="Shop" title={active ? active.name : f.q ? `Results for “${f.q}”` : "All medicines"}>
-        <form action="/shop" method="get" className="searchbar" role="search">
+      <PageHead eyebrow="Medicine" title={active ? active.name : f.q ? `Results for “${f.q}”` : "All medicines"}>
+        <form action="/medicine" method="get" className="searchbar" role="search">
           {f.category && <input type="hidden" name="category" value={f.category} />}
           <label htmlFor="shop-q" className="visually-hidden">
             Search medicines
@@ -49,7 +49,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <PageBody>
         <div className="shop">
           <aside className="shop__filters" aria-label="Filters">
-            <form action="/shop" method="get" className="filters">
+            <form action="/medicine" method="get" className="filters">
               {f.q && <input type="hidden" name="q" value={f.q} />}
               <fieldset>
                 <legend>Category</legend>
@@ -110,7 +110,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                 <button type="submit" className="btn-solid btn-solid--dark">
                   Apply filters
                 </button>
-                <Link href="/shop" className="link-quiet">
+                <Link href="/medicine" className="link-quiet">
                   Clear all
                 </Link>
               </div>
@@ -135,7 +135,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                 <ul className="chips">
                   {result.suggestions.map((c) => (
                     <li key={c.id}>
-                      <Link href={`/shop?category=${c.id}`} className="chip">
+                      <Link href={`/medicine?category=${c.id}`} className="chip">
                         {c.name}
                       </Link>
                     </li>

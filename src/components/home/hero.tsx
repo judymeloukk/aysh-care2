@@ -35,7 +35,7 @@ export function Hero({ store }: { store: StoreInfo }) {
             <PillLink href="/prescriptions" variant="light">
               Send a prescription
             </PillLink>
-            <PillLink href="/shop" variant="ghost">
+            <PillLink href="/medicine" variant="ghost">
               Browse the shop
             </PillLink>
           </div>

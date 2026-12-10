@@ -31,7 +31,7 @@ export default function PrescriptionsPage() {
           ))}
         </ol>
         <p className="t-caption t-muted">We never dispense prescription-only medicine without a valid prescription checked by a pharmacist.</p>
-        <PillLink href="/shop?rx=1">See prescription medicines</PillLink>
+        <PillLink href="/medicine?rx=1">See prescription medicines</PillLink>
       </PageBody>
     </>
   );

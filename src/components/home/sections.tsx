@@ -9,7 +9,7 @@ import type { Category, StoreInfo } from "@/lib/types";
 /* ---------- 3. Category marquee ---------- */
 export function CategoryStrip({ categories }: { categories: Category[] }) {
   const card = (c: Category, hidden: boolean) => (
-    <Link key={`${c.id}-${hidden}`} href={`/shop?category=${c.id}`} className="cat-card" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
+    <Link key={`${c.id}-${hidden}`} href={`/medicine?category=${c.id}`} className="cat-card" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
       <span className="cat-card__img">
         {c.imageUrl && <Image src={c.imageUrl} alt="" fill sizes="80px" />}
       </span>
@@ -33,7 +33,7 @@ export function CategoryStrip({ categories }: { categories: Category[] }) {
       </div>
       <p className="t-caption t-muted mb-0" data-reveal>
         {categories.length} categories, from pain relief to baby care.{" "}
-        <Link href="/shop" className="link-u">
+        <Link href="/medicine" className="link-u">
           See everything we stock
         </Link>
       </p>
@@ -156,7 +156,7 @@ export function Places({ store }: { store: StoreInfo }) {
               </li>
             </ul>
             <div className="place__actions">
-              <PillLink href="/shop" size="sm">
+              <PillLink href="/medicine" size="sm">
                 Start shopping
               </PillLink>
             </div>
@@ -294,7 +294,7 @@ export function DeliveryCta() {
         <div className="cta__img">
           <Image src="/images/home/blister-packs.webp" alt="" fill sizes="300px" />
         </div>
-        <PillLink href="/shop" className="w-100 justify-content-between">
+        <PillLink href="/medicine" className="w-100 justify-content-between">
           Start shopping
         </PillLink>
       </div>

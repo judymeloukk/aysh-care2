@@ -19,7 +19,7 @@ export function OrdersList() {
   if (!q.data.total)
     return (
       <Empty title="You have no orders yet.">
-        <PillLink href="/shop">Start shopping</PillLink>
+        <PillLink href="/medicine">Start shopping</PillLink>
       </Empty>
     );
   return (

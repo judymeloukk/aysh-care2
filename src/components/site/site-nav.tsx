@@ -8,7 +8,8 @@ import { useCartCount, useSession } from "@/lib/session";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
+  { href: "/medicine", label: "Medicine" },
+  { href: "/skin-care", label: "Skin Care" },
   { href: "/prescriptions", label: "Prescriptions" },
   { href: "/#delivery", label: "Delivery" },
 ];
@@ -49,7 +50,7 @@ export function SiteNav() {
         ))}
       </ul>
       <div className="site-nav__end">
-        <Link href="/shop?focus=search" className="site-nav__icon" aria-label="Search medicines">
+        <Link href="/medicine?focus=search" className="site-nav__icon" aria-label="Search medicines">
           <Search />
         </Link>
         {(!user || user.role === "CUSTOMER") && (
@@ -61,7 +62,7 @@ export function SiteNav() {
         <Link href={account.href} className="site-nav__account">
           {account.label}
         </Link>
-        <PillLink href="/shop" size="sm" className="site-nav__cta">
+        <PillLink href="/medicine" size="sm" className="site-nav__cta">
           Shop now
         </PillLink>
         <button

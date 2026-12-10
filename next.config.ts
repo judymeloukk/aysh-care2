@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
     silenceDeprecations: ["import", "global-builtin", "color-functions", "legacy-js-api", "if-function"],
   },
   images: { formats: ["image/avif", "image/webp"] },
+  // The catalogue page moved from /shop to /medicine; old links and bookmarks keep working (query string is kept).
+  async redirects() {
+    return [{ source: "/shop", destination: "/medicine", permanent: true }];
+  },
 };
 
 export default nextConfig;

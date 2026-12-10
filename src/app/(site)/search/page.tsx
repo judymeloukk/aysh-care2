@@ -5,5 +5,5 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) if (typeof v === "string") q.set(k, v);
-  redirect(`/shop${q.size ? `?${q}` : ""}`);
+  redirect(`/medicine${q.size ? `?${q}` : ""}`);
 }

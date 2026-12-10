@@ -57,7 +57,7 @@ Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or
 |---|---|
 | **Views** | |
 | LoginView, RegisterView | `src/app/(site)/(auth)/login`, `register` (+ `verify`, `forgot-password`, `reset-password`) |
-| CatalogView | `src/app/(site)/shop/page.tsx` (also `/category/[id]`, `/search`) |
+| CatalogView | `src/app/(site)/medicine/page.tsx` (also `/category/[id]`, `/search`) |
 | ProductDetailsView | `src/app/(site)/product/[id]/page.tsx` |
 | CartView | `src/app/(site)/cart/` |
 | CheckoutView | `src/app/(site)/checkout/` (+ `checkout/done/[id]`) |
@@ -101,7 +101,7 @@ enforced in the database with CHECK constraints (quantities, prices, stock never
 |---|---|---|---|---|
 | SD-01 Registration | `/register`, `/verify` | `POST /auth/register`, `/auth/verify` | `AccountService.register`, `verifyEmail` | TC-01, TC-02, TC-03 |
 | SD-02 Login and authentication | `/login` | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/session` | `AccountService.authenticate`, `SessionService` | TC-07, TC-08, TC-09, TC-10, TC-12 |
-| SD-03 Browse and search medicines | `/shop` | `GET /products`, `/categories` | `CatalogService`, `ProductRepository.search` | TC-15, TC-18, TC-19, TC-61 |
+| SD-03 Browse and search medicines | `/medicine` | `GET /products`, `/categories` | `CatalogService`, `ProductRepository.search` | TC-15, TC-18, TC-19, TC-61 |
 | SD-04 View medicine details | `/product/[id]` | `GET /products/:id` | `CatalogService` | TC-16, TC-17 |
 | SD-05 Add to cart and calculate bill | product page, `/cart` | `/cart`, `/cart/items…` | `CartService`, `bill()` in `server/domain/rules.ts` | TC-20, TC-22, TC-23, TC-24, TC-25 |
 | SD-06 Place order and payment | `/checkout` | `POST /orders` | `OrderService.placeOrder`, `IPaymentGateway` | TC-26, TC-31, TC-32, TC-33, TC-60 |

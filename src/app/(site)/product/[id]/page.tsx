@@ -33,9 +33,9 @@ export default async function ProductPage({ params }: Props) {
       </header>
       <PageBody>
         <nav aria-label="Breadcrumb" className="crumbs">
-          <Link href="/shop">Shop</Link>
+          <Link href="/medicine">Medicine</Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/shop?category=${p.category.id}`}>{p.category.name}</Link>
+          <Link href={`/medicine?category=${p.category.id}`}>{p.category.name}</Link>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{p.name}</span>
         </nav>

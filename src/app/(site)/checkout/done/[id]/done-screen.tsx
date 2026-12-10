@@ -39,7 +39,7 @@ export function DoneScreen({ id }: { id: number }) {
       </dl>
       <div className="actions">
         <PillLink href={`/orders/${o.id}`}>Track this order</PillLink>
-        <Link href="/shop" className="link-quiet">
+        <Link href="/medicine" className="link-quiet">
           Continue shopping
         </Link>
       </div>

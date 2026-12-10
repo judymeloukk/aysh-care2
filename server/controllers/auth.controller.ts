@@ -22,7 +22,7 @@ function clearSessionCookies(res: Response) {
 }
 
 /** FR-009: where each role lands after log-in. */
-export const homeFor = (role: string) => (role === "CUSTOMER" ? "/shop" : role === "ADMIN" ? "/admin" : "/staff");
+export const homeFor = (role: string) => (role === "CUSTOMER" ? "/medicine" : role === "ADMIN" ? "/admin" : "/staff");
 
 export const authRouter = Router();
 

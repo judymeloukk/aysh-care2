@@ -50,7 +50,7 @@ export function CheckoutForm() {
   if (!c.lines.length)
     return (
       <Empty title="Your cart is empty.">
-        <PillLink href="/shop">Browse medicines</PillLink>
+        <PillLink href="/medicine">Browse medicines</PillLink>
       </Empty>
     );
   const list = addresses.data.items;
