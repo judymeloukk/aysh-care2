@@ -1,0 +1,269 @@
+// Opening splash, timed from the team's "Logo Transition Storyboard" (whole sequence ≈ 2.5 s):
+//   01  0.0–0.3 s  wordmark shows faintly        05  1.6–1.9 s  a small "pop" (scale) with three spark lines
+//   02  0.3–0.7 s  pieces fly in from the sides  06  1.9–2.3 s  the wordmark fades in beside the symbol
+//   03  0.7–1.2 s  they align and overlap        07  2.3–2.5 s  final hold
+//   04  1.2–1.6 s  the symbol settles            then the screen fades away (≈ 0.55 s)
+// Keyframe percentages are of the 2.5 s run: 0.3 s = 12 %, 0.5 s = 20 %, 0.7 s = 28 %, 1.2 s = 48 %, 1.6 s = 64 %,
+// 1.9 s = 76 %, 2.3 s = 92 %.
+
+$splash-run: 2.5s;
+$splash-hold: 0.35s;
+$settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+.mark__spark {
+  opacity: 0; // only shown by the splash pop
+}
+
+.splash-screen {
+  display: none;
+}
+
+html.splash {
+  overflow: hidden;
+
+  .splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 55% at 50% 45%, rgba(58, 155, 239, 0.14), transparent 70%),
+      radial-gradient(120% 100% at 50% 50%, #0e2140 0%, $ink 55%, #071224 100%);
+    animation: splash-out 0.55s ease-in ($splash-run + $splash-hold) forwards;
+  }
+
+  .splash-screen__inner {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 3vw, 28px);
+    padding: 24px;
+    animation: splash-lift 0.55s ease-in ($splash-run + $splash-hold) forwards;
+  }
+
+  .splash-screen__mark {
+    width: clamp(96px, 26vw, 136px);
+    height: auto;
+    overflow: visible;
+    animation: splash-pop $splash-run both;
+  }
+
+  .splash-screen__word {
+    margin: 0;
+    color: #fff;
+    font-family: var(--font-logo), Georgia, serif;
+    font-size: clamp(44px, 12vw, 66px);
+    line-height: 1.02;
+    letter-spacing: 0.06em;
+    animation: splash-word $splash-run both;
+
+    span {
+      display: block;
+    }
+  }
+
+  // SVG parts rotate and scale around their own centre.
+  .mark__arm,
+  .mark__bar,
+  .mark__head,
+  .mark__spark {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .mark__arm--a {
+    animation: splash-arm-a $splash-run both;
+  }
+  .mark__arm--b {
+    animation: splash-arm-b $splash-run both;
+  }
+  .mark__bar {
+    animation: splash-bar $splash-run both;
+  }
+  .mark__head {
+    animation: splash-head $splash-run both;
+  }
+  .mark__spark {
+    transform-origin: left bottom;
+    animation: splash-spark $splash-run both;
+  }
+}
+
+// Skipped (click, key, scroll or touch): fade out now.
+html.splash.splash-skip {
+  .splash-screen {
+    animation: splash-out-fast 0.3s ease-in forwards;
+  }
+  .splash-screen__inner {
+    animation: splash-lift 0.3s ease-in forwards;
+  }
+}
+
+@keyframes splash-word {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  12% {
+    opacity: 0.2;
+    transform: translateX(0);
+  }
+  20% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  76% {
+    opacity: 0;
+    transform: translateX(-16px);
+    animation-timing-function: $settle;
+  }
+  92%,
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes splash-arm-a {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translate(-34px, -34px);
+    animation-timing-function: $settle;
+  }
+  30% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 1;
+    transform: translate(2px, 2px);
+    animation-timing-function: ease-in-out;
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes splash-arm-b {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translate(34px, 34px);
+    animation-timing-function: $settle;
+  }
+  30% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 1;
+    transform: translate(-2px, -2px);
+    animation-timing-function: ease-in-out;
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes splash-bar {
+  0%,
+  12% {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.55);
+    animation-timing-function: $settle;
+  }
+  32% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 1;
+    transform: rotate(4deg) scale(1.03);
+    animation-timing-function: ease-in-out;
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+@keyframes splash-head {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateY(-30px);
+    animation-timing-function: $settle;
+  }
+  34% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 1;
+    transform: translateY(3px);
+    animation-timing-function: ease-in-out;
+  }
+  56% {
+    transform: translateY(-1.5px);
+  }
+  64%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-pop {
+  0%,
+  64% {
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  71% {
+    transform: scale(1.08);
+    animation-timing-function: ease-in-out;
+  }
+  76%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-spark {
+  0%,
+  64% {
+    opacity: 0;
+    transform: scale(0.5);
+    animation-timing-function: ease-out;
+  }
+  71% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  84%,
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes splash-out-fast {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes splash-lift {
+  to {
+    transform: scale(1.04);
+  }
+}

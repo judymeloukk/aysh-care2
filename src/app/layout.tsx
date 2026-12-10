@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Rethink_Sans } from "next/font/google";
+import { Inter, Marcellus, Rethink_Sans } from "next/font/google";
 import "@/styles/main.scss";
 import { Providers } from "./providers";
+import { Splash } from "@/components/site/splash";
 
 // Self-hosted at build time by next/font (SIL Open Font License).
 const display = Rethink_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-display", display: "swap" });
 const text = Inter({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+// Wordmark face of the team logo ("AYSH CARE"), used by the opening splash.
+const logo = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-logo", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Aysh Care · Online pharmacy", template: "%s · Aysh Care" },
@@ -14,16 +17,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0b1b33" };
 
-// Runs before first paint: turns on the motion start states only when JS runs and the visitor allows motion.
-const motionFlag = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}`;
+// Runs before first paint: turns on the motion start states only when JS runs and the visitor allows motion, and on the
+// first load of a browser tab also shows the opening splash (see components/site/splash.tsx).
+const motionFlag = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=document.documentElement;h.classList.add('motion');if(!sessionStorage.getItem('ac_splash')){sessionStorage.setItem('ac_splash','1');h.classList.add('splash')}}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${text.variable} ${logo.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
       </head>
       <body>
+        <Splash />
         <a href="#main" className="skip-link">
           Skip to content
         </a>

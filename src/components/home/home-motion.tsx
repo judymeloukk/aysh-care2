@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { SPLASH_DONE } from "@/components/site/splash";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -10,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  * Home choreography, timed from the reference recording:
  *  - load: badge, headline lines, sub and buttons fade up with a blur clearing (~600 ms, 80 ms stagger), then the
  *    collage tiles scale 0.96 → 1 one after another (~700 ms, 120 ms stagger), stats last. Replays on every full load.
+ *    While the opening splash is up, the load sequence waits and starts as the splash fades.
  *  - scroll: sections fade up 32 px; the sky photo rises slower than its heading (light parallax); the chat bubbles in
  *    the bento card appear one by one.
  * Start states live in CSS (`.motion …`) so the server render never flashes. Reduced motion: no `.motion` class, so
@@ -26,7 +28,11 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       if (nav?.type === "reload" && !window.location.hash) window.scrollTo(0, 0);
 
-      const intro = gsap.timeline({ defaults: { ease: "power2.out" }, delay: 0.15 });
+      // Wait behind the opening splash, if it is showing, so the hero plays when it can be seen.
+      const splashing = document.documentElement.classList.contains("splash");
+      const intro = gsap.timeline({ defaults: { ease: "power2.out" }, delay: 0.15, paused: splashing });
+      const startIntro = () => intro.play();
+      if (splashing) window.addEventListener(SPLASH_DONE, startIntro, { once: true });
       intro
         // End on an inline `filter: none` (clearing it would let the CSS start state blur the text again).
         .to("[data-hero=text]", {
@@ -79,6 +85,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       const late = window.setTimeout(refresh, 400);
       if (document.readyState !== "complete") window.addEventListener("load", refresh, { once: true });
       return () => {
+        window.removeEventListener(SPLASH_DONE, startIntro);
         io.disconnect();
         cancelAnimationFrame(raf);
         window.clearTimeout(late);
