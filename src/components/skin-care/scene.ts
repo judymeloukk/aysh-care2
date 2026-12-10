@@ -9,6 +9,7 @@
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { WHEEL_STEP_DEG } from "./models";
 
@@ -68,9 +69,12 @@ export class SkinCareWheel {
     return this.items.length;
   }
 
-  /** Loads every model, centres it and scales it to the same visual size (tall tubes and wide jars alike). */
+  /**
+   * Loads every model, centres it and scales it to the same visual size (tall tubes and wide jars alike). The files are
+   * meshopt-compressed with WebP textures (scripts/pack-models.mjs).
+   */
   async load(urls: string[]) {
-    const loader = new GLTFLoader();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const gltfs = await Promise.all(urls.map((u) => loader.loadAsync(u)));
     this.items = gltfs.map((g, index) => {
       const root = g.scene;
@@ -103,6 +107,32 @@ export class SkinCareWheel {
     });
     this.intro = this.items.map(() => 0);
     this.layout();
+  }
+
+  /**
+   * Does the slow first-frame work up front: compiles every shader (including the glass pass), uploads every texture to
+   * the GPU and draws one frame. Called while the loading screen is still up, so the wheel never stalls when it appears.
+   */
+  async prepare() {
+    const hidden = this.items.filter((it) => !it.pivot.visible);
+    hidden.forEach((it) => (it.pivot.visible = true)); // compile() only looks at visible objects
+    await this.renderer.compileAsync(this.scene, this.camera);
+    hidden.forEach((it) => (it.pivot.visible = false));
+    this.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+        for (const v of Object.values(m)) if (v instanceof THREE.Texture) this.renderer.initTexture(v);
+    });
+    // Draw every product once fully shown and once half faded (the entrance uses both states), so the geometry is on
+    // the GPU and both shader variants exist, then put the entrance state back.
+    const saved = [...this.intro];
+    for (const p of [1, 0.5]) {
+      this.intro = saved.map(() => p);
+      this.render();
+    }
+    this.intro = saved;
+    this.render();
   }
 
   /** Matches the drawing buffer and the wheel geometry to the stage size (CSS pixels). */

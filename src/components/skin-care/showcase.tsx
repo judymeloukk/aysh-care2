@@ -191,6 +191,8 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
         wheel.pos = indexRef.current;
         const rect = stage.getBoundingClientRect();
         wheel.resize(rect.width, rect.height);
+        await wheel.prepare(); // shaders, textures and geometry on the GPU before anything moves
+        if (disposed) return;
         ready = true;
         ro.observe(stage);
         io.observe(section);
