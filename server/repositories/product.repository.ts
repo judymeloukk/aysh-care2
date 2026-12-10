@@ -26,6 +26,9 @@ export const sellableWhere = (today: Date): Prisma.ProductWhereInput => ({
 export const SKIN_CARE_LINE = "Skin Care Collection";
 export const notSkinCareLine: Prisma.ProductWhereInput = { category: { name: { not: SKIN_CARE_LINE } } };
 
+/** Shown as the very last card of the medicine catalogue in the default A to Z order (team request, 2026-12-10). */
+export const PINNED_LAST = "Star Pimple Patches";
+
 export interface SearchFilters {
   keyword?: string;
   categoryId?: number;
@@ -73,13 +76,19 @@ export class ProductRepository {
     if (f.minPrice !== undefined) and.push({ price: { gte: f.minPrice } });
     if (f.maxPrice !== undefined) and.push({ price: { lte: f.maxPrice } });
     const where: Prisma.ProductWhereInput = { AND: and };
+    const byName = f.sort !== "price_asc" && f.sort !== "price_desc" && f.sort !== "newest";
     const orderBy: Prisma.ProductOrderByWithRelationInput =
       f.sort === "price_asc" ? { price: "asc" } : f.sort === "price_desc" ? { price: "desc" } : f.sort === "newest" ? { id: "desc" } : { name: "asc" };
-    const [total, items] = await Promise.all([
-      this.db.product.count({ where }),
-      this.db.product.findMany({ where, orderBy, include: productInclude, skip: (f.page - 1) * f.pageSize, take: f.pageSize }),
+    const skip = (f.page - 1) * f.pageSize;
+    // A to Z: the others in name order, then PINNED_LAST (when it matches the filters) after the last of them.
+    const pinned = byName ? await this.db.product.findFirst({ where: { AND: [where, { name: PINNED_LAST }] }, include: productInclude }) : null;
+    const rest: Prisma.ProductWhereInput = pinned ? { AND: [where, { id: { not: pinned.id } }] } : where;
+    const [restTotal, items] = await Promise.all([
+      this.db.product.count({ where: rest }),
+      this.db.product.findMany({ where: rest, orderBy, include: productInclude, skip, take: f.pageSize }),
     ]);
-    return { total, items };
+    if (pinned && skip <= restTotal && restTotal < skip + f.pageSize) items.push(pinned);
+    return { total: restTotal + (pinned ? 1 : 0), items };
   }
 
   /** Newest sellable, in-stock products (storefront "featured"). */
