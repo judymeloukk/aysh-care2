@@ -26,8 +26,8 @@ export const sellableWhere = (today: Date): Prisma.ProductWhereInput => ({
 export const SKIN_CARE_LINE = "Skin Care Collection";
 export const notSkinCareLine: Prisma.ProductWhereInput = { category: { name: { not: SKIN_CARE_LINE } } };
 
-/** Shown as the very last card of the medicine catalogue in the default A to Z order (team request, 2026-12-10). */
-export const PINNED_LAST = "Star Pimple Patches";
+/** Shown as the very first card of the medicine catalogue in the default A to Z order (team request, 2026-12-10). */
+export const PINNED_FIRST = "Star Pimple Patches";
 
 export interface SearchFilters {
   keyword?: string;
@@ -80,14 +80,15 @@ export class ProductRepository {
     const orderBy: Prisma.ProductOrderByWithRelationInput =
       f.sort === "price_asc" ? { price: "asc" } : f.sort === "price_desc" ? { price: "desc" } : f.sort === "newest" ? { id: "desc" } : { name: "asc" };
     const skip = (f.page - 1) * f.pageSize;
-    // A to Z: the others in name order, then PINNED_LAST (when it matches the filters) after the last of them.
-    const pinned = byName ? await this.db.product.findFirst({ where: { AND: [where, { name: PINNED_LAST }] }, include: productInclude }) : null;
+    // A to Z: PINNED_FIRST (when it matches the filters) opens page 1, then the others in name order.
+    const pinned = byName ? await this.db.product.findFirst({ where: { AND: [where, { name: PINNED_FIRST }] }, include: productInclude }) : null;
     const rest: Prisma.ProductWhereInput = pinned ? { AND: [where, { id: { not: pinned.id } }] } : where;
+    const lead = pinned && skip === 0 ? 1 : 0; // page 1 gives its first slot to the pinned product
     const [restTotal, items] = await Promise.all([
       this.db.product.count({ where: rest }),
-      this.db.product.findMany({ where: rest, orderBy, include: productInclude, skip, take: f.pageSize }),
+      this.db.product.findMany({ where: rest, orderBy, include: productInclude, skip: pinned ? Math.max(0, skip - 1) : skip, take: f.pageSize - lead }),
     ]);
-    if (pinned && skip <= restTotal && restTotal < skip + f.pageSize) items.push(pinned);
+    if (lead) items.unshift(pinned!);
     return { total: restTotal + (pinned ? 1 : 0), items };
   }
 
