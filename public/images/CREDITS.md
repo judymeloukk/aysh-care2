@@ -51,6 +51,15 @@ shown only to identify the products sold. `products/star-pimple-patches.webp` is
 ## Skin care 3D models (supplied by the team, 2026-12-10)
 
 `../models/skin-care/*.glb`: 3D models of the six Medicube products on the Skin Care page, supplied by the team as
-.glb/.blend files and copied unchanged. `products/skin-care/*.webp` are stills rendered from these models (three.js,
+.glb/.blend files. On 2026-12-10 they were compressed with `scripts/pack-models.mjs` (meshopt
+geometry, WebP textures at most 1024 px; 5.7 MB to 1.4 MB) without changing how they look. `products/skin-care/*.webp` are stills rendered from these models (three.js,
 white 960x720 canvas, 9 to 21 KB) for the cart, the product page and the admin lists. Pack designs and the medicube
 brand belong to their owner and are shown only to identify the products sold.
+
+## Skin Care loading video (2026-12-10)
+
+`../videos/skin-care-loading.mp4`: the clay-style girl trying skin care products, shown on the Skin Care loading
+screen. Taken unchanged from the Pinterest pin https://pin.it/70qJtXtT6 (pinned by EV007, @elegantvibes01; the pin
+links to the Instagram reel https://www.instagram.com/reel/DUomxk9DJ2N/). The pin does not name the animation's original
+creator; record it here if it is found. It plays muted. `skin-care-loading-poster.webp` is its first frame, shown until
+the video starts.

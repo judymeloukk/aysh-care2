@@ -32,6 +32,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { ArrowRight } from "@/components/ui/icons";
 import { egp } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { SKIN_LOADER_DONE, SkinCareLoader } from "./loader";
 import { SKIN_CARE_MODELS, WHEEL_STEP_DEG, shortName, twoLines, type SkinCareModel } from "./models";
 import type { SkinCareWheel } from "./scene";
 
@@ -53,14 +54,19 @@ const RING_TEXT = "SKIN CARE  ·  AYSH CARE  ·  DAILY RITUAL  ·  ";
 const pad = (n: number) => String(n).padStart(2, "0");
 const reduced = () => !document.documentElement.classList.contains("motion");
 
-/** Runs `fn` now, or when the opening splash has gone if it is still showing. Returns a cancel function. */
+/**
+ * Runs `fn` now, or once the screen covering the page has gone: the opening splash, or the Skin Care loading screen.
+ * Returns a cancel function.
+ */
 function afterSplash(fn: () => void) {
-  if (!document.documentElement.classList.contains("splash")) {
+  const html = document.documentElement;
+  const event = html.classList.contains("splash") ? SPLASH_DONE : html.classList.contains("skin-loading") ? SKIN_LOADER_DONE : null;
+  if (!event) {
     fn();
     return () => {};
   }
-  window.addEventListener(SPLASH_DONE, fn, { once: true });
-  return () => window.removeEventListener(SPLASH_DONE, fn);
+  window.addEventListener(event, fn, { once: true });
+  return () => window.removeEventListener(event, fn);
 }
 
 export function SkinCareShowcase({ products }: { products: Product[] }) {
@@ -394,10 +400,15 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
     }
   };
 
+  // The loading screen covers the page until the wheel is ready (or has failed). It is the first child of both returns
+  // below, so React keeps the same instance (and the clip keeps playing) if the page falls back to the grid.
+  const loader = n > 0 && <SkinCareLoader ready={loaded || failed} />;
+
   // No WebGL, or a model failed to load: the same products as a plain grid, still buyable.
   if (failed || n === 0) {
     return (
       <>
+        {loader}
         <PageHead eyebrow="Skin care" title="Skin care" />
         <PageBody>
           {n === 0 ? (
@@ -419,113 +430,116 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
   const titleLines = shown ? twoLines(shortName(shown.name)) : [];
 
   return (
-    <section ref={sectionRef} className="slab skin" style={{ "--skin-steps": n - 1 } as CSSProperties} aria-label="Skin care products">
-      <div className="skin__sticky">
-        <SiteNav />
-        <div
-          ref={stageRef}
-          id="main"
-          className="skin__stage"
-          tabIndex={0}
-          onKeyDown={onKeyDown}
-          aria-roledescription="carousel"
-          aria-label="Skin care products. Left and right arrow keys browse, Enter opens a product."
-        >
-          <h1 className="visually-hidden">Skin care</h1>
+    <>
+      {loader}
+      <section ref={sectionRef} className="slab skin" style={{ "--skin-steps": n - 1 } as CSSProperties} aria-label="Skin care products">
+        <div className="skin__sticky">
+          <SiteNav />
+          <div
+            ref={stageRef}
+            id="main"
+            className="skin__stage"
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+            aria-roledescription="carousel"
+            aria-label="Skin care products. Left and right arrow keys browse, Enter opens a product."
+          >
+            <h1 className="visually-hidden">Skin care</h1>
 
-          <div ref={shapeRef} className="skin__shape" aria-hidden="true">
-            <svg className="skin__poly" viewBox="0 0 1000 1000">
-              <polygon points={POLY} />
-            </svg>
-            <svg ref={ringRef} className="skin__ring" viewBox="0 0 1000 1000">
-              <defs>
-                <path id="skin-ring-path" d={RING_PATH} />
-              </defs>
-              <text textLength={Math.floor(2 * Math.PI * RING_R)} lengthAdjust="spacing">
-                <textPath href="#skin-ring-path">{RING_TEXT.repeat(2)}</textPath>
-              </text>
-            </svg>
-          </div>
-
-          {shown && (
-            // Behind the canvas, so the product stands in front of its name as in the reference.
-            <h2 id="skin-detail-title" className="skin-detail__title" style={{ "--title-chars": Math.max(...titleLines.map((l) => l.length)) } as CSSProperties}>
-              {titleLines.map((line) => (
-                <span key={line} className="skin-detail__line">
-                  <span>{line}</span>
-                </span>
-              ))}
-            </h2>
-          )}
-
-          <canvas
-            ref={canvasRef}
-            className="skin__canvas"
-            aria-hidden="true"
-            onPointerMove={onPointerMove}
-            onPointerLeave={onPointerLeave}
-            onPointerDown={onPointerDown}
-            onPointerUp={onPointerUp}
-            onClick={onClick}
-          />
-
-          <div ref={pillRef} className="skin__pill" aria-hidden="true">
-            <span className="skin__pill-dot" />
-            Discover the product
-          </div>
-
-          <div ref={barRef} className="skin__bar" inert={detail !== null}>
-            <button type="button" className="skin__current" onClick={() => open(index)} disabled={!loaded}>
-              <span className="skin__count">
-                {pad(index + 1)} / {pad(n)}
-              </span>
-              <span key={current.id} className="skin__label">
-                <span className="skin__name">{shortName(current.name)}</span>
-                <span className="skin__price">{egp(current.price)}</span>
-              </span>
-            </button>
-            <p className="skin__hint" aria-hidden="true">
-              {loaded ? "Scroll to discover" : "Loading products…"}
-            </p>
-            <div className="skin__arrows">
-              <button type="button" className="skin__arrow skin__arrow--prev" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Previous product">
-                <ArrowRight />
-              </button>
-              <button type="button" className="skin__arrow" onClick={() => goTo(index + 1)} disabled={index === n - 1} aria-label="Next product">
-                <ArrowRight />
-              </button>
+            <div ref={shapeRef} className="skin__shape" aria-hidden="true">
+              <svg className="skin__poly" viewBox="0 0 1000 1000">
+                <polygon points={POLY} />
+              </svg>
+              <svg ref={ringRef} className="skin__ring" viewBox="0 0 1000 1000">
+                <defs>
+                  <path id="skin-ring-path" d={RING_PATH} />
+                </defs>
+                <text textLength={Math.floor(2 * Math.PI * RING_R)} lengthAdjust="spacing">
+                  <textPath href="#skin-ring-path">{RING_TEXT.repeat(2)}</textPath>
+                </text>
+              </svg>
             </div>
-          </div>
 
-          <p className="visually-hidden" aria-live="polite">
-            {`${current.name}, ${egp(current.price)}, product ${index + 1} of ${n}`}
-          </p>
+            {shown && (
+              // Behind the canvas, so the product stands in front of its name as in the reference.
+              <h2 id="skin-detail-title" className="skin-detail__title" style={{ "--title-chars": Math.max(...titleLines.map((l) => l.length)) } as CSSProperties}>
+                {titleLines.map((line) => (
+                  <span key={line} className="skin-detail__line">
+                    <span>{line}</span>
+                  </span>
+                ))}
+              </h2>
+            )}
 
-          {shown && (
-            <div ref={detailRef} className="skin-detail" role="dialog" aria-modal="true" aria-labelledby="skin-detail-title">
-              <button ref={closeRef} type="button" className="skin-detail__close" onClick={close} data-detail-fade>
-                <ArrowRight /> All products
+            <canvas
+              ref={canvasRef}
+              className="skin__canvas"
+              aria-hidden="true"
+              onPointerMove={onPointerMove}
+              onPointerLeave={onPointerLeave}
+              onPointerDown={onPointerDown}
+              onPointerUp={onPointerUp}
+              onClick={onClick}
+            />
+
+            <div ref={pillRef} className="skin__pill" aria-hidden="true">
+              <span className="skin__pill-dot" />
+              Discover the product
+            </div>
+
+            <div ref={barRef} className="skin__bar" inert={detail !== null}>
+              <button type="button" className="skin__current" onClick={() => open(index)} disabled={!loaded}>
+                <span className="skin__count">
+                  {pad(index + 1)} / {pad(n)}
+                </span>
+                <span key={current.id} className="skin__label">
+                  <span className="skin__name">{shortName(current.name)}</span>
+                  <span className="skin__price">{egp(current.price)}</span>
+                </span>
               </button>
-              <p className="skin-detail__aside" data-detail-fade>
-                <span>{shown.manufacturer}</span>
-                <span>{shown.look.line}</span>
-                <span>{shown.look.size}</span>
+              <p className="skin__hint" aria-hidden="true">
+                {loaded ? "Scroll to discover" : "Loading products…"}
               </p>
-              <div className="skin-detail__buy" data-detail-fade>
-                <p className="skin-detail__desc">{shown.description}</p>
-                <div className="skin-detail__price">
-                  <span>{egp(shown.price)}</span>
-                  <span className={`avail avail--${shown.availability.level}`}>{shown.availability.label}</span>
-                </div>
-                <AddToCart productId={shown.id} name={shown.name} disabled={!shown.inStock} returnTo="/skin-care" />
-                <Link href={`/product/${shown.id}`} className="link-quiet skin-detail__more">
-                  Full product details
-                </Link>
+              <div className="skin__arrows">
+                <button type="button" className="skin__arrow skin__arrow--prev" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Previous product">
+                  <ArrowRight />
+                </button>
+                <button type="button" className="skin__arrow" onClick={() => goTo(index + 1)} disabled={index === n - 1} aria-label="Next product">
+                  <ArrowRight />
+                </button>
               </div>
             </div>
-          )}
+
+            <p className="visually-hidden" aria-live="polite">
+              {`${current.name}, ${egp(current.price)}, product ${index + 1} of ${n}`}
+            </p>
+
+            {shown && (
+              <div ref={detailRef} className="skin-detail" role="dialog" aria-modal="true" aria-labelledby="skin-detail-title">
+                <button ref={closeRef} type="button" className="skin-detail__close" onClick={close} data-detail-fade>
+                  <ArrowRight /> All products
+                </button>
+                <p className="skin-detail__aside" data-detail-fade>
+                  <span>{shown.manufacturer}</span>
+                  <span>{shown.look.line}</span>
+                  <span>{shown.look.size}</span>
+                </p>
+                <div className="skin-detail__buy" data-detail-fade>
+                  <p className="skin-detail__desc">{shown.description}</p>
+                  <div className="skin-detail__price">
+                    <span>{egp(shown.price)}</span>
+                    <span className={`avail avail--${shown.availability.level}`}>{shown.availability.label}</span>
+                  </div>
+                  <AddToCart productId={shown.id} name={shown.name} disabled={!shown.inStock} returnTo="/skin-care" />
+                  <Link href={`/product/${shown.id}`} className="link-quiet skin-detail__more">
+                    Full product details
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

@@ -389,3 +389,249 @@
     overflow: hidden;
   }
 }
+
+// ---- Skin Care loading screen (components/skin-care/loader.tsx) ----
+// The clip sits unchanged in a rounded white frame (its own background is white, so it cannot be cut out cleanly) over a
+// drifting navy, blue and turquoise background. Only transform and opacity animate, so it stays smooth while the 3D
+// models load behind it.
+html.skin-loading {
+  overflow: hidden;
+}
+
+html.splash .skin-loader,
+.skin-loader[data-skip] {
+  display: none; // the opening splash covers a tab's first visit on its own
+}
+
+.skin-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(14px, 2.4vh, 24px);
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #12305a 0%, $ink 58%, #06101f 100%);
+  color: #fff;
+
+  &.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.skin-loader__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.skin-loader__blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  will-change: transform;
+
+  &--a {
+    left: -28vmax;
+    top: -30vmax;
+    background: radial-gradient(closest-side, rgba(58, 155, 239, 0.42), rgba(58, 155, 239, 0) 72%);
+  }
+  &--b {
+    right: -30vmax;
+    bottom: -34vmax;
+    background: radial-gradient(closest-side, rgba(69, 226, 179, 0.3), rgba(69, 226, 179, 0) 72%);
+  }
+  &--c {
+    left: 30%;
+    top: 46%;
+    width: 46vmax;
+    height: 46vmax;
+    background: radial-gradient(closest-side, rgba(38, 71, 207, 0.36), rgba(38, 71, 207, 0) 72%);
+  }
+}
+
+.skin-loader__icon {
+  position: absolute;
+  width: clamp(44px, 6vw, 84px);
+  height: auto;
+  fill: none;
+  stroke: rgba(169, 200, 255, 0.2);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  will-change: transform;
+
+  &--capsule {
+    left: 9%;
+    top: 16%;
+  }
+  &--cross {
+    right: 11%;
+    top: 12%;
+    stroke: rgba(69, 226, 179, 0.22);
+  }
+  &--dropper {
+    left: 14%;
+    bottom: 14%;
+  }
+  &--jar {
+    right: 13%;
+    bottom: 18%;
+  }
+  &--leaf {
+    left: 28%;
+    top: 6%;
+    width: clamp(34px, 4vw, 56px);
+    stroke: rgba(69, 226, 179, 0.18);
+  }
+  &--drop {
+    right: 30%;
+    bottom: 6%;
+    width: clamp(30px, 3.4vw, 50px);
+  }
+}
+
+.skin-loader__frame {
+  position: relative;
+  margin: 0;
+  height: min(66svh, 600px);
+  aspect-ratio: 9 / 16;
+  max-width: 76vw;
+  border-radius: clamp(20px, 3vh, 32px);
+  overflow: hidden;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 30px 80px -20px rgba(0, 0, 0, 0.6),
+    0 0 90px -10px rgba(69, 226, 179, 0.25);
+}
+
+.skin-loader__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.skin-loader__label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--on-ink-80);
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.skin-loader__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #45e2b3;
+  box-shadow: 0 0 12px rgba(69, 226, 179, 0.8);
+}
+
+html.motion {
+  .skin-loader {
+    animation: skin-loader-in 0.35s ease-out both;
+    transition: opacity 0.45s ease-in;
+  }
+  .skin-loader__frame {
+    animation: skin-loader-frame 0.6s var(--ease-out) both;
+    transition: transform 0.45s ease-in;
+  }
+  .skin-loader.is-leaving .skin-loader__frame {
+    transform: scale(0.96);
+  }
+  .skin-loader__blob--a {
+    animation: skin-drift-a 16s ease-in-out infinite alternate;
+  }
+  .skin-loader__blob--b {
+    animation: skin-drift-b 19s ease-in-out infinite alternate;
+  }
+  .skin-loader__blob--c {
+    animation: skin-drift-c 23s ease-in-out infinite alternate;
+  }
+  .skin-loader__icon {
+    animation: skin-float 9s ease-in-out infinite alternate;
+  }
+  .skin-loader__icon--cross {
+    animation-duration: 11s;
+    animation-delay: -3s;
+  }
+  .skin-loader__icon--dropper {
+    animation-duration: 10s;
+    animation-delay: -6s;
+  }
+  .skin-loader__icon--jar {
+    animation-duration: 12s;
+    animation-delay: -2s;
+  }
+  .skin-loader__icon--leaf {
+    animation-duration: 13s;
+    animation-delay: -8s;
+  }
+  .skin-loader__icon--drop {
+    animation-duration: 8s;
+    animation-delay: -4s;
+  }
+  .skin-loader__dot {
+    animation: skin-dot 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes skin-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes skin-loader-frame {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes skin-drift-a {
+  to {
+    transform: translate(12vmax, 9vmax) scale(1.12);
+  }
+}
+@keyframes skin-drift-b {
+  to {
+    transform: translate(-14vmax, -8vmax) scale(0.9);
+  }
+}
+@keyframes skin-drift-c {
+  to {
+    transform: translate(-18vmax, -14vmax) scale(1.18);
+  }
+}
+@keyframes skin-float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+  to {
+    transform: translate3d(14px, -26px, 0) rotate(10deg);
+  }
+}
+@keyframes skin-dot {
+  to {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .skin-loader__frame {
+    height: min(62svh, 520px);
+  }
+  .skin-loader__icon--leaf,
+  .skin-loader__icon--drop {
+    display: none;
+  }
+}
