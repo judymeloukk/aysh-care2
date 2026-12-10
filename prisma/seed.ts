@@ -1,7 +1,8 @@
 /**
  * Demo data (npm run db:seed). Ported from the Flask seed.py: the same 9 categories and 26 of its medicines commonly sold
- * in Egypt. Brand names belong to their owners and are used only to make the demo realistic; descriptions are
- * short neutral texts written for this project, not medical advice. Prices and stock are DEMO values.
+ * in Egypt, plus a six-product medicube skin care line that is sold only from the /skin-care page. Brand names belong to
+ * their owners and are used only to make the demo realistic; descriptions are short neutral texts written for this
+ * project, not medical advice. Prices and stock are DEMO values.
  *
  * Also creates one demo account per role (web capstone: "test credentials for all three user roles") and, for the
  * dashboard charts, SAMPLE orders spread over the last 30 days for the demo customers. All of it is sample data.
@@ -33,10 +34,13 @@ const CATEGORIES: Array<[string, string, string]> = [
   ["Vitamins & Supplements", "Daily vitamins, minerals and calcium.", IMG("vitamins.jpg")],
   ["Skin Care", "Creams and ointments for skin and wound care.", IMG("skin.jpg")],
   ["Baby & Mother", "Gentle care for babies and young children.", IMG("baby.jpg")],
+  // Sold only from the /skin-care page; the API keeps this category out of the medicine catalogue (SKIN_CARE_LINE).
+  ["Skin Care Collection", "Medicube creams, serums, cleansers and masks.", "/images/products/skin-care/collagen-jelly-cream.webp"],
 ];
 
 const LEAFLET = "Read the leaflet before use and follow your doctor's or pharmacist's advice.";
 const RX = "Prescription only: upload your prescription at checkout; our pharmacist checks it before dispatch.";
+const SKIN_CARE = "Read the label before use and patch-test on a small area first.";
 
 // [category, name, manufacturer, dosage form, price, stock, reorder level, Rx, months to expiry, description]
 type Row = [string, string, string, string, string, number, number, boolean, number, string];
@@ -68,6 +72,12 @@ const PRODUCTS: Row[] = [
   ["Baby & Mother", "Daktarin Oral Gel", "Janssen", "Oral gel", "55.00", 25, 8, false, 18, "Miconazole oral gel for oral thrush. Ask the pharmacist before using it for infants. " + LEAFLET],
   ["Baby & Mother", "Johnson's Baby Shampoo 300 ml", "Kenvue", "Shampoo", "140.00", 50, 10, false, 36, "Mild, no-more-tears baby shampoo."],
   ["Skin Care", "Star Pimple Patches", "Aysh Care", "Patch", "95.00", 80, 15, false, 36, "Star-shaped patches that cover pimples and help you stop touching them. Apply to clean, dry skin. Not for broken skin."],
+  ["Skin Care Collection", "Medicube Collagen Jelly Cream", "medicube", "Cream", "1650.00", 30, 5, false, 30, "Bouncy jelly cream with collagen, soluble collagen and hydrolysed collagen. 110 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Red Succinic Acid Serum", "medicube", "Serum", "1250.00", 25, 5, false, 30, "Serum with succinic acid (10,000 ppm) and niacinamide (50,000 ppm). 30 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Hyaluronic Ceramide Jelly Cream", "medicube", "Cream", "1350.00", 30, 5, false, 30, "Jelly cream with 10 types of hyaluronic acid, ceramide and 2% niacinamide. 50 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Collagen Night Wrapping Mask", "medicube", "Mask", "1450.00", 20, 5, false, 30, "Overnight mask with collagen extract, niacinamide and ceramide NP that fills the skin with moisture while you sleep. 75 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Zero Foam Cleanser", "medicube", "Cleanser", "750.00", 40, 5, false, 30, "Foam cleanser with melissa extract against pollution and camellia flower extract to clean pores deeply. 120 g. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube EGF NAD Firming Serum", "medicube", "Serum", "1500.00", 20, 5, false, 30, "Firming serum with EGF, NAD and collagen extract. 30 ml. " + SKIN_CARE],
 ];
 
 /** One pack photo per product (supplied by the team, see public/images/CREDITS.md), as 960x720 WebP. */
@@ -99,6 +109,12 @@ const PHOTOS: Record<string, string> = {
   "Daktarin Oral Gel": "daktarin-oral-gel",
   "Johnson's Baby Shampoo 300 ml": "johnsons-baby-shampoo",
   "Star Pimple Patches": "star-pimple-patches",
+  "Medicube Collagen Jelly Cream": "skin-care/collagen-jelly-cream",
+  "Medicube Red Succinic Acid Serum": "skin-care/red-succinic-acid-serum",
+  "Medicube Hyaluronic Ceramide Jelly Cream": "skin-care/hyaluronic-ceramide-jelly-cream",
+  "Medicube Collagen Night Wrapping Mask": "skin-care/collagen-night-wrapping-mask",
+  "Medicube Zero Foam Cleanser": "skin-care/zero-foam-cleanser",
+  "Medicube EGF NAD Firming Serum": "skin-care/egf-nad-firming-serum",
 };
 
 function productImage(name: string): string {

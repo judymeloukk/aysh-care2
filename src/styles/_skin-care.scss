@@ -1,0 +1,391 @@
+// Skin care page (/skin-care): a tall light slab whose inner frame sticks to the screen while the page scroll turns the
+// product wheel (one product per ~70 % of the screen height), then the footer follows.
+.skin {
+  // `clip` instead of the slab's `hidden`, so the sticky frame inside still sticks to the page scroll.
+  overflow: clip;
+  height: calc(100svh - 2 * var(--slab-inset) + var(--skin-steps, 5) * 70svh);
+  background: var(--sky-tint);
+  color: var(--ink);
+}
+.skin__sticky {
+  position: sticky;
+  top: var(--slab-inset);
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 2 * var(--slab-inset));
+  padding-top: 20px;
+  .site-nav {
+    margin-inline: 20px;
+  }
+}
+.skin__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  // `clip`, not `hidden`: a hidden box can still be scrolled by focus or scrollIntoView, which would shift the scene.
+  overflow: clip;
+  outline: none;
+  &:focus-visible {
+    box-shadow: inset 0 0 0 3px var(--sky);
+    border-radius: 0 0 var(--r-slab) var(--r-slab);
+  }
+}
+
+// Navy seven-sided shape rising from the bottom; its top edge sits a little below the middle of the stage.
+.skin__shape {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: clamp(560px, 96vw, 1180px);
+  aspect-ratio: 1;
+  margin-left: calc(clamp(560px, 96vw, 1180px) / -2);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.skin__poly,
+.skin__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.skin__poly polygon {
+  fill: var(--ink);
+  stroke: var(--ink);
+  stroke-width: 70;
+  stroke-linejoin: round;
+}
+.skin__ring {
+  transform-origin: 50% 50%;
+  will-change: transform;
+  text {
+    fill: var(--sky);
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+}
+
+.skin__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+// Pill that follows the mouse over a product.
+.skin__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(11, 27, 51, 0.16);
+  pointer-events: none;
+  visibility: hidden;
+}
+.skin__pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sky);
+  box-shadow: 0 0 0 3px var(--sky-soft);
+}
+
+// Caption bar over the navy shape: counter + name + price (opens the product), hint, previous / next.
+.skin__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  padding: 0 clamp(16px, 2.4vw, 32px) clamp(16px, 2.4vw, 28px);
+}
+.skin__current {
+  justify-self: start;
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+  padding: 12px 18px 14px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(11, 27, 51, 0.14);
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out);
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  &:disabled {
+    cursor: default;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 3px;
+  }
+}
+.skin__count {
+  color: var(--ink-60);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.skin__label {
+  display: grid;
+  gap: 2px;
+  animation: skin-label 0.6s var(--ease-out) both;
+}
+.skin__name {
+  font-family: var(--display);
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.2;
+}
+.skin__price {
+  color: var(--ink-60);
+  font-size: 0.875rem;
+}
+@keyframes skin-label {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.skin__hint {
+  margin: 0 0 14px;
+  color: var(--on-ink-60);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.skin__arrows {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+}
+.skin__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 10px 24px rgba(11, 27, 51, 0.14);
+  transition:
+    background-color 0.25s var(--ease-out),
+    opacity 0.25s;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+  &:hover:not(:disabled) {
+    background: var(--sky-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 3px;
+  }
+  &:disabled {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+}
+.skin__arrow--prev svg {
+  transform: rotate(180deg);
+}
+
+// Detail view: large title on top, the product under it (drawn by the canvas), captions left, buy panel right.
+.skin-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  > * {
+    pointer-events: auto;
+  }
+}
+.skin-detail__close {
+  position: absolute;
+  left: clamp(20px, 3vw, 40px);
+  top: clamp(16px, 2.4vw, 28px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid var(--ink-12);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.25s var(--ease-out);
+  svg {
+    width: 16px;
+    height: 16px;
+    transform: rotate(180deg);
+  }
+  &:hover {
+    background: var(--sky-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+.skin-detail__title {
+  position: absolute;
+  left: 50%;
+  top: clamp(68px, 10vh, 100px);
+  transform: translateX(-50%);
+  width: min(92%, 1100px);
+  margin: 0;
+  font-family: var(--font-logo), var(--display);
+  // Sized so the longest line fits the width (Marcellus capitals average about 0.74 em).
+  font-size: clamp(2rem, min(8vw, calc(min(92vw, 1100px) / (var(--title-chars, 12) * 0.74))), 6.5rem);
+  font-weight: 400;
+  white-space: nowrap;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 0;
+}
+.skin-detail__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  > span {
+    display: block;
+  }
+}
+.skin-detail__aside {
+  position: absolute;
+  left: clamp(20px, 3vw, 40px);
+  bottom: clamp(24px, 4vw, 48px);
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--ink-60);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  span:first-child {
+    color: var(--ink);
+  }
+}
+.skin-detail__buy {
+  position: absolute;
+  right: clamp(20px, 3vw, 40px);
+  bottom: clamp(24px, 4vw, 48px);
+  display: grid;
+  gap: 14px;
+  width: min(340px, 30vw);
+  padding: 20px;
+  border-radius: var(--r-card);
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(11, 27, 51, 0.1);
+  .add-cart {
+    margin-top: 0;
+  }
+}
+.skin-detail__desc {
+  margin: 0;
+  color: var(--ink-60);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.skin-detail__price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  > span:first-child {
+    font-family: var(--display);
+    font-size: 1.5rem;
+  }
+}
+.skin-detail__more {
+  justify-self: start;
+  font-size: 0.875rem;
+}
+
+// Start states for the entrance (only with motion allowed, see _motion.scss), so nothing flashes before it plays.
+.motion {
+  .skin__shape {
+    opacity: 0;
+    transform: translateY(34%);
+  }
+  .skin__bar {
+    opacity: 0;
+  }
+}
+
+// Tablets and phones: tighter bar; the detail view stacks (title, product, then the buy panel as a bottom sheet).
+@media (max-width: 767.98px) {
+  .skin__sticky {
+    padding-top: 12px;
+    .site-nav {
+      margin-inline: 12px;
+    }
+  }
+  .skin__shape {
+    top: 41%;
+    width: 150vw;
+    margin-left: -75vw;
+  }
+  .skin__ring text {
+    font-size: 40px;
+  }
+  .skin__bar {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .skin__hint {
+    display: none;
+  }
+  .skin__arrow {
+    width: 44px;
+    height: 44px;
+  }
+  .skin-detail__title {
+    top: 64px;
+  }
+  .skin-detail__aside {
+    display: none;
+  }
+  .skin-detail__buy {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    gap: 10px;
+    padding: 16px;
+  }
+  .skin-detail__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

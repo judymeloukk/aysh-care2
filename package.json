@@ -49,6 +49,7 @@
     "server-only": "^0.0.1",
     "socket.io": "4.8.3",
     "socket.io-client": "4.8.3",
+    "three": "0.187.0",
     "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "zod": "4.6.7"
@@ -67,6 +68,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/supertest": "7.2.1",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "6.3.1",
     "concurrently": "10.1.0",
     "embedded-postgres": "19.0.0-beta.20",

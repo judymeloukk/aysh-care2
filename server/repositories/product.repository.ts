@@ -19,6 +19,13 @@ export const sellableWhere = (today: Date): Prisma.ProductWhereInput => ({
   inventory: { OR: [{ expiryDate: null }, { expiryDate: { gte: today } }] },
 });
 
+/**
+ * The skin care line is sold from its own /skin-care page (same cart, checkout and stock rules), so it is kept out of
+ * the medicine catalogue: its search, category filters, "featured" list and the home page medicine counts.
+ */
+export const SKIN_CARE_LINE = "Skin Care Collection";
+export const notSkinCareLine: Prisma.ProductWhereInput = { category: { name: { not: SKIN_CARE_LINE } } };
+
 export interface SearchFilters {
   keyword?: string;
   categoryId?: number;
@@ -36,6 +43,7 @@ export class ProductRepository {
 
   categories() {
     return this.db.category.findMany({
+      where: { name: { not: SKIN_CARE_LINE } },
       orderBy: { name: "asc" },
       include: { _count: { select: { products: { where: { isActive: true } } } } },
     });
@@ -47,7 +55,7 @@ export class ProductRepository {
 
   /** Server-side paginated, multi-criteria search over sellable products (FR-023, FR-024). */
   async searchSellable(f: SearchFilters, today: Date) {
-    const and: Prisma.ProductWhereInput[] = [sellableWhere(today)];
+    const and: Prisma.ProductWhereInput[] = [sellableWhere(today), notSkinCareLine];
     const kw = f.keyword?.trim().slice(0, 100);
     if (kw) {
       and.push({
@@ -76,9 +84,18 @@ export class ProductRepository {
   /** Newest sellable, in-stock products (storefront "featured"). */
   featured(today: Date, limit: number) {
     return this.db.product.findMany({
-      where: { AND: [sellableWhere(today), { inventory: { quantityInStock: { gt: 0 } } }] },
+      where: { AND: [sellableWhere(today), notSkinCareLine, { inventory: { quantityInStock: { gt: 0 } } }] },
       orderBy: { id: "desc" },
       take: limit,
+      include: productInclude,
+    });
+  }
+
+  /** The skin care line in catalogue order, for the /skin-care page. Out-of-stock items stay visible (shown as such). */
+  skinCareLine(today: Date) {
+    return this.db.product.findMany({
+      where: { AND: [sellableWhere(today), { category: { name: SKIN_CARE_LINE } }] },
+      orderBy: { id: "asc" },
       include: productInclude,
     });
   }

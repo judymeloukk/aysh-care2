@@ -1,7 +1,7 @@
 /** CatalogService — what guests and customers may see (UC-03, UC-04; FR-018..FR-025, MOD-02). */
 import { db } from "../db";
 import { availability, fromPiastres } from "../domain/rules";
-import { ProductRepository, storeToday, type ProductRow, type SearchFilters } from "../repositories/product.repository";
+import { notSkinCareLine, ProductRepository, SKIN_CARE_LINE, storeToday, type ProductRow, type SearchFilters } from "../repositories/product.repository";
 import { SettingsRepository } from "../repositories/settings.repository";
 
 export function isSellable(p: ProductRow, today = storeToday()): boolean {
@@ -66,17 +66,22 @@ export class CatalogService {
     return (await this.products.featured(storeToday(), limit)).map(toProductDto);
   }
 
+  /** The skin care line shown on /skin-care (kept out of the medicine catalogue). */
+  async skinCare() {
+    return (await this.products.skinCareLine(storeToday())).map(toProductDto);
+  }
+
   async product(id: number) {
     const p = await this.products.findSellable(id, storeToday());
     return p ? toProductDto(p) : null;
   }
 
-  /** Storefront figures for the hero stats — real counts, never invented. */
+  /** Storefront figures for the hero stats ("N medicines across M categories") — real counts, never invented. */
   async stats() {
     const today = storeToday();
     const [products, categories] = await Promise.all([
-      db().product.count({ where: { isActive: true, inventory: { OR: [{ expiryDate: null }, { expiryDate: { gte: today } }] } } }),
-      db().category.count(),
+      db().product.count({ where: { isActive: true, inventory: { OR: [{ expiryDate: null }, { expiryDate: { gte: today } }] }, ...notSkinCareLine } }),
+      db().category.count({ where: { name: { not: SKIN_CARE_LINE } } }),
     ]);
     return { products, categories };
   }

@@ -27,6 +27,11 @@ catalogRouter.get("/products/featured", async (_req, res) => {
   res.json({ items: await catalog.featured(8) });
 });
 
+/** The skin care line for the /skin-care page; these products never appear in GET /products or /categories. */
+catalogRouter.get("/products/skin-care", async (_req, res) => {
+  res.json({ items: await catalog.skinCare() });
+});
+
 /** FR-023..FR-025: keyword + category + availability + Rx + price range + sort, paginated. */
 catalogRouter.get("/products", async (req, res) => {
   const { page, pageSize } = paging(req, 12, 48);

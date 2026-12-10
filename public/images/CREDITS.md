@@ -47,3 +47,10 @@ If any are stock photos, record the provider and licence here so the credit is c
 `products/*.webp`: one pack photo per catalogue product, supplied by the team. Each was trimmed, placed on a white
 960x720 (4:3) canvas and saved as WebP (7 to 40 KB). Pack designs and brand names belong to their manufacturers and are
 shown only to identify the products sold. `products/star-pimple-patches.webp` is the team's own Aysh Care pack design.
+
+## Skin care 3D models (supplied by the team, 2026-12-10)
+
+`../models/skin-care/*.glb`: 3D models of the six Medicube products on the Skin Care page, supplied by the team as
+.glb/.blend files and copied unchanged. `products/skin-care/*.webp` are stills rendered from these models (three.js,
+white 960x720 canvas, 9 to 21 KB) for the cart, the product page and the admin lists. Pack designs and the medicube
+brand belong to their owner and are shown only to identify the products sold.

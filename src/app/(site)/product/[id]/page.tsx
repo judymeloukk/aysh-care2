@@ -5,6 +5,7 @@ import { PageBody } from "@/components/site/page-head";
 import { SiteNav } from "@/components/site/site-nav";
 import { AddToCart } from "@/components/shop/add-to-cart";
 import { ProductImage } from "@/components/shop/product-card";
+import { SKIN_CARE_LINE } from "@/components/skin-care/models";
 import { File, ShieldCheck, Truck } from "@/components/ui/icons";
 import { serverGet, serverTry } from "@/lib/server-api";
 import { egp } from "@/lib/format";
@@ -25,6 +26,7 @@ export default async function ProductPage({ params }: Props) {
   const [p, store] = await Promise.all([serverTry<Product>(`/products/${id}`), serverGet<StoreInfo>("/store")]);
   if (!p) notFound();
   const max = Math.min(store.delivery.maxQtyPerProduct, 10);
+  const skinCare = p.category.name === SKIN_CARE_LINE;
 
   return (
     <>
@@ -33,9 +35,15 @@ export default async function ProductPage({ params }: Props) {
       </header>
       <PageBody>
         <nav aria-label="Breadcrumb" className="crumbs">
-          <Link href="/medicine">Medicine</Link>
-          <span aria-hidden="true">/</span>
-          <Link href={`/medicine?category=${p.category.id}`}>{p.category.name}</Link>
+          {skinCare ? (
+            <Link href="/skin-care">Skin Care</Link>
+          ) : (
+            <>
+              <Link href="/medicine">Medicine</Link>
+              <span aria-hidden="true">/</span>
+              <Link href={`/medicine?category=${p.category.id}`}>{p.category.name}</Link>
+            </>
+          )}
           <span aria-hidden="true">/</span>
           <span aria-current="page">{p.name}</span>
         </nav>
