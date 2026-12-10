@@ -28,8 +28,8 @@ Photos in the first table are from [Unsplash](https://unsplash.com) under the [U
 
 ## Supplied by the team (2026-12-10)
 
-Converted to WebP (max 2000 px wide). **Source and licence still to be confirmed by the team before the site is public.**
-If any of these are stock photos, record the provider and licence here, or replace them.
+Converted to WebP (max 2000 px wide). The team confirmed on 2026-12-10 that these photos are licensed for this project.
+If any are stock photos, record the provider and licence here so the credit is complete.
 
 | File | Shows | Used in | Source | Size |
 |---|---|---|---|---|
