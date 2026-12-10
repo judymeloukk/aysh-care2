@@ -12,6 +12,8 @@ import { Bill } from "@/components/shop/bill";
 import { Alert, Empty, Field, Loading, SubmitButton, formObject, useSubmit } from "@/components/ui/kit";
 import { PillLink } from "@/components/ui/brand";
 import { Lock } from "@/components/ui/icons";
+import { CardPayment } from "@/components/shop/card-payment";
+import { egp } from "@/lib/format";
 
 export function CheckoutForm() {
   const router = useRouter();
@@ -125,19 +127,7 @@ export function CheckoutForm() {
               </span>
             </label>
           </fieldset>
-          {method === "CARD" && (
-            <div className="card-fields">
-              <p className="t-caption">
-                <Lock /> Card details go to the payment gateway only; we never store the number or security code. Test card: any valid number such as 4242 4242 4242 4242; 4000 0000 0000 0002 is always declined.
-              </p>
-              <Field label="Name on card" name="cardName" error={fe.cardName} autoComplete="cc-name" required />
-              <Field label="Card number" name="cardNumber" error={fe.cardNumber} inputMode="numeric" autoComplete="cc-number" required maxLength={23} />
-              <div className="field-row">
-                <Field label="Expiry (MM/YY)" name="cardExpiry" error={fe.cardExpiry} autoComplete="cc-exp" placeholder="MM/YY" required maxLength={7} />
-                <Field label="Security code" name="cardCvc" error={fe.cardCvc} inputMode="numeric" autoComplete="cc-csc" required maxLength={4} />
-              </div>
-            </div>
-          )}
+          {method === "CARD" && <CardPayment errors={fe} />}
 
           {c.containsRx && (
             <>
@@ -154,8 +144,14 @@ export function CheckoutForm() {
             </>
           )}
 
-          <SubmitButton busy={order.busy} className="w-100">
-            {method === "CARD" ? `Pay and place order` : "Place order"}
+          <SubmitButton busy={order.busy} className={`w-100${method === "CARD" ? " pay-button" : ""}`}>
+            {method === "CARD" ? (
+              <>
+                <Lock /> Pay {egp(c.bill.total)}
+              </>
+            ) : (
+              "Place order"
+            )}
           </SubmitButton>
           <p className="t-caption t-muted">
             By placing the order you confirm the details are correct. You can cancel until the order ships. <Link href="/cart">Back to cart</Link>

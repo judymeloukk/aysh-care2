@@ -819,8 +819,284 @@ textarea.field__control {
   display: grid;
   gap: 20px;
 }
-.card-fields {
+// Card payment (components/shop/card-payment.tsx): live card preview beside the fields, stacked in a narrow column.
+.card-pay {
+  container-type: inline-size;
+}
+.card-pay__layout {
   display: grid;
+  gap: 20px;
+}
+@container (min-width: 600px) {
+  .card-pay__layout {
+    grid-template-columns: minmax(250px, 300px) 1fr;
+    align-items: start;
+  }
+}
+.card-pay__visual {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-content: start;
+}
+.card-pay__note {
+  margin: 0;
+  max-width: 340px;
+  color: var(--ink-60);
+  font-size: 0.85rem;
+  text-align: center;
+  svg {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+}
+.card-pay__tests {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.card-pay__test {
+  padding: 6px 12px;
+  border: 1px dashed var(--ink-12);
+  border-radius: 999px;
+  background: var(--sky-tint);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  span {
+    font-weight: 500;
+  }
+  &:hover {
+    border-color: var(--ink);
+  }
+  &:focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+}
+.card-pay__fields {
+  display: grid;
+  align-content: start;
+  .field__control {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+}
+.card-pay__number {
+  position: relative;
+  .field__control {
+    padding-right: 64px;
+  }
+}
+// Brand logo inside the number field, on the right.
+.card-pay__brand {
+  position: absolute;
+  right: 10px;
+  top: 33px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--ink);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.2s,
+    transform 0.2s var(--ease-out);
+  pointer-events: none;
+  &.is-known {
+    opacity: 1;
+    transform: none;
+  }
+  .paycard__brand {
+    width: 36px;
+    height: auto;
+  }
+}
+.card-pay__row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pay-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  font-size: 1.05rem;
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// The card itself: navy with the brand's blue and mint glows; it turns over to show the security code.
+.paycard {
+  container-type: inline-size;
+  width: min(100%, 330px);
+  aspect-ratio: 1.586;
+  perspective: 1200px;
+}
+.paycard__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-out);
+}
+html:not(.motion) .paycard__inner {
+  transition: none;
+}
+.paycard.is-flipped .paycard__inner {
+  transform: rotateY(180deg);
+}
+.paycard__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-radius: 16px;
+  color: #fff;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(69, 226, 179, 0.35), transparent 55%),
+    radial-gradient(110% 100% at 0% 100%, rgba(58, 155, 239, 0.45), transparent 60%),
+    linear-gradient(135deg, #12284a, #0b1b33 60%, #08142a);
+  box-shadow:
+    0 18px 40px rgba(11, 27, 51, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  // A soft sheen across the card.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.08) 45%, transparent 55%);
+    pointer-events: none;
+  }
+}
+.paycard__back {
+  transform: rotateY(180deg);
+  padding: 22px 0 18px;
+}
+.paycard__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.paycard__chip {
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(120, 85, 20, 0.35) 32% 35%, transparent 35% 65%, rgba(120, 85, 20, 0.35) 65% 68%, transparent 68%),
+    linear-gradient(180deg, transparent 45%, rgba(120, 85, 20, 0.35) 45% 55%, transparent 55%),
+    linear-gradient(135deg, #f3d58a, #c99a3c);
+}
+.paycard__wave {
+  width: 20px;
+  height: 20px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.paycard__logo {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  .paycard__brand {
+    width: 54px;
+    height: auto;
+  }
+}
+.paycard__generic {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+.paycard__number {
+  display: flex;
+  gap: 0.6em;
+  margin: 0;
+  font-size: clamp(1rem, 5.6cqi, 1.3rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.paycard__bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  > div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  > div:last-child {
+    text-align: right;
+  }
+}
+.paycard__label {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.paycard__value {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.paycard__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.paycard__stripe {
+  display: block;
+  height: 40px;
+  background: #050c18;
+}
+.paycard__sign {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 20px;
+}
+.paycard__strip {
+  flex: 1;
+  height: 34px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-45deg, #f2f5fb 0 6px, #e3e9f4 6px 12px);
+}
+.paycard__cvc {
+  min-width: 56px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+.paycard__note {
+  margin: 0 20px;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: right;
 }
 .mini-lines {
   display: grid;
