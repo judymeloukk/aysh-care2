@@ -1,7 +1,7 @@
 # Requirements audit: Aysh Care against both course rubrics
 
-Audited on 11 December 2026, on branch `feature/storefront` at commit `44f233d` (PR #2). This is an audit only:
-no code was changed for it.
+Audited on 11 December 2026, on branch `feature/storefront` at commit `44f233d` (PR #2), and brought up to date at
+`47e9c4b` the same evening (next section).
 
 > **Update (11 Dec 2026, deployment):** the app is live at <https://aysh-care2-production.up.railway.app> (Railway, Neon, Cloudinary). The deployment rows
 > below (1.1, 1.3, 2.2d, 2.5a–e, M2–M4, 5.3) are updated with what was tested on the live site. The grade
@@ -9,6 +9,101 @@ no code was changed for it.
 > Sleep mode was also checked live: after 5 minutes without visitors the log shows "idle: no visitors for 5 min,
 > job queue stopped and database pool closed"; the next request answered in 3.5 s and `/api/health` reported
 > `"jobs":"running"` again.
+
+## Status at the end of the remaining work (11 Dec 2026, evening, commit `47e9c4b`)
+
+Everything below this section is the original audit from the morning of 11 Dec 2026, kept as it was so the
+changes can be followed. Where the two disagree, **this section is current**.
+
+Checks run on `47e9c4b` (11 Dec 2026): `npm run typecheck` passes; `npm run lint` gives 0 errors and the same
+6 warnings; `npm test` gives **49 passed in 6 files**; `npm run build` passes; `npm run test:e2e` gives
+**18 passed** (15 browser tests + 3 log-in setups) against a local copy. CI on GitHub runs all of these, Playwright
+included.
+
+### Web items that changed
+
+| # | Was | Now | Evidence |
+|---|---|---|---|
+| 2.1b Responsive | ⚠️ | ✅ | `/staff/inventory` no longer widens the page at 375 px (`cf0be17`). Manual TC-57: 7 of 7 key pages fit at 360 px in Chrome and Edge. Firefox and Safari not checked (not installed). |
+| 2.1c Accessibility | ⚠️ | ✅ | axe scan in the Playwright suite (`tests/e2e/layout-a11y.spec.ts`); the problems it found are fixed (`698f3ed`), and a duplicate field id on `/account` found by the manual run (`7627aa4`). The same sweep fails on any browser console error (`ce582ac`). |
+| 2.1g Realtime validation | ⚠️ | ✅ | Fields are checked as the user types or leaves them (`6554bad`, `89dbfb7`; `Field` / `useSubmit` in `kit.tsx`, rules in `src/lib/field-rules.ts`, tested in `tests/ui/live-validation.test.tsx`). |
+| 2.4f Automated tests | ⚠️ | ✅ | 49 Vitest tests + 15 Playwright flows (register, order with prescription and pharmacist approval, roles, layout and accessibility), Playwright config present, both run in CI (`0780f96`). |
+| 2.4g Balanced Git history | ⚠️ | ⚠️ | Unchanged: all 66 commits come from one account. Only the team can fix this. |
+| 2.5c CI/CD on push to main | ⚠️ | ⚠️ | Unchanged: Railway deploys `feature/storefront` after CI passes. After PR #2 is merged, set the Railway branch to `main`. |
+| 2.5e README | ⚠️ | ✅ | Live URL, architecture diagram and demo logins for all three roles (`98e793a`). |
+| M1 Wireframes | ❌ | ✅ | `docs/wireframes/AyshCare_Wireframes.pdf`, main screens for all three roles (`033e0d4`). SRS v2.2 and ERD-01 now describe this build (below). |
+| M4 / 5.5 Final technical report | ❌ | ✅ | `docs/report/AyshCare_Technical_Report.pdf` (`79ef6a5`). |
+| §6.5 `test:e2e` broken | — | Fixed | The suite exists and passes. |
+
+New defect found and fixed: the load test for TC-53 showed that page renders shared one rate-limit bucket (the
+server's own address), so under load pages answered HTTP 500. Each page render now counts against the visitor's
+address (`bc9f37c`).
+
+### SE items that changed
+
+| # | Was | Now | Evidence |
+|---|---|---|---|
+| 1 SRS (IEEE) | ⚠️ | ✅ (Jira ⚠️) | `docs/se/AyshCare_SRS_v2.2_Phase2.docx` / `.pdf` (`41006f0`): this build's stack, interfaces and database, new FR-083 … FR-091 and NFR-034/035, traced in `docs/TRACEABILITY.md`. Jira: still all "To Do"; a status plan is waiting for the team's approval. |
+| 1a / 1b FR, NFR | ⚠️ | ✅ | As above. |
+| 1e ERD and tables | ⚠️ | ✅ | `docs/diagrams/ERD-01-EntityRelationshipDiagram` (17 tables, generated from `prisma/schema.prisma`). |
+| 1f Class diagram | ⚠️ | ✅ | `docs/diagrams/ClassDiagram-V4` from the TypeScript code (`2e020d1`). |
+| 2 Sequence diagrams | ⚠️ | ⚠️ | Unchanged: SD-02 (refresh rotation) and SD-11/12 (Socket.IO, job queue) still to be updated in the Phase-2 folder. |
+| 3 Architecture | ⚠️ | ✅ | `docs/diagrams/ARCH-01-SystemArchitecture` redrawn for this build (layered MVC, adapters, jobs, deployment). PKG-01 in the Phase-2 folder still lists `.py` files. |
+| 4 Implementation class diagram (MVC) | ⚠️ | ✅ | `docs/diagrams/IMPL-01-ImplementationClassDiagram-MVC` from the TypeScript files. |
+| 7 Test cases, manual run, video | ⚠️ | ⚠️ (much better) | `docs/testing/AyshCare_Manual_Test_Report.pdf`: all 62 cases run on a local copy by scripted Chrome and marked as such: **56 pass, 4 partial (TC-47, 48, 53, 57), 0 fail, 2 not run (TC-58 needs real first-time users, TC-59 needs the Neon owner)**. The Tester column is blank for Susanah to repeat and sign. Video: `docs/video/AyshCare_Demo.mp4` (2:51, captions, narration script) is a demo of the system, not a recording of the test run. |
+| B1 Design patterns | ✅ | ✅ | Unchanged; PAT-01 … PAT-03 in the Phase-2 folder still name `.py` files and SQLite. |
+| B2 Docs + extra UML | ⚠️ | ⚠️ | Unchanged: OBJ-01 is still a Flask snapshot. |
+| B4 Responsive | ⚠️ | ✅ | See 2.1b. |
+| B5 Poster | ⚠️ | ⚠️ (ready to print) | `docs/poster/AyshCare_Poster_A2.pdf` for this build (A2, live-site QR code, test figures). Counts once printed. |
+
+The updated SE files are in this repository under `docs/` (`docs/se`, `docs/diagrams`, `docs/testing`,
+`docs/video`, `docs/poster`). They can be copied into the Phase-2 folder.
+
+### Grade estimates now (strict)
+
+**Web (100):**
+
+| Criterion | Max | Morning | Now | Reason |
+|---|---|---|---|---|
+| 1. System Design & Documentation | 10 | 5 | **9** | SRS v2.2, ERD, OpenAPI, wireframes, technical report, README. |
+| 2. Frontend Engineering & UI/UX | 15 | 11 | **14** | Overflow fixed, live validation, axe pass, console-error check. |
+| 3. Backend API & Database Depth | 20 | 18 | **19** | As before, plus the rate-limit defect fixed. |
+| 4. Advanced Features & Complexity | 15 | 10 | **13** | WebSockets, job queue and Cloudinary verified live; payment still simulated. |
+| 5. Security & Role-Based Auth | 10 | 9 | **9** | Unchanged; demo password fallback still a possible question. |
+| 6. Online Deployment & DevOps | 15 | 0 | **13** | Live HTTPS, managed DB, CI-gated deploys, health check; deploys from a feature branch until PR #2 is merged. |
+| 7. Testing, Git & Oral Defense | 15 | 7 | **10** | 64 automated tests incl. Playwright in CI; Git is one author; the defense is not judged here. |
+| **Total** | **100** | **≈ 60** | **≈ 87** | Range about 82–91 depending on Git balance and the defense, before late penalties and the individual ±20 %. |
+
+**SE (20):**
+
+| Item | Max | Morning | Now | Reason |
+|---|---|---|---|---|
+| 1. SRS + Jira, FR, NFR, UCD, AD, DB spec, class diagram | 8 (inferred) | 5 | **7** | Matches the build now; Jira shows no progress (7.5 if the Jira plan is applied). |
+| 2. Sequence diagrams incl. SSDs | 1 | 0.75 | **0.75** | Unchanged. |
+| 3. System architecture with patterns | 1 | 0.5 | **1** | ARCH-01 redrawn. |
+| 4. Implementation class diagram (MVC) | 2 | 1 | **2** | IMPL-01 redrawn. |
+| 5. Front end (HTML, Bootstrap) | 0 / −1 | 0 | **0** | Submitted. |
+| 6. Implementation, ≥ 5 modules | 3 | 2.5 | **3** | 9 modules, tested, and the submitted design now matches. |
+| 7. Test-case table + manual run + video | 2 | 0.5 | **1.5** | Full run documented honestly; needs Susanah's hand run/signature and a recording of the test execution for full marks. |
+| 8. Discussion | 3 | 2 (assumed) | **2 (assumed)** | Oral. |
+| **Base total** | **20** | **≈ 12.25** | **≈ 17.25** | Range 15.25–18.25 depending on the discussion. |
+| Bonus (patterns 2, docs+UML 0.5, GitHub 1, responsive 1, poster 0 until printed) | +6 | +4.5 | **+4.5** | +1 more once the poster is printed. |
+
+### What is left for the team
+
+1. **Susanah:** repeat the manual cases by hand (live site or locally) and fill the Tester column; run TC-58 with
+   three first-time users.
+2. **Neon owner:** TC-59 backup and restore (branch from a past time in the Neon console).
+3. **Thomas (OMSW-28):** a screen recording of test execution if the grader wants the test run itself on video;
+   the demo video can be used for the system demo. A voice-over can be recorded from `docs/video/narration-script.md`.
+4. **Judy (OMSW-29/30):** check Firefox and Safari (TC-57); print the A2 poster.
+5. **Jira:** approve (or change) the status plan, then it can be applied.
+6. Phase-2 folder: copy in the new files from `docs/`; update SD-02, SD-11/12, PKG-01, PAT-01…03 and OBJ-01.
+7. **Git balance:** each member commits their own real work under their own account.
+8. Add the instructor as a GitHub collaborator; merge PR #2 and switch Railway to `main`.
+9. Prepare the defense: every member must be able to explain any part of the code.
+
+---
 
 Sources:
 
