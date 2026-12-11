@@ -1,4 +1,5 @@
-# Runs on every push and pull request: type check, lint, the automated tests against a real PostgreSQL, and a build.
+# Runs on every push and pull request: type check, lint, the automated tests against a real PostgreSQL, a build, and
+# the Playwright end-to-end tests in Chromium against that build.
 name: CI
 
 on:
@@ -23,7 +24,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # CI-only values for a throwaway database; real secrets live in the Render dashboard.
+      # CI-only values for a throwaway database; the real secrets live only in the Railway service variables.
       DATABASE_URL: postgresql://aysh:aysh-ci-only@localhost:5432/aysh_test
       TEST_DATABASE_URL: postgresql://aysh:aysh-ci-only@localhost:5432/aysh_test
       CORS_ORIGINS: http://localhost:3000
@@ -41,3 +42,18 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests (Playwright)
+        run: |
+          # Fresh random secrets for this run only; the production server refuses to start without them.
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          export FILE_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          npm run test:e2e
+      - name: Keep the Playwright report when the tests fail
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
