@@ -178,7 +178,7 @@ build on every push and pull request, with a PostgreSQL service container.
 [`render.yaml`](render.yaml) is a Render blueprint for one Node web service (pages, API, Socket.IO and jobs in one
 process). To deploy:
 
-1. Create a Neon project (region Frankfurt) and copy its pooled (`DATABASE_URL`) and direct (`DIRECT_URL`)
+1. Create a Neon project (a US East region, next to the Render service in Virginia) and copy its pooled (`DATABASE_URL`) and direct (`DIRECT_URL`)
    connection strings.
 2. Create a Cloudinary account and copy its `CLOUDINARY_URL` (API environment variable).
 3. In Render choose **New → Blueprint**, pick this repository and branch, and paste the three values the blueprint

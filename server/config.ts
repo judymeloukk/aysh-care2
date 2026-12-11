@@ -8,6 +8,22 @@ function required(name: string, fallbackForDev?: string): string {
   throw new Error(`Missing environment variable ${name}`);
 }
 
+/**
+ * Neon connection strings end with `sslmode=require&channel_binding=require`. node-postgres ignores
+ * `channel_binding` in a URL and warns that it treats `sslmode=require` as `verify-full`, so the parameter is dropped
+ * and `verify-full` is spelled out: the same encrypted, certificate-checked connection, stated explicitly.
+ */
+function pgUrl(raw: string): string {
+  try {
+    const url = new URL(raw);
+    url.searchParams.delete("channel_binding");
+    if (url.searchParams.get("sslmode") === "require") url.searchParams.set("sslmode", "verify-full");
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+
 const isTest = process.env.NODE_ENV === "test";
 // Render sets RENDER_EXTERNAL_URL (https://<service>.onrender.com) on every web service, so the public URL and the
 // allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when they are set.
@@ -19,8 +35,9 @@ export const config = {
   isTest,
   port: Number(process.env.PORT ?? 3000),
   baseUrl: publicUrl,
-  databaseUrl: isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"),
-  directUrl: process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
+  // Runtime queries use the pooled URL; the job queue (and migrations, see prisma.config.ts) use the direct one.
+  databaseUrl: pgUrl(isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
+  directUrl: pgUrl(process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"))),
   jwtSecret: required("JWT_SECRET", "dev-only-secret-change-me-dev-only-secret-change-me"),
   fileKey: required("FILE_ENCRYPTION_KEY", "ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0xMjM0NTY="),
   corsOrigins: (process.env.CORS_ORIGINS || publicUrl).split(",").map((s) => s.trim()).filter(Boolean),

@@ -6,7 +6,7 @@ services:
     name: aysh-care
     runtime: node
     plan: free
-    region: frankfurt
+    region: virginia # US East, next to the Neon database (AWS us-east-2)
     # Migrations run on every deploy; the seed only fills an empty catalogue, so later deploys leave data alone.
     buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy && npm run db:seed
     startCommand: npm start
