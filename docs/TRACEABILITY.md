@@ -169,5 +169,7 @@ The automated tests are named after the Phase-2 test-case IDs: `tests/unit/rules
 (Vitest, `npm test`) and the browser flows in `tests/e2e/` (Playwright with an axe-core scan, `npm run test:e2e`).
 Both run in CI on every push.
 
-All 62 manual test cases (TC-01 … TC-62) were run on this build; the results, with screenshots, are in
+61 of the 62 manual test cases (TC-01 … TC-62) were run on this build: 59 pass, 2 partial, 0 fail. TC-57 is partial
+because Safari was not checked; TC-59 because Neon keeps only 6 hours of history on the Free plan instead of a daily
+backup. TC-58 needs three first-time users and is left for the team. The results, with screenshots, are in
 `docs/testing/AyshCare_Manual_Test_Report.pdf`. The Tester column there is for the team's tester to repeat and sign.
