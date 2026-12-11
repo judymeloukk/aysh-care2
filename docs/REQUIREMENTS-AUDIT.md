@@ -3,6 +3,13 @@
 Audited on 11 December 2026, on branch `feature/storefront` at commit `44f233d` (PR #2). This is an audit only:
 no code was changed for it.
 
+> **Update (11 Dec 2026, deployment):** the app is live at <https://aysh-care2-production.up.railway.app> (Railway, Neon, Cloudinary). The deployment rows
+> below (1.1, 1.3, 2.2d, 2.5a–e, M2–M4, 5.3) are updated with what was tested on the live site. The grade
+> estimate is updated at the end of the remaining work.
+> Sleep mode was also checked live: after 5 minutes without visitors the log shows "idle: no visitors for 5 min,
+> job queue stopped and database pool closed"; the next request answered in 3.5 s and `/api/health` reported
+> `"jobs":"running"` again.
+
 Sources:
 
 - **Web**: *Full-Stack Web Programming Capstone Project: Technical Specification, Six-Month Milestone Schedule, and
@@ -33,9 +40,9 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 
 | # | Requirement (original wording) | Status | Evidence | Missing / effort |
 |---|---|---|---|---|
-| 1.1 | "solve a realistic, multi-user domain problem featuring complex relational or document data modeling, role-based access control, asynchronous processing, automated testing, and live cloud hosting" | ⚠️ | Online pharmacy: 3 roles, prescription review, live order tracking, job queue, 41 tests (README §Features). | Live cloud hosting is missing; see 6.1. |
+| 1.1 | "solve a realistic, multi-user domain problem featuring complex relational or document data modeling, role-based access control, asynchronous processing, automated testing, and live cloud hosting" | ✅ | Online pharmacy: 3 roles, prescription review, live order tracking, job queue, 41 tests (README §Features). | Live cloud hosting ✅ since 11 Dec 2026: <https://aysh-care2-production.up.railway.app>. |
 | 1.2 | "Toy applications (e.g., basic to-do lists, static blogs, or simple CRUD catalogs) will not be approved." | ✅ | Workflows go beyond CRUD: prescription approve/reject with refund, order state machine (`server/domain/rules.ts`), stock observer, scheduled jobs. | Own proposal: the instructor's approval is a team matter (❓). |
-| 1.3 | "Mandatory Online Deployment Rule: Any project that runs solely on localhost at the final defense will receive an automatic zero for the Deployment & DevOps criterion and a 25% penalty on functional testing marks." | ❌ | Runs only on localhost. `render.yaml` is ready but has never been applied. | Deploy to Render + Neon + Cloudinary. **M**, needs the team's accounts. |
+| 1.3 | "Mandatory Online Deployment Rule: Any project that runs solely on localhost at the final defense will receive an automatic zero for the Deployment & DevOps criterion and a 25% penalty on functional testing marks." | ✅ | Live at <https://aysh-care2-production.up.railway.app>: Docker container on Railway, Neon PostgreSQL, Cloudinary files (README §Deployment). | — |
 
 ### §2.1 Frontend Engineering & User Experience
 
@@ -56,7 +63,7 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 | 2.2a | "RESTful or GraphQL API … enforcing proper HTTP status codes, versioning ( /api/v1/... ), and centralized error handling." | ✅ | Express 5 under `/api/v1` (`server/app.ts:76`), one `errorHandler` (`server/app.ts:77`, `server/http/errors.ts`). **Live:** unknown route → `404 {"error":{"code":"NOT_FOUND",…}}`; anonymous → 401; wrong role → 403; log-in → 200. | — |
 | 2.2b | "Secure user registration and login using salted password hashing (bcrypt/Argon2) and stateless JWT (with refresh token rotation) or secure HTTP-only session cookies." | ✅ | bcrypt with cost 12 (`server/lib/security.ts:10-13`). 15-minute JWT access cookie plus refresh tokens that rotate, are stored as SHA-256 hashes, and revoke the whole family on reuse (`server/services/session.service.ts:2-4, 39-79`). httpOnly cookies. | — |
 | 2.2c | "Must support at least three distinct user roles … with strictly enforced backend middleware permissions." | ✅ | `enum Role { CUSTOMER PHARMACIST ADMIN }` (`prisma/schema.prisma:14`). `requireRole`, `requireStaff`, `requireAdmin` (`server/http/middleware.ts:36-47`). **Live:** the customer gets 403 on `/admin/users` and `/staff/orders`. Covered by `tests/api/auth.test.ts`. | — |
-| 2.2d | "Must implement at least three non-trivial workflows beyond basic CRUD, such as real-time notifications/chat via WebSockets, background job queues …, cloud file uploads (AWS S3, Cloudinary, or Firebase Storage), or third-party API/payment gateway integration." | ⚠️ | **WebSockets ✅ live:** Socket.IO handshake accepted with the session cookie (`server/realtime/socket.ts`, `src/lib/live.ts`). **Job queue ✅ live:** `/api/health` reports `"jobs":"running"`; pg-boss runs 4 queues: e-mail, expiry sweep, low-stock sweep, daily report (`server/jobs/queue.ts`). **Cloud uploads ⚠️:** a Cloudinary adapter exists (`server/adapters/file-storage.ts:12-61`) but has **never run against Cloudinary**; dev uses local files. **Payment ⚠️:** a simulated gateway (`server/adapters/payment-gateway.ts`), not a third-party service. | Turn on Cloudinary in the deployment and test one upload. That makes 3 verified. **S** after deploying. |
+| 2.2d | "Must implement at least three non-trivial workflows beyond basic CRUD, such as real-time notifications/chat via WebSockets, background job queues …, cloud file uploads (AWS S3, Cloudinary, or Firebase Storage), or third-party API/payment gateway integration." | ⚠️ | **WebSockets ✅ live:** Socket.IO handshake accepted with the session cookie (`server/realtime/socket.ts`, `src/lib/live.ts`). **Job queue ✅ live:** `/api/health` reports `"jobs":"running"`; pg-boss runs 4 queues: e-mail, expiry sweep, low-stock sweep, daily report (`server/jobs/queue.ts`). **Cloud uploads ✅ live:** on 11 Dec 2026 a product picture was uploaded through the live admin API (`PUT /api/v1/admin/products/10`); it was stored at `res.cloudinary.com/…/aysh-care/products/…webp`, loads with 200 and is shown on the live product page (`server/adapters/file-storage.ts:12-61`). **Payment ⚠️:** a simulated gateway (`server/adapters/payment-gateway.ts`), not a third-party service. | Three verified (WebSockets, job queue, Cloudinary). Payment stays simulated. |
 
 ### §2.3 Database Design & Persistence
 
@@ -81,20 +88,20 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 
 | # | Requirement (original wording) | Status | Evidence | Missing / effort |
 |---|---|---|---|---|
-| 2.5a | "Live Production Hosting: Deployed on cloud infrastructure … with a managed cloud database (e.g., Neon, Supabase, MongoDB Atlas, AWS RDS)." | ❌ | `render.yaml` blueprint (Render web service, Neon, Cloudinary) is not applied. | Deploy. **M**, needs accounts (free plans exist on all three). |
-| 2.5b | "Valid SSL/TLS certificate (HTTPS)" | ❌ | Not deployed. The app redirects http→https behind a proxy (`server/app.ts:31`). | Comes with Render. |
-| 2.5c | "automated CI/CD deployment pipeline triggered on push to the main branch" | ⚠️ | CI ✅: `.github/workflows/ci.yml` runs typecheck, lint, tests with a PostgreSQL service, and a build, on push to `main` and on PRs. | CI runs green on GitHub: the last 5 runs on `feature/storefront` (including `44f233d` and `2300d5d`) all ended `success` (GitHub Actions API, 11 Dec 2026). CD ❌: deploy-on-push exists only after Render is connected (`autoDeploy: true` in `render.yaml`). |
-| 2.5d | "health-check endpoint ( /api/health )" | ✅ | **Live:** `{"status":"ok","database":"ok","jobs":"running",…}` (`server/app.ts:59`); `healthCheckPath` in `render.yaml`. | — |
-| 2.5e | "a comprehensive README.md containing live URLs, architecture diagrams, and test credentials for all three user roles." | ⚠️ | `README.md`: Mermaid architecture diagram, demo logins for Admin, Pharmacist and Customer, setup, scripts, API overview. | **No live URL** (it says deployment waits for accounts). **S** after deploying. |
+| 2.5a | "Live Production Hosting: Deployed on cloud infrastructure … with a managed cloud database (e.g., Neon, Supabase, MongoDB Atlas, AWS RDS)." | ✅ | Railway (Docker container, US East) with Neon (managed PostgreSQL, us-east-2) and Cloudinary: <https://aysh-care2-production.up.railway.app>. Migrations and seed run at start. | Railway trial until about 10 Jan 2027, then the Free plan (README §After the Railway trial ends). |
+| 2.5b | "Valid SSL/TLS certificate (HTTPS)" | ✅ | Railway serves the `*.up.railway.app` domain over HTTPS with a valid certificate; the app redirects http→https behind the proxy (`server/app.ts:31`). | — |
+| 2.5c | "automated CI/CD deployment pipeline triggered on push to the main branch" | ⚠️ | CI ✅: `.github/workflows/ci.yml` runs typecheck, lint, tests with a PostgreSQL service, and a build, on push to `main` and on PRs. | CI runs green on GitHub: the last 5 runs on `feature/storefront` (including `44f233d` and `2300d5d`) all ended `success` (GitHub Actions API, 11 Dec 2026). CD ✅: Railway deploys every push to `feature/storefront` with **Wait for CI** on, so a commit deploys only after the GitHub Actions checks pass (first deploy `d3f6504`, 11 Dec 2026). The rubric says "push to the main branch": after PR #2 is merged, switch the Railway branch to `main`. |
+| 2.5d | "health-check endpoint ( /api/health )" | ✅ | **Live:** <https://aysh-care2-production.up.railway.app/api/health> returns `{"status":"ok","database":"ok","jobs":"running",…,"version":"d3f6504"}` (`server/app.ts:59`); Railway uses it as the deploy health check. | — |
+| 2.5e | "a comprehensive README.md containing live URLs, architecture diagrams, and test credentials for all three user roles." | ⚠️ | `README.md`: Mermaid architecture diagram, demo logins for Admin, Pharmacist and Customer, setup, scripts, API overview. | Live URL ✅ added (README status box and §Deployment). |
 
 ### §3 Six-Month Milestones
 
 | # | Requirement (original wording) | Status | Evidence | Missing / effort |
 |---|---|---|---|---|
 | M1 | "Software Requirements Specification (SRS), Entity-Relationship Diagram (ERD), REST/GraphQL API specification (OpenAPI/Swagger), and low-fidelity UI wireframes." | ⚠️ | OpenAPI ✅ `docs/openapi.yaml` (OpenAPI 3.1, 55 paths for the 66 route handlers). SRS ⚠️ and ERD ⚠️ exist but describe the Flask/SQLite build (see SE 1, 1e). | **Wireframes ❌**: none found anywhere. **S–M**. |
-| M2 | "Working Git repository, database migrations & seeders, RBAC authentication endpoints, core API routes, and initial staging deployment of the backend API." | ⚠️ | Repo, migrations, seed, RBAC and API all ✅. | Staging deployment ❌. |
-| M3 | "Complete frontend UI integrated with live APIs, implementation of advanced workflows (WebSockets, file storage, dashboards), and preliminary live deployment." | ⚠️ | UI on the REST API ✅, WebSockets ✅, file storage (local, encrypted) ✅, dashboard ✅. | Live deployment ❌. |
-| M4 | "Hardened HTTPS live deployment, automated test suite, final technical report, and a 20-minute live demonstration + individual code defense." | ❌ | Test suite ✅ (41). | HTTPS deployment ❌. **Final technical report ❌** (none for this build). Demo and defense are team items (❓). |
+| M2 | "Working Git repository, database migrations & seeders, RBAC authentication endpoints, core API routes, and initial staging deployment of the backend API." | ⚠️ | Repo, migrations, seed, RBAC and API all ✅. Deployment ✅ (11 Dec 2026). | — |
+| M3 | "Complete frontend UI integrated with live APIs, implementation of advanced workflows (WebSockets, file storage, dashboards), and preliminary live deployment." | ⚠️ | UI on the REST API ✅, WebSockets ✅ (live, over WebSocket), file storage ✅ (Cloudinary live), dashboard ✅. | — |
+| M4 | "Hardened HTTPS live deployment, automated test suite, final technical report, and a 20-minute live demonstration + individual code defense." | ⚠️ | Test suite ✅ (43). | HTTPS deployment ✅. **Final technical report ❌** (none for this build). Demo and defense are team items (❓). |
 | M-pen | "Missing a checkpoint deadline incurs a 10% deduction from that milestone's allocated marks." | ❓ | Deadlines are not in the repo. | Team to confirm. |
 
 ### §5 Academic Integrity & Submission Checklist
@@ -103,7 +110,7 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 |---|---|---|---|---|
 | 5.1 | "provided every team member can explain and modify any line of code during the live defense. Submitting cloned repositories or pre-built templates as original work constitutes academic misconduct" | ❓ | See "Possible conflicts" below. | Team judgement. |
 | 5.2 | "(1) the public/private Git repository link (with instructor added as collaborator)" | ❓ | Repo exists. Whether the instructor is a collaborator cannot be checked here. | Team. |
-| 5.3 | "(2) the live production HTTPS URL" | ❌ | Not deployed. | See 2.5a. |
+| 5.3 | "(2) the live production HTTPS URL" | ✅ | <https://aysh-care2-production.up.railway.app> | — |
 | 5.4 | "(3) demo credentials for Admin, Staff, and User accounts" | ✅ | README §Demo accounts (Pharmacist = Staff, Customer = User). | — |
 | 5.5 | "(4) the final PDF architectural report" | ❌ | None for this build. | **M–L**; can be drafted from README, TRACEABILITY and diagrams. |
 
@@ -182,7 +189,7 @@ would bring the base to about **17–18 / 20**.
 
 | Rank | Change | Gain | Effort | Who |
 |---|---|---|---|---|
-| 1 | Deploy on Render + Neon + Cloudinary; add the live URL to the README; test one Cloudinary upload | Web +12 to 15 (criterion 6), +2 (removes the 25 % penalty), +3 (criterion 4: third verified feature), plus M2, M3, M4 and 5.3 | M | Needs the team's accounts. All three have free plans. Render's free plan sleeps after idle time, so the first request is slow; for the defense, wake it first or use a paid instance. |
+| 1 | ✅ **Done 11 Dec 2026** (Railway instead of Render, which asked for a card): deployed with Neon and Cloudinary, live URL in the README, one Cloudinary upload tested | Web +12 to 15 (criterion 6), +2 (removes the 25 % penalty), +3 (criterion 4: third verified feature), plus M2, M3, M4 and 5.3 | M | Needs the team's accounts. All three have free plans. Render's free plan sleeps after idle time, so the first request is slow; for the defense, wake it first or use a paid instance. |
 | 2 | Redraw ARCH-01, PKG-01 and IMPL-01 from this code | SE about +1.5 | M | Can be generated from the code |
 | 3 | Update SRS tech/DB sections, ERD-01 (refresh_tokens, PHARMACIST) and class diagram V3 | SE about +2 to 3; Web criterion 1 +1 | M | Code-side facts can be prepared; the team edits the .docx |
 | 4 | Manual test run of TC-01…TC-62 on this build + video | SE about +1.5 | M | Team records; the table can be prepared |

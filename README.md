@@ -10,8 +10,11 @@ Flask version. The module names (MOD-01 to MOD-09), services, repositories and d
 the existing diagrams still map onto the code.
 
 > **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
-> desk and the admin area all run on the REST API; 41 automated tests pass and CI runs on every push. The live
+> desk and the admin area all run on the REST API; 43 automated tests pass and CI runs on every push. The live
 > deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
+>
+> **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
+> 10–30 seconds while the server wakes up.
 >
 > Store contact details on the site (phone, WhatsApp, e-mail, delivery hours and areas, licence number) are
 > **sample values** in [`src/lib/store-facts.ts`](src/lib/store-facts.ts). Replace them before launch.
@@ -185,7 +188,7 @@ trial and the Free plan): one Node process serves the pages, the API, Socket.IO 
 | Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on Railway's `PORT` |
 | Service settings | Set in the Railway dashboard (Railway no longer reads a config file for new services): branch `feature/storefront`, builder **Dockerfile**, health check `/api/health`, **Serverless** on, region US East, port 8080 |
 | CI/CD | Railway deploys every push to the connected branch, with **Wait for CI** on: the GitHub Actions checks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) must pass first |
-| Public URL | `https://<service>.up.railway.app` (read from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
+| Public URL | <https://aysh-care2-production.up.railway.app> (the app reads it from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
 
 Service variables (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the
 job queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local
