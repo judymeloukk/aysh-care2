@@ -12,3 +12,5 @@ coverage
 playwright-report
 test-results
 *.log
+# Course documents (reports, poster, demo video): not needed at run time
+docs
