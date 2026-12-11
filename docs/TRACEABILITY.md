@@ -1,7 +1,9 @@
 # Traceability: SE Phase 2 diagrams → code
 
 This build is the Node.js/Next.js version of the Phase-2 design. The diagrams are the ones in the Phase-2 folder of
-the Flask repository (`Phase-2/DIAGRAM_INVENTORY.md`); this file shows where each element lives in this code base.
+the Flask repository (`Phase-2/DIAGRAM_INVENTORY.md`), plus the diagrams redrawn for this build in `docs/diagrams/`
+(ARCH-01, ERD-01, class diagram V4, IMPL-01; regenerate with `python docs/diagrams/build.py`). The requirements are
+SRS v2.2 (`docs/se/AyshCare_SRS_v2.2_Phase2.pdf`). This file shows where each element lives in this code base.
 Module numbers (MOD-01 … MOD-09), use cases (UC-xx), requirements (FR-/NFR-/BR-) and test cases (TC-xx) keep their
 Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or any other ID) finds the code.
 
@@ -14,6 +16,36 @@ Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or
   queried with Prisma inside their service's Unit of Work (`server/db.ts`).
 - New runtime pieces with no Flask equivalent: rotating refresh tokens (`refresh_tokens`), Socket.IO live updates and
   the pg-boss job queue. They extend SD-02, SD-11 and SD-12 without changing their message order.
+
+## Documents for this build
+
+| Document | File | What it covers |
+|---|---|---|
+| SRS v2.2 | `docs/se/AyshCare_SRS_v2.2_Phase2.docx` / `.pdf` | FR-001 … FR-091, NFR-001 … NFR-035; new §4.9 (FR-083 … FR-091), REFRESH_TOKENS, change log CHG-40 … CHG-48 |
+| ARCH-01 System architecture | `docs/diagrams/ARCH-01-SystemArchitecture.drawio` / `.svg` | One Node process: Next.js pages + Express API + Socket.IO + pg-boss; Neon, Cloudinary, delivery pipeline |
+| ERD-01 | `docs/diagrams/ERD-01-EntityRelationshipDiagram.drawio` / `.svg` | The 17 tables of `prisma/schema.prisma` (also embedded in SRS v2.2 §12) |
+| Class diagram V4 | `docs/diagrams/ClassDiagram-V4.drawio` / `.svg` | Entity classes with attributes, service operations, roles, enumerations |
+| IMPL-01 (redrawn) | `docs/diagrams/IMPL-01-ImplementationClassDiagram-MVC.drawio` / `.svg` | Routers (with routes and guards), 15 services, repositories, adapters and their interfaces |
+| Manual test report | `docs/testing/AyshCare_Manual_Test_Report.pdf` | TC-01 … TC-62 run on this build, with screenshots |
+| Technical report | `docs/report/AyshCare_Technical_Report.pdf` | Web capstone final report |
+| Wireframes | `docs/wireframes/` | Customer, pharmacist and admin screens |
+| Poster | `docs/poster/AyshCare_Poster_A2.pdf` | A2 poster with the live URL |
+
+## Requirements added in SRS v2.2
+
+| Requirement | Code | Tests |
+|---|---|---|
+| FR-083 Pharmacist role | `requireStaff` / `requireAdmin` in `server/http/middleware.ts`; `Role` enum in `prisma/schema.prisma` | `tests/api/auth.test.ts`, `tests/e2e/roles.spec.ts`; manual TC-09 |
+| FR-084 Rotating refresh tokens | `server/services/session.service.ts` (rotation, reuse → family revoked), `refresh_tokens` table | `tests/api/auth.test.ts` (log-out); manual TC-12. Reuse detection has no automated test yet |
+| FR-085 Live order status for customers | `server/realtime/socket.ts`, `server/events.ts`, `src/app/(site)/orders/[id]/order-tracker.tsx` | `tests/e2e/order-flow.spec.ts` |
+| FR-086 Live staff notifications | `server/realtime/socket.ts` (`order:created`, `prescription:pending`, `stock:low`) | manual (shown in the demo video) |
+| FR-087 Job queue and scheduled jobs | `server/jobs/queue.ts` (send-email with 3 retries, expiry sweep, low-stock sweep, daily report) | `tests/e2e/register.spec.ts`; manual TC-52 (failed send retried and delivered), TC-50 |
+| FR-088 Cloud file storage | `server/adapters/file-storage.ts` (`IFileStorage`: local folder or Cloudinary), `server/services/prescription.service.ts` | `tests/api/shop.test.ts` (TC-30); manual TC-36, TC-37 |
+| FR-089 Audit-log viewer | `/admin/audit`, `GET /admin/audit` | `tests/api/shop.test.ts` (TC-51); manual TC-51 |
+| FR-090 Settings screen | `/admin/settings`, `GET/PUT /admin/settings`, `server/repositories/settings.repository.ts` | `tests/api/shop.test.ts` (TC-25); manual TC-25 |
+| FR-091 Staff dashboard | `/staff`, `GET /staff/dashboard`, `server/services/dashboard.service.ts` | manual (shown in the demo video) |
+| NFR-034 Live form validation | `Field` and `useSubmit` in `src/components/ui/kit.tsx`; rules in `src/lib/field-rules.ts` reuse `server/lib/validation.ts` and `server/domain/rules.ts` | `tests/ui/live-validation.test.tsx`, `tests/e2e/register.spec.ts` |
+| NFR-035 Automated accessibility check | axe-core scan and 375 px check | `tests/e2e/layout-a11y.spec.ts` (runs in CI) |
 
 ## IMPL-01 Implementation class diagram (MVC)
 
@@ -51,7 +83,11 @@ Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or
 | settings | `/admin/settings` | `GET/PUT /admin/settings` |
 | audit | `/admin/audit` | `GET /admin/audit` |
 
-## Class diagram V3 (MVC + patterns)
+## Class diagram V3 (MVC + patterns) and V4
+
+Class diagram V4 (`docs/diagrams/ClassDiagram-V4.svg`) is V3 redrawn from the TypeScript code: the entity classes
+are the Prisma models, the operations are the service methods, and Customer / Pharmacist / Admin are «role»
+specialisations of User. The table below maps the V3 names.
 
 | V3 class | Node build |
 |---|---|
@@ -128,5 +164,10 @@ enforced in the database with CHECK constraints (quantities, prices, stock never
 
 ## Test cases
 
-The automated tests are named after the Phase-2 test-case IDs: `tests/unit/rules.test.ts`,
-`tests/api/auth.test.ts`, `tests/api/shop.test.ts`, `tests/ui/components.test.tsx`. Run them with `npm test`.
+The automated tests are named after the Phase-2 test-case IDs: `tests/unit/rules.test.ts`, `tests/unit/idle.test.ts`,
+`tests/api/auth.test.ts`, `tests/api/shop.test.ts`, `tests/ui/components.test.tsx`, `tests/ui/live-validation.test.tsx`
+(Vitest, `npm test`) and the browser flows in `tests/e2e/` (Playwright with an axe-core scan, `npm run test:e2e`).
+Both run in CI on every push.
+
+All 62 manual test cases (TC-01 … TC-62) were run on this build; the results, with screenshots, are in
+`docs/testing/AyshCare_Manual_Test_Report.pdf`. The Tester column there is for the team's tester to repeat and sign.
