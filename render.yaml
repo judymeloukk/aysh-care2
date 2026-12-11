@@ -7,19 +7,20 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy
+    # Migrations run on every deploy; the seed only fills an empty catalogue, so later deploys leave data alone.
+    buildCommand: npm ci --include=dev && npm run build && npx prisma migrate deploy && npm run db:seed
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    # CI/CD: a push to the deployed branch is built only after the GitHub Actions checks (.github/workflows/ci.yml)
+    # pass.
+    autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
         value: "24"
-      - key: BASE_URL
-        sync: false # e.g. https://aysh-care.onrender.com
-      - key: CORS_ORIGINS
-        sync: false # same as BASE_URL
+      # BASE_URL and CORS_ORIGINS default to RENDER_EXTERNAL_URL (the service's https://….onrender.com address),
+      # which Render sets itself. Add them in the dashboard only for a custom domain.
       - key: DATABASE_URL
         sync: false # Neon pooled connection string
       - key: DIRECT_URL
@@ -27,22 +28,12 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: FILE_ENCRYPTION_KEY
-        sync: false # 32 random bytes in base64; keep a copy — without it prescription files cannot be read
+        generateValue: true # copy it somewhere safe from the dashboard: without it prescription files cannot be read
       - key: STORAGE_DRIVER
         value: cloudinary
       - key: CLOUDINARY_URL
-        sync: false
+        sync: false # cloudinary://<api key>:<api secret>@<cloud name>
+      # E-mails are written to the server's outbox until SMTP details are added in the dashboard
+      # (then set NOTIFIER=smtp and SMTP_HOST, SMTP_USER, SMTP_PASSWORD, MAIL_FROM, ADMIN_EMAIL).
       - key: NOTIFIER
-        value: smtp
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: MAIL_FROM
-        sync: false
-      - key: ADMIN_EMAIL
-        sync: false
+        value: outbox

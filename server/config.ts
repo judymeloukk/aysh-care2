@@ -9,18 +9,21 @@ function required(name: string, fallbackForDev?: string): string {
 }
 
 const isTest = process.env.NODE_ENV === "test";
+// Render sets RENDER_EXTERNAL_URL (https://<service>.onrender.com) on every web service, so the public URL and the
+// allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when they are set.
+const publicUrl = process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
 
 export const config = {
   env: process.env.NODE_ENV ?? "development",
   isProd: process.env.NODE_ENV === "production",
   isTest,
   port: Number(process.env.PORT ?? 3000),
-  baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
+  baseUrl: publicUrl,
   databaseUrl: isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"),
   directUrl: process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
   jwtSecret: required("JWT_SECRET", "dev-only-secret-change-me-dev-only-secret-change-me"),
   fileKey: required("FILE_ENCRYPTION_KEY", "ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0xMjM0NTY="),
-  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
+  corsOrigins: (process.env.CORS_ORIGINS || publicUrl).split(",").map((s) => s.trim()).filter(Boolean),
   storageDriver: (process.env.STORAGE_DRIVER ?? "local") as "local" | "cloudinary",
   cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",
   notifier: (process.env.NOTIFIER ?? "outbox") as "outbox" | "smtp",
