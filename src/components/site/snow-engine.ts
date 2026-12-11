@@ -3,9 +3,17 @@
  * bright centre and a blurred edge, 0.3-1.3 % of the screen width (the bigger ones softer and dimmer), falling at about
  * a third of the screen height per second (0.2-0.65) with a slow sideways drift, about 40 on screen (22 on phones).
  *
- * Products are solid: a flake that reaches the top edge of a product card or picture settles there and the snow builds
- * up a little (a few pixels); flakes beside it fall past, and nothing is ever drawn through a product. The piles belong
- * to their element, so they scroll with it, and they are cleared when the page changes.
+ * Snow settles on things. A flake that reaches the top edge of a button, the navbar, a product, a picture, a card or a
+ * box stays there and builds a small, uneven clump (at most 5-6 px, 3.5-4.5 px on phones) that grows slowly and slowly
+ * melts; flakes beside it fall past, and the rounded ends of a button or card shed it. Buttons, products, pictures and
+ * plain cards are solid: no flake is ever drawn over them. A box with a button or picture inside (the navbar, the
+ * checkout panels) catches half of the flakes along its top edge and lets the rest fall on in front of it, so the
+ * button inside gets its share. The clumps belong to their element, so they move with it when the page scrolls or the
+ * layout changes (also while a button lifts or presses), and they melt away when the page changes.
+ *
+ * The elements are a fixed list (SOLID and BOX below, plus anything marked `data-snow-catch`), found when the page
+ * changes and measured only when it scrolls, resizes or moves, never on every frame. Nothing is drawn where something
+ * covers the element (the mobile menu, a loading screen).
  *
  * Snow also gathers at the bottom of the screen in soft, uneven mounds that grow slowly up to a small cap (22 px, 10 px on
  * phones) and slowly melt. Wherever a button, link, text, picture or the 3D view sits on the bottom edge, the snow there
@@ -15,10 +23,27 @@
  * Skin Care stage) gets its own canvas inside it, so the snow there falls behind the 3D products drawn above it.
  */
 
-/** Product cards, the product page picture and the cart thumbnails. */
-const SOLID = ".pcard, .pdp__media, .line__img";
+/** Solid things: buttons (the pill links like "Shop now" too), the navbar pill of the current page, products and
+ *  pictures. */
+const SOLID = [
+  ".btn-solid",
+  ".pill",
+  ".site-nav__links a[aria-current='page']",
+  ".pcard",
+  ".pdp__media",
+  ".line__img",
+  ".hero__tile",
+  ".place__img",
+  ".cta__img",
+  ".steps__photo",
+  "[data-snow-catch]",
+].join(", ");
+/** Cards and boxes: solid too, unless one of the SOLID things sits inside; then only their top edge catches. */
+const BOX = [".site-nav", ".panel", ".summary", ".auth__card", ".hero__stat", ".cat-card", ".bento__card", ".cta__card", ".faq__item", ".radio-card"].join(", ");
 const HOST = "[data-snow-host]";
 const NAVY = "11, 27, 51";
+/** The share of the flakes that settle on the top edge of a box with a button inside; the rest fall on in front of it. */
+const BOX_CATCH = 0.5;
 
 type Flake = {
   x: number;
@@ -32,12 +57,24 @@ type Flake = {
   a: number;
   soft: boolean;
 };
-/** Height of the snow lying on a product, per column of BIN px across its top edge. */
-type Pile = { width: number; bins: Float32Array };
-type Solid = { el: Element; r: DOMRect };
+/** Something snow settles on, as last measured (screen px). */
+type Catcher = {
+  el: Element;
+  open: boolean; // a box with a button or picture inside: flakes may fall on in front of it
+  radius: number; // its top corners' rounding, px
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  edge: number; // px at each end that sheds the snow (the rounded corner)
+  hidden: boolean; // covered by something else, or not shown
+  measured: boolean;
+};
+/** Snow lying on a catcher: height per column of BIN px across its top edge, and each column's share of the cap. */
+type Pile = { bins: Float32Array; caps: Float32Array; max: number; any: boolean };
 type Host = { el: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 
-const BIN = 6; // px of card width per pile column
+const BIN = 6; // px of an element's width per pile column
 const GROUND_BIN = 8; // px of screen width per column of the snow at the bottom
 /** What the snow at the bottom must never cover, besides lines of text. */
 const KEEP_CLEAR = "a, button, input, select, textarea, label, summary, [role='button'], [role='link'], img, svg, video, canvas, iframe";
@@ -56,6 +93,26 @@ function keepClear(el: Element | null, x: number, top: number, bottom: number) {
     }
   }
   return false;
+}
+
+/** Smooth random ups and downs between `floor` and 1 for n columns: a few overlapping waves of random length (a higher
+ *  `sharp` gives narrower humps with deeper dips between them). */
+function uneven(n: number, kMin: number, kRange: number, floor = 0.45, sharp = 1) {
+  const out = new Float32Array(n);
+  const waves = Array.from({ length: 4 }, () => ({ k: kMin + Math.random() * kRange, p: Math.random() * 6.3, a: 0.5 + Math.random() }));
+  const sum = waves.reduce((t, w) => t + w.a, 0);
+  for (let i = 0; i < n; i++) {
+    const v = waves.reduce((t, w) => t + w.a * Math.sin(i * w.k + w.p), 0) / sum; // -1..1
+    out[i] = floor + (1 - floor) * (0.5 + 0.5 * v) ** sharp;
+  }
+  return out;
+}
+
+/** The same values stretched or squeezed to n columns (an element that changed width keeps its snow). */
+function resample(a: Float32Array, n: number) {
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = a[Math.min(a.length - 1, Math.floor((i * a.length) / n))];
+  return out;
 }
 
 /** A soft round flake: white centre, blurred edge and a faint navy rim so it still shows on the white pages. */
@@ -103,18 +160,29 @@ export function startSnow() {
   let hostW = 0;
   let hostH = 0;
 
+  // The things snow settles on, the ones near the screen, and the snow lying on each.
+  const catchers = new Map<Element, Catcher>();
+  const visible = new Set<Catcher>();
   const piles = new Map<Element, Pile>();
-  const observed = new Set<Element>();
-  const visible = new Set<Element>();
+  let remeasure = true; // measure every catcher near the screen on the next frame
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) visible.add(e.target);
-        else visible.delete(e.target);
+        const c = catchers.get(e.target);
+        if (!c) continue;
+        if (e.isIntersecting) visible.add(c);
+        else visible.delete(c);
       }
+      remeasure = true;
     },
     { rootMargin: "120px 0px" },
   );
+  const ro = new ResizeObserver(() => {
+    remeasure = true;
+  });
+  ro.observe(document.documentElement);
+  /** Elements in a transition or animation that holds catchers, and until when to follow them every frame. */
+  const moving = new Map<Element, number>();
 
   const phone = () => W < 768;
 
@@ -145,6 +213,11 @@ export function startSnow() {
     };
   }
 
+  function restyle(c: Catcher) {
+    const r = parseFloat(getComputedStyle(c.el).borderTopLeftRadius);
+    c.radius = Number.isFinite(r) ? r : 0;
+  }
+
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
@@ -153,36 +226,43 @@ export function startSnow() {
     const cols = Math.ceil(W / GROUND_BIN) + 1;
     if (ground.length !== cols) {
       ground = new Float32Array(cols);
-      groundCap = new Float32Array(cols);
       clearCols = new Uint8Array(cols);
-      // Smooth random ups and downs: a few overlapping waves of random length.
-      const waves = Array.from({ length: 4 }, () => ({ k: 0.02 + Math.random() * 0.12, p: Math.random() * 6.3, a: 0.5 + Math.random() }));
-      const sum = waves.reduce((t, w) => t + w.a, 0);
-      for (let i = 0; i < cols; i++) {
-        const v = waves.reduce((t, w) => t + w.a * Math.sin(i * w.k + w.p), 0) / sum; // -1..1
-        groundCap[i] = 0.45 + 0.55 * (0.5 + 0.5 * v);
-      }
+      groundCap = uneven(cols, 0.02, 0.12);
       probe();
     }
     const count = phone() ? 22 : 40;
     if (flakes.length > count) flakes.length = count;
     while (flakes.length < count) flakes.push(flake(false));
+    for (const c of catchers.values()) restyle(c); // the corners can change at a breakpoint
+    remeasure = true;
   }
 
+  /** Find the page's catchers (and the Skin Care stage), forgetting the ones that have gone. */
   function scan() {
-    const now = new Set(document.querySelectorAll(SOLID));
-    for (const el of observed) {
-      if (now.has(el)) continue;
+    const found = new Map<Element, boolean>();
+    for (const el of document.querySelectorAll(SOLID)) found.set(el, false);
+    for (const el of document.querySelectorAll(BOX)) if (!found.has(el)) found.set(el, el.querySelector(SOLID) !== null);
+    for (const [el, c] of catchers) {
+      if (found.has(el)) continue;
       io.unobserve(el);
-      observed.delete(el);
-      visible.delete(el);
+      ro.unobserve(el);
+      visible.delete(c);
+      catchers.delete(el);
       piles.delete(el);
     }
-    for (const el of now) {
-      if (observed.has(el)) continue;
+    for (const [el, open] of found) {
+      const known = catchers.get(el);
+      if (known) {
+        known.open = open;
+        continue;
+      }
+      const c: Catcher = { el, open, radius: 0, left: 0, top: 0, right: 0, bottom: 0, edge: 6, hidden: true, measured: false };
+      restyle(c);
+      catchers.set(el, c);
       io.observe(el);
-      observed.add(el);
+      ro.observe(el);
     }
+    remeasure = true;
     const h = document.querySelector<HTMLElement>(HOST);
     if (h !== (host?.el ?? null)) {
       host?.canvas.remove();
@@ -206,38 +286,122 @@ export function startSnow() {
   });
   mo.observe(document.body, { childList: true, subtree: true });
 
-  function land(el: Element, r: DOMRect, f: Flake) {
-    const width = Math.round(r.width);
-    let p = piles.get(el);
-    if (!p || p.width !== width) {
-      p = { width, bins: new Float32Array(Math.ceil(width / BIN) + 1) };
-      piles.set(el, p);
+  /** Whether something else covers the catcher's top edge (all three test points), or it is not shown at all. */
+  function isHidden(c: Catcher) {
+    const el = c.el as Element & { checkVisibility?: (o: object) => boolean };
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return true;
+    const y = c.top + 2;
+    if (y < 0 || y >= H) return false;
+    for (const t of [0.5, 0.25, 0.75]) {
+      const x = c.left + (c.right - c.left) * t;
+      if (x < 0 || x >= W) continue;
+      const hit = document.elementFromPoint(x, y);
+      if (!hit || c.el.contains(hit) || hit.contains(c.el)) return false;
     }
-    const dx = f.x - r.left;
-    const i = Math.floor(dx / BIN);
-    const cap = phone() ? 4 : 6; // "builds up a little"
-    if (p.bins[i] >= cap) return; // full here: it melts into the snow already lying there
-    p.bins[i] = Math.min(cap, p.bins[i] + Math.min(f.d, 7) * 0.4);
-    if (i > 0) p.bins[i - 1] = Math.max(p.bins[i - 1], p.bins[i] * 0.5);
-    if (i + 1 < p.bins.length) p.bins[i + 1] = Math.max(p.bins[i + 1], p.bins[i] * 0.5);
+    return true;
   }
 
-  /** The snow lying on a product: a soft white ridge along its top edge, only where flakes have landed. */
-  function drawPile(r: DOMRect, p: Pile) {
+  function measure(c: Catcher) {
+    const b = c.el.getBoundingClientRect();
+    c.left = b.left;
+    c.top = b.top;
+    c.right = b.right;
+    c.bottom = b.bottom;
+    c.edge = Math.max(6, Math.min(c.radius, b.height / 2, b.width / 2));
+    c.measured = true;
+    c.hidden = b.width < 1 || b.height < 1 || isHidden(c);
+    const p = piles.get(c.el);
+    const n = Math.ceil(b.width / BIN) + 1;
+    if (p && p.bins.length !== n) {
+      p.bins = resample(p.bins, n);
+      p.caps = resample(p.caps, n);
+    }
+  }
+
+  const onScroll = () => {
+    remeasure = true;
+    probeSoon();
+  };
+  /** A transition or animation starting on a catcher or around one: follow it every frame while it runs. */
+  const onMoveStart = (e: Event) => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    for (const el of catchers.keys()) {
+      if (!t.contains(el)) continue;
+      moving.set(t, e.type === "animationstart" ? Infinity : Math.max(moving.get(t) ?? 0, performance.now() + 1000));
+      return;
+    }
+  };
+  const onAnimationEnd = (e: Event) => {
+    if (e.target instanceof Element && moving.has(e.target)) moving.set(e.target, performance.now() + 50);
+  };
+
+  /** A flake settling on a catcher: it adds a small rounded clump of random width around where it lands. */
+  function land(c: Catcher, f: Flake) {
+    const n = Math.ceil((c.right - c.left) / BIN) + 1;
+    let p = piles.get(c.el);
+    if (!p) {
+      p = { bins: new Float32Array(n), caps: uneven(n, 0.25, 0.5, 0.2, 1.4), max: 0, any: false };
+      piles.set(c.el, p);
+    } else if (p.bins.length !== n) {
+      p.bins = resample(p.bins, n);
+      p.caps = resample(p.caps, n);
+    }
+    const small = c.bottom - c.top < 80; // a button or a pill
+    p.max = phone() ? (small ? 3.5 : 4.5) : small ? 5 : 6;
+    const centre = (f.x - c.left) / BIN;
+    const w = 0.8 + Math.random() * 1.4;
+    const amp = Math.min(f.d, 7) * (0.16 + Math.random() * 0.12);
+    const lo = c.left + c.edge;
+    const hi = c.right - c.edge;
+    for (let i = Math.max(0, Math.floor(centre - 2 * w)); i <= Math.min(n - 1, Math.ceil(centre + 2 * w)); i++) {
+      const x = c.left + i * BIN + BIN / 2;
+      if (x < lo || x > hi) continue; // never onto the rounded corner
+      const k = Math.exp(-(((i - centre) / w) ** 2));
+      p.bins[i] = Math.min(p.max * p.caps[i], p.bins[i] + amp * k);
+    }
+    p.any = true;
+  }
+
+  /** Snow lying on the catchers melts slowly (faster the higher it is), and quickly after a page change. */
+  function meltPiles(dt: number) {
+    for (const p of piles.values()) {
+      if (!p.any) continue;
+      let any = false;
+      for (let i = 0; i < p.bins.length; i++) {
+        const b = p.bins[i];
+        if (b <= 0) continue;
+        const rate = meltAll > 0 ? 8 : 0.01 + 0.06 * (b / (p.max * p.caps[i])) ** 2;
+        p.bins[i] = Math.max(0, b - rate * dt);
+        if (p.bins[i] > 0) any = true;
+      }
+      p.any = any;
+    }
+  }
+
+  /** The snow lying on a catcher: soft white clumps along its top edge, only where flakes have landed. */
+  function drawPile(c: Catcher, p: Pile) {
     const n = p.bins.length;
     const h = (i: number) => (p.bins[i - 1] ?? 0) * 0.25 + p.bins[i] * 0.5 + (p.bins[i + 1] ?? 0) * 0.25;
-    const x = (i: number) => Math.min(r.right, r.left + i * BIN + BIN / 2);
-    const base = r.top + 1;
+    const x = (i: number) => c.left + i * BIN + BIN / 2;
+    const base = c.top + 1.5; // resting on the edge itself, which is the border, never the text
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       if (h(i) < 0.25) continue;
-      const start = i;
-      ctx.moveTo(x(start) - BIN / 2, base);
+      let px = x(i) - BIN / 2;
+      let py = base;
+      ctx.moveTo(px, py);
       while (i < n && h(i) >= 0.25) {
-        ctx.lineTo(x(i), base - h(i));
+        const nx = x(i);
+        const ny = base - h(i);
+        ctx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+        px = nx;
+        py = ny;
         i++;
       }
-      ctx.lineTo(x(i - 1) + BIN / 2, base);
+      const ex = px + BIN / 2;
+      ctx.quadraticCurveTo(px, py, (px + ex) / 2, (py + base) / 2);
+      ctx.lineTo(ex, base);
       ctx.closePath();
     }
     ctx.fill();
@@ -263,8 +427,16 @@ export function startSnow() {
       probe();
     }, 150);
   };
-  const probeEvery = window.setInterval(probe, 700);
-  window.addEventListener("scroll", probeSoon, { passive: true });
+  // A slow safety pass for layout changes nothing else reports (the snow at the bottom, and every catcher's place).
+  const probeEvery = window.setInterval(() => {
+    probe();
+    remeasure = true;
+  }, 700);
+  document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  document.addEventListener("transitionrun", onMoveStart, true);
+  document.addEventListener("animationstart", onMoveStart, true);
+  document.addEventListener("animationend", onAnimationEnd, true);
+  document.addEventListener("animationcancel", onAnimationEnd, true);
 
   function groundAt(x: number) {
     const i = Math.max(0, Math.min(ground.length - 1, Math.round(x / GROUND_BIN)));
@@ -291,7 +463,6 @@ export function startSnow() {
       const rate = clearCols[i] ? 30 : meltAll > 0 ? 25 : 0.2 + 0.8 * (ground[i] / max) ** 2;
       ground[i] = Math.max(0, ground[i] - rate * dt);
     }
-    meltAll = Math.max(0, meltAll - dt);
   }
 
   /** The snow at the bottom: one smooth white outline over the columns, a little bluer at the foot. */
@@ -341,11 +512,22 @@ export function startSnow() {
     last = now;
     if (W !== window.innerWidth || H !== window.innerHeight) resize();
 
-    const solids: Solid[] = [];
-    for (const el of visible) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < H) solids.push({ el, r });
+    // Catcher positions: all of them after a scroll or layout change, otherwise only the ones moving right now.
+    if (remeasure) {
+      remeasure = false;
+      for (const c of visible) measure(c);
+    } else if (moving.size) {
+      for (const [root, until] of moving) {
+        if (until < now) {
+          moving.delete(root);
+          remeasure = true; // one last look where it came to rest
+          continue;
+        }
+        for (const c of visible) if (root.contains(c.el)) measure(c);
+      }
     }
+    const active: Catcher[] = [];
+    for (const c of visible) if (c.measured && !c.hidden && c.bottom > 0 && c.top < H) active.push(c);
     const hr = host ? host.el.getBoundingClientRect() : null;
     const t = now / 1000;
 
@@ -366,45 +548,49 @@ export function startSnow() {
         Object.assign(f, flake(true));
         continue;
       }
-      for (const { el, r } of solids) {
-        if (f.x < r.left || f.x > r.right) continue;
-        if (before <= r.top && after >= r.top) {
-          if (f.x > r.left + 8 && f.x < r.right - 8) land(el, r, f); // the rounded corners shed it
+      for (const c of active) {
+        if (f.x < c.left || f.x > c.right) continue;
+        const flat = f.x > c.left + c.edge && f.x < c.right - c.edge;
+        if (before <= c.top && after >= c.top) {
+          if (c.open && !(flat && Math.random() < BOX_CATCH)) continue; // falls on in front of the box
+          if (flat) land(c, f); // the rounded corners shed it
           Object.assign(f, flake(true));
           break;
         }
-        if (f.y > r.top && f.y < r.bottom) {
-          Object.assign(f, flake(true)); // a product scrolled over it: it never comes out the other side
+        if (!c.open && f.y > c.top && f.y < c.bottom) {
+          Object.assign(f, flake(true)); // it scrolled over the flake: it never comes out the other side
           break;
         }
       }
     }
 
     melt(dt);
+    meltPiles(dt);
+    meltAll = Math.max(0, meltAll - dt);
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, W, H);
-    for (const { r } of solids) ctx.rect(r.left, r.top, r.width, r.height);
+    for (const c of active) if (!c.open) ctx.rect(c.left, c.top, c.right - c.left, c.bottom - c.top);
     if (hr && hr.bottom > 0 && hr.top < H) ctx.rect(hr.left, hr.top, hr.width, hr.height);
     ctx.clip("evenodd");
     for (const f of flakes) draw(ctx, f);
     ctx.restore();
 
-    // The snow lying on top of the products, with a faint shadow above it so it shows on the white pages (the part of
-    // the shadow that would fall on the product is cut off).
+    // The snow lying on top of things, with a faint shadow above it so it shows on the white pages (the part of the
+    // shadow that would fall on the element is cut off, so it never covers a button's face or text).
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#fff";
     ctx.shadowColor = `rgba(${NAVY},0.3)`;
     ctx.shadowBlur = 3;
-    for (const { el, r } of solids) {
-      const p = piles.get(el);
-      if (!p) continue;
+    for (const c of active) {
+      const p = piles.get(c.el);
+      if (!p?.any) continue;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(r.left - 4, r.top - 20, r.width + 8, 20.5);
+      ctx.rect(c.left - 4, c.top - 20, c.right - c.left + 8, 21.5);
       ctx.clip();
-      drawPile(r, p);
+      drawPile(c, p);
       ctx.restore();
     }
     ctx.shadowColor = "transparent";
@@ -435,10 +621,10 @@ export function startSnow() {
   raf = requestAnimationFrame(frame);
 
   return {
-    /** A new page: forget the old piles, melt the snow at the bottom and look for the new page's products. */
+    /** A new page: melt all the lying snow away and look for the new page's catchers. */
     clear() {
-      piles.clear();
       meltAll = 1.2;
+      moving.clear();
       scan();
       probeSoon();
     },
@@ -447,9 +633,14 @@ export function startSnow() {
       window.clearTimeout(scanTimer);
       window.clearTimeout(probeTimer);
       window.clearInterval(probeEvery);
-      window.removeEventListener("scroll", probeSoon);
+      document.removeEventListener("scroll", onScroll, true);
+      document.removeEventListener("transitionrun", onMoveStart, true);
+      document.removeEventListener("animationstart", onMoveStart, true);
+      document.removeEventListener("animationend", onAnimationEnd, true);
+      document.removeEventListener("animationcancel", onAnimationEnd, true);
       mo.disconnect();
       io.disconnect();
+      ro.disconnect();
       main.remove();
       host?.canvas.remove();
     },
