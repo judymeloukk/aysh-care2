@@ -1759,3 +1759,14 @@ a.stat:hover {
     gap: 2px;
   }
 }
+
+// Credits page (/credits): long file names and URLs wrap instead of widening the page on phones.
+.credits {
+  overflow-wrap: anywhere;
+  code {
+    color: var(--ink); // Bootstrap's pink code colour is too pale on this background
+    background: rgba(11, 27, 51, 0.06);
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+}

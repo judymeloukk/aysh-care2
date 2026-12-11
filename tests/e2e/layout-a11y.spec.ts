@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { authFile, type RoleName } from "./helpers";
 
 const PAGES: Record<RoleName | "guest", string[]> = {
-  guest: ["/", "/medicine", "/skin-care", "/product/1", "/login", "/register", "/forgot-password"],
+  guest: ["/", "/medicine", "/skin-care", "/product/1", "/login", "/register", "/forgot-password", "/credits"],
   customer: ["/cart", "/checkout", "/orders", "/account", "/prescriptions"],
   pharmacist: ["/staff", "/staff/orders", "/staff/prescriptions", "/staff/inventory"],
   admin: ["/admin", "/admin/products", "/admin/products/new", "/admin/categories", "/admin/users", "/admin/settings", "/admin/audit"],
