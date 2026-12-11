@@ -38,7 +38,7 @@ const SOLID = [
   ".steps__photo",
   "[data-snow-catch]",
 ].join(", ");
-/** Cards and boxes: solid too, unless one of the SOLID things sits inside; then only their top edge catches. */
+/** Cards and boxes: solid too, unless one of the SOLID things is shown inside; then only their top edge catches. */
 const BOX = [".site-nav", ".panel", ".summary", ".auth__card", ".hero__stat", ".cat-card", ".bento__card", ".cta__card", ".faq__item", ".radio-card"].join(", ");
 const HOST = "[data-snow-host]";
 const NAVY = "11, 27, 51";
@@ -181,7 +181,8 @@ export function startSnow() {
     remeasure = true;
   });
   ro.observe(document.documentElement);
-  /** Elements in a transition or animation that holds catchers, and until when to follow them every frame. */
+  /** Elements in a transition or animation that holds catchers, and until when to follow them every frame (a transition
+   *  for a second, an animation until it ends, or for 3 s per round of one that repeats). */
   const moving = new Map<Element, number>();
 
   const phone = () => W < 768;
@@ -213,6 +214,12 @@ export function startSnow() {
     };
   }
 
+  /** Whether a box holds a SOLID thing that is actually shown (the navbar's pills are hidden on phones and tablets). */
+  function holdsShown(box: Element) {
+    for (const s of box.querySelectorAll(SOLID)) if (s.getClientRects().length > 0) return true;
+    return false;
+  }
+
   function restyle(c: Catcher) {
     const r = parseFloat(getComputedStyle(c.el).borderTopLeftRadius);
     c.radius = Number.isFinite(r) ? r : 0;
@@ -233,7 +240,10 @@ export function startSnow() {
     const count = phone() ? 22 : 40;
     if (flakes.length > count) flakes.length = count;
     while (flakes.length < count) flakes.push(flake(false));
-    for (const c of catchers.values()) restyle(c); // the corners can change at a breakpoint
+    for (const c of catchers.values()) {
+      restyle(c); // the corners can change at a breakpoint, and which buttons are shown
+      if (!c.el.matches(SOLID)) c.open = holdsShown(c.el);
+    }
     remeasure = true;
   }
 
@@ -241,7 +251,7 @@ export function startSnow() {
   function scan() {
     const found = new Map<Element, boolean>();
     for (const el of document.querySelectorAll(SOLID)) found.set(el, false);
-    for (const el of document.querySelectorAll(BOX)) if (!found.has(el)) found.set(el, el.querySelector(SOLID) !== null);
+    for (const el of document.querySelectorAll(BOX)) if (!found.has(el)) found.set(el, holdsShown(el));
     for (const [el, c] of catchers) {
       if (found.has(el)) continue;
       io.unobserve(el);
@@ -322,13 +332,13 @@ export function startSnow() {
     remeasure = true;
     probeSoon();
   };
-  /** A transition or animation starting on a catcher or around one: follow it every frame while it runs. */
+  /** A transition or animation (or a new round of one) starting on a catcher or around one: follow it while it runs. */
   const onMoveStart = (e: Event) => {
     const t = e.target;
     if (!(t instanceof Element)) return;
     for (const el of catchers.keys()) {
       if (!t.contains(el)) continue;
-      moving.set(t, e.type === "animationstart" ? Infinity : Math.max(moving.get(t) ?? 0, performance.now() + 1000));
+      moving.set(t, Math.max(moving.get(t) ?? 0, performance.now() + (e.type === "transitionrun" ? 1000 : 3000)));
       return;
     }
   };
@@ -435,6 +445,7 @@ export function startSnow() {
   document.addEventListener("scroll", onScroll, { capture: true, passive: true });
   document.addEventListener("transitionrun", onMoveStart, true);
   document.addEventListener("animationstart", onMoveStart, true);
+  document.addEventListener("animationiteration", onMoveStart, true);
   document.addEventListener("animationend", onAnimationEnd, true);
   document.addEventListener("animationcancel", onAnimationEnd, true);
 
@@ -636,6 +647,7 @@ export function startSnow() {
       document.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("transitionrun", onMoveStart, true);
       document.removeEventListener("animationstart", onMoveStart, true);
+      document.removeEventListener("animationiteration", onMoveStart, true);
       document.removeEventListener("animationend", onAnimationEnd, true);
       document.removeEventListener("animationcancel", onAnimationEnd, true);
       mo.disconnect();
