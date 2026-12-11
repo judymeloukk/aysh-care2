@@ -10,7 +10,7 @@ Flask version. The module names (MOD-01 to MOD-09), services, repositories and d
 the existing diagrams still map onto the code.
 
 > **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
-> desk and the admin area all run on the REST API; 43 automated tests pass and CI runs on every push. The live
+> desk and the admin area all run on the REST API; 64 automated tests (49 Vitest, 15 Playwright end-to-end) pass and CI runs them on every push. The live
 > deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
 >
 > **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
@@ -53,7 +53,7 @@ Roles are enforced on the server for every API route, not only hidden in the int
   detection, httpOnly cookies, helmet, CORS allowlist, Origin check against CSRF, rate limiting, input validation,
   parameterised queries
 - **Charts:** Recharts on the staff dashboard (each chart also has a table view)
-- **Testing:** Vitest, Supertest, Testing Library; GitHub Actions CI
+- **Testing:** Vitest, Supertest, Testing Library, Playwright with axe-core; GitHub Actions CI
 - **Hosting:** Railway (Docker container), Neon (managed PostgreSQL), Cloudinary (files)
 
 ## Architecture
@@ -141,6 +141,7 @@ In development, e-mails are not sent: they are written as `.eml` files to `var/o
 | `npm run db:reset` | Drop and recreate the database (destroys local data) |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | All automated tests (unit, API against `aysh_test`, UI) |
+| `npm run test:e2e` | Playwright end-to-end and accessibility tests against the running local app |
 | `npm run lint` | ESLint |
 
 ### Environment variables
@@ -165,17 +166,32 @@ npm test
 ```
 
 The test run applies the migrations to `aysh_test`, loads the demo seed if the catalogue is empty, and then runs
-41 tests named after the SE Phase-2 test cases (TC-01 … TC-62):
+49 Vitest tests named after the SE Phase-2 test cases (TC-01 … TC-62):
 
-| File | Covers |
-|---|---|
-| `tests/unit/rules.test.ts` | Bill and free delivery, order state machine (SM-01), password policy, card checks |
-| `tests/api/auth.test.ts` | Registration, verification, roles on every route, lockout, log-out, user deactivation, profile, addresses, data removal |
-| `tests/api/shop.test.ts` | Search and filters, hidden products, injection, cart limits, COD and card checkout, declined card, prescription upload / approve / reject with refund, privacy between customers, status workflow, cancellation, two buyers for the last unit, restock, audit, settings |
-| `tests/ui/components.test.tsx` | Bill display, accessible form errors, status labels, pagination |
+| File | Tests | Covers |
+|---|---|---|
+| `tests/unit/rules.test.ts` | 12 | Bill and free delivery, order state machine (SM-01), password policy, card checks |
+| `tests/unit/idle.test.ts` | 2 | Pausing the job queue and database pool when the site is idle |
+| `tests/api/auth.test.ts` | 10 | Registration, verification, roles on every route, lockout, log-out, user deactivation, profile, addresses, data removal |
+| `tests/api/shop.test.ts` | 13 | Search and filters, hidden products, injection, cart limits, COD and card checkout, declined card, prescription upload / approve / reject with refund, privacy between customers, status workflow, cancellation, two buyers for the last unit, restock, audit, settings |
+| `tests/ui/components.test.tsx` | 6 | Bill display, accessible form errors, status labels, pagination |
+| `tests/ui/live-validation.test.tsx` | 6 | Live form validation: messages on blur and while typing, nothing sent while a field is wrong |
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs type check, lint, tests and a production
-build on every push and pull request, with a PostgreSQL service container.
+**End-to-end tests (Playwright).** With the database and the app running (`npm run db:start`, `npm run dev`):
+
+```bash
+npm run test:e2e   # uses the installed Google Chrome locally; CI uses Playwright's Chromium
+```
+
+15 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
+confirmation arrive live, a new customer registers with live validation and verifies the e-mail from the outbox,
+guests, customers and pharmacists are kept out of pages that are not theirs, an admin adds and deletes a category,
+and the key pages of every role fit a 375 px screen, log no console errors and pass an axe-core WCAG 2.1 AA scan.
+The configuration refuses any address or database that is not local, so the tests never touch the live site.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs type check, lint, the Vitest tests, a
+production build and then the Playwright tests against that build, on every push and pull request, with a PostgreSQL
+service container.
 
 ## Deployment
 
@@ -227,6 +243,11 @@ E-mails are written to the server's outbox until SMTP details are added (`NOTIFI
 
 ## Documentation
 
+- [`docs/report/AyshCare_Technical_Report.pdf`](docs/report/AyshCare_Technical_Report.pdf): final technical report
+- [`docs/wireframes/AyshCare_Wireframes.pdf`](docs/wireframes/AyshCare_Wireframes.pdf): low-fidelity wireframes of the
+  main screens for all three roles
+- [`docs/diagrams/`](docs/diagrams/): architecture (ARCH-01) and database (ERD-01) diagrams as draw.io files and SVGs,
+  generated from one description by `python docs/diagrams/build.py`
 - [`docs/openapi.yaml`](docs/openapi.yaml): OpenAPI 3.1 description of all API routes
 - [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md): where each SE Phase-2 diagram (IMPL-01, class diagrams V1–V3,
   ERD-01, SD-01 … SD-12, SM-01, patterns) and test case lives in this code
@@ -264,8 +285,8 @@ src/
   lib/             API clients, session hooks, formatting
   styles/          design tokens, Bootstrap theme, components, motion
 public/images/     photos (see CREDITS.md)
-tests/             unit, API and UI tests
-docs/              OpenAPI and diagram traceability
+tests/             unit, API, UI (Vitest) and end-to-end (Playwright) tests
+docs/              report, wireframes, diagrams, OpenAPI and traceability
 ```
 
 ## Team & Contributions
