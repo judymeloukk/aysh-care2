@@ -36,6 +36,8 @@ export function ProductsDesk() {
     setPage(1);
   };
   const toggle = async (p: AdminProduct) => {
+    // NFR-022: hiding is a destructive action, so it is confirmed first; restoring is not.
+    if (p.isActive && !window.confirm(`Hide “${p.name}” from the shop? Past orders keep it, and you can restore it later.`)) return;
     setError(null);
     try {
       await api(`/admin/products/${p.id}/${p.isActive ? "hide" : "restore"}`, { method: "POST" });

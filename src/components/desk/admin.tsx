@@ -213,6 +213,8 @@ export function UserDetailDesk({ id }: { id: number }) {
   if (!q.data) return <Empty title="User not found." />;
   const u = q.data;
   const toggle = async () => {
+    // NFR-022: deactivating is a destructive action, so it is confirmed first; activating is not.
+    if (u.isActive && !window.confirm(`Deactivate the account of ${u.fullName}? They are logged out and cannot log in until it is activated again.`)) return;
     setError(null);
     try {
       qc.setQueryData(["admin-user", id], await api<AdminUserDetail>(`/admin/users/${id}/${u.isActive ? "deactivate" : "activate"}`, { method: "POST" }));
