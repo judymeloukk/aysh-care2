@@ -1,5 +1,6 @@
-// TC-E2E-04: every key page fits a 375 px phone screen without sideways scrolling (web capstone 2.1b), and has no
-// serious or critical accessibility problems in an axe-core scan (WCAG 2.1 A and AA rules).
+// TC-E2E-04: every key page fits a 375 px phone screen without sideways scrolling (web capstone 2.1b), logs no
+// errors in the browser console, and has no serious or critical accessibility problems in an axe-core scan
+// (WCAG 2.1 A and AA rules).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { authFile, type RoleName } from "./helpers";
@@ -20,13 +21,18 @@ for (const [role, paths] of Object.entries(PAGES) as Array<[RoleName | "guest", 
   test.describe(`${role} pages`, () => {
     if (role !== "guest") test.use({ storageState: authFile(role) });
 
-    test("fit a 375 px screen", async ({ page }) => {
+    test("fit a 375 px screen with no console errors", async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("pageerror", (e) => errors.push(e.message));
       await page.setViewportSize({ width: 375, height: 812 });
       for (const path of paths) {
+        errors.length = 0;
         await page.goto(path);
         await settle(page);
         const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
         expect.soft(scroll, `${path} is wider than the screen`).toBeLessThanOrEqual(width);
+        expect.soft(errors, `${path} console errors`).toEqual([]);
       }
     });
 
