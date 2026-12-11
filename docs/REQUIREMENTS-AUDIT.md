@@ -112,7 +112,7 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 | # | Item | Marks | Status | Evidence |
 |---|---|---|---|---|
 | H | Project title, group, names, IDs | — | ❓ | Filled in by hand |
-| 1 | SRS (IEEE), matches end system, **Jira** | block | ⚠️ | `docs/se/AyshCare_SRS_v2.2_Phase2.docx/.pdf` matches this build. Jira OMSW: 92 Done, 12 In Progress, 7 To Do (live, 12 Dec 2026). One requirement is not fully met in the UI: NFR-022 (no confirmation on Hide / Deactivate) |
+| 1 | SRS (IEEE), matches end system, **Jira** | block | ⚠️ | `docs/se/AyshCare_SRS_v2.2_Phase2.docx/.pdf` matches this build. Jira OMSW: 95 Done, 9 In Progress, 7 To Do (live, 12 Dec 2026, after OMSW-32, OMSW-101 and OMSW-106 moved to Done with the results above; OMSW-31 and OMSW-36 stay In Progress because TC-58, TC-59, TC-57 Safari and TC-47 are open). One requirement is not fully met in the UI: NFR-022 (no confirmation on Hide / Deactivate) |
 | 1a | Functional requirements | – | ✅ | FR-001 … FR-091, traced in `docs/TRACEABILITY.md` |
 | 1b | Non-functional requirements | – | ⚠️ | NFR-001 … NFR-035; NFR-022 fails for 2 actions, NFR-021/025 not tested (TC-58/59), NFR-032 Safari untested |
 | 1c | Use-case diagram + descriptions | – | ✅ | `Phase-2/stage1-srs/UCD-01` (no technology names) + UC-01…UC-20 in the SRS |
