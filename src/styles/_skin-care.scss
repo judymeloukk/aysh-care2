@@ -398,9 +398,9 @@
 }
 
 // ---- Skin Care loading screen (components/skin-care/loader.tsx) ----
-// The clip sits unchanged in a rounded white frame (its own background is white, so it cannot be cut out cleanly) over a
-// drifting navy, blue and turquoise background. Only transform and opacity animate, so it stays smooth while the 3D
-// models load behind it.
+// The girl, cut out of her clip, stands on a soft glow over a drifting navy, blue and turquoise background; at Christmas
+// gold baubles hang at her sides, lights twinkle above them and a little snow falls behind her. Only transform and
+// opacity animate, so it stays smooth while the 3D models load behind it.
 html.skin-loading {
   overflow: hidden;
 }
@@ -411,14 +411,16 @@ html.splash .skin-loader,
 }
 
 .skin-loader {
+  --girl-h: min(80svh, 760px);
+  --girl-w: calc(var(--girl-h) * 684 / 1260);
   position: fixed;
   inset: 0;
   z-index: 1500;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: clamp(14px, 2.4vh, 24px);
-  padding: 24px;
+  gap: clamp(8px, 1.6vh, 16px);
+  padding: 16px;
   overflow: hidden;
   background: radial-gradient(120% 90% at 50% 40%, #12305a 0%, $ink 58%, #06101f 100%);
   color: #fff;
@@ -502,30 +504,64 @@ html.splash .skin-loader,
   }
 }
 
-.skin-loader__frame {
+// The girl: no frame, just her, standing on a soft shadow with a faint mint glow.
+.skin-loader__girl {
   position: relative;
-  margin: 0;
-  height: min(66svh, 600px);
-  aspect-ratio: 9 / 16;
-  max-width: 76vw;
-  border-radius: clamp(20px, 3vh, 32px);
-  overflow: hidden;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.5),
-    0 30px 80px -20px rgba(0, 0, 0, 0.6),
-    0 0 90px -10px rgba(69, 226, 179, 0.25);
+  z-index: 1;
+  height: var(--girl-h);
+  aspect-ratio: 684 / 1260;
 }
-
-.skin-loader__video {
-  display: block;
+.skin-loader__floor {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 7%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(2, 8, 20, 0.55), rgba(2, 8, 20, 0) 70%),
+    radial-gradient(closest-side, rgba(69, 226, 179, 0.22), rgba(69, 226, 179, 0));
+}
+.girl-clip {
+  position: absolute;
+  inset: 0;
+}
+.girl-clip__still,
+.girl-clip__media {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+// The WebM video shows its own poster (the same still), so the separate still is only for Safari (until the stacked
+// video is on the canvas) and for reduced motion.
+.girl-clip--webm .girl-clip__still {
+  display: none;
+}
+html.webkit .girl-clip--webm {
+  .girl-clip__still {
+    display: block;
+  }
+  .girl-clip__webm {
+    display: none;
+  }
+}
+.girl-clip.is-playing .girl-clip__still {
+  opacity: 0;
+}
+// Safari's source video (picture above, transparency below): decoded but never shown; the canvas shows the result.
+.girl-clip__source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .skin-loader__label {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -543,16 +579,127 @@ html.splash .skin-loader,
   box-shadow: 0 0 12px rgba(69, 226, 179, 0.8);
 }
 
+// ---- Christmas decorations (only while CHRISTMAS is on) ----
+.skin-loader__xmas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.skin-loader__snow span {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 35%, rgba(255, 255, 255, 0.5) 55%, rgba(255, 255, 255, 0) 72%);
+  opacity: var(--o);
+  transform: translate3d(0, -4vh, 0);
+}
+
+// Two swags of lights at the top, left and right of the girl, so the middle above her stays clear.
+.skin-loader__lights {
+  position: absolute;
+  top: 0;
+  width: max(26vw, calc(50% - var(--girl-w) / 2 - 2vw));
+  height: clamp(56px, 11svh, 118px);
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: rgba(241, 201, 106, 0.55);
+    stroke-width: 1.4;
+    vector-effect: non-scaling-stroke;
+  }
+  span {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    margin: -2px 0 0 -4.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, var(--hue) 60%);
+    box-shadow:
+      0 0 8px 2px var(--hue),
+      0 0 22px 6px rgba(255, 220, 150, 0.25);
+  }
+  &--left {
+    left: 0;
+  }
+  &--right {
+    right: 0;
+  }
+}
+.skin-loader__lights--right span:nth-child(odd) {
+  --hue: #ffd98a !important;
+}
+
+// Gold baubles at her sides: two on each side, hanging from the top on thin strings, clear of her.
+.skin-loader__bauble {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  transform-origin: 50% 0;
+  svg {
+    position: absolute;
+    top: var(--len);
+    left: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 100 / 112;
+    filter: drop-shadow(0 0 5px rgba(255, 205, 110, 0.45));
+  }
+  &--1,
+  &--2 {
+    left: max(1vw, calc(50% - var(--girl-w) / 2 - var(--size) - var(--gap)));
+  }
+  &--3,
+  &--4 {
+    left: min(calc(99vw - var(--size)), calc(50% + var(--girl-w) / 2 + var(--gap)));
+  }
+  &--1 {
+    --size: clamp(58px, 9vmin, 104px);
+    --len: 22svh;
+    --gap: 1vw;
+  }
+  &--2 {
+    --size: clamp(46px, 6.5vmin, 76px);
+    --len: 6svh;
+    --gap: 10vw;
+  }
+  &--3 {
+    --size: clamp(54px, 8vmin, 96px);
+    --len: 14svh;
+    --gap: 1.5vw;
+  }
+  &--4 {
+    --size: clamp(44px, 6vmin, 70px);
+    --len: 30svh;
+    --gap: 11vw;
+  }
+}
+.skin-loader__string {
+  position: absolute;
+  left: calc(50% - 0.5px);
+  top: 0;
+  width: 1px;
+  height: calc(var(--len) + var(--size) * 0.06);
+  background: repeating-linear-gradient(to bottom, rgba(241, 201, 106, 0.75) 0 1.5px, rgba(241, 201, 106, 0) 1.5px 4px);
+}
+
 html.motion {
   .skin-loader {
     animation: skin-loader-in 0.35s ease-out both;
     transition: opacity 0.45s ease-in;
   }
-  .skin-loader__frame {
-    animation: skin-loader-frame 0.6s var(--ease-out) both;
+  .skin-loader__girl {
+    animation: skin-loader-girl 0.6s var(--ease-out) both;
     transition: transform 0.45s ease-in;
   }
-  .skin-loader.is-leaving .skin-loader__frame {
+  .skin-loader.is-leaving .skin-loader__girl {
     transform: scale(0.96);
   }
   .skin-loader__blob--a {
@@ -590,6 +737,29 @@ html.motion {
   .skin-loader__dot {
     animation: skin-dot 1.2s ease-in-out infinite alternate;
   }
+  .skin-loader__snow span {
+    animation-name: skin-snow;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  .skin-loader__lights span {
+    animation: skin-twinkle 1.6s ease-in-out infinite alternate;
+  }
+  // Drop in with a little bounce, then sway, like the opening splash's ornaments.
+  .skin-loader__bauble {
+    animation:
+      skin-orn-drop 1.1s 0.1s both,
+      skin-orn-sway 3.6s ease-in-out 1.2s infinite;
+  }
+  .skin-loader__bauble--2 {
+    animation-delay: 0.3s, 1.4s;
+  }
+  .skin-loader__bauble--3 {
+    animation-delay: 0.2s, 1.3s;
+  }
+  .skin-loader__bauble--4 {
+    animation-delay: 0.38s, 1.5s;
+  }
 }
 
 @keyframes skin-loader-in {
@@ -597,7 +767,7 @@ html.motion {
     opacity: 0;
   }
 }
-@keyframes skin-loader-frame {
+@keyframes skin-loader-girl {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.97);
@@ -632,13 +802,77 @@ html.motion {
     transform: scale(0.7);
   }
 }
+@keyframes skin-snow {
+  from {
+    transform: translate3d(0, -4vh, 0);
+  }
+  to {
+    transform: translate3d(var(--drift), 104vh, 0);
+  }
+}
+@keyframes skin-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes skin-orn-drop {
+  0% {
+    transform: translateY(calc(-1 * (var(--len) + var(--size) * 1.3)));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+  45% {
+    transform: translateY(calc(var(--size) * 0.12));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  70% {
+    transform: translateY(calc(var(--size) * -0.04));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes skin-orn-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(2.4deg);
+  }
+  75% {
+    transform: rotate(-2.4deg);
+  }
+}
 
 @media (max-width: 767.98px) {
-  .skin-loader__frame {
-    height: min(62svh, 520px);
+  .skin-loader {
+    --girl-h: min(68svh, 560px);
   }
   .skin-loader__icon--leaf,
   .skin-loader__icon--drop {
     display: none;
+  }
+  // Phones: one small bauble in each top corner, above her head.
+  .skin-loader__bauble--2,
+  .skin-loader__bauble--4 {
+    display: none;
+  }
+  .skin-loader__bauble--1,
+  .skin-loader__bauble--3 {
+    --size: 13vw;
+    --len: 2svh;
+  }
+  .skin-loader__bauble--1 {
+    left: 5vw;
+  }
+  .skin-loader__bauble--3 {
+    left: 82vw;
+  }
+  .skin-loader__lights {
+    width: 34vw;
+    height: 7svh;
   }
 }
