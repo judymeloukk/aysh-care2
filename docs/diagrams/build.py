@@ -146,6 +146,6 @@ if __name__ == "__main__":
         if only and name not in only:
             continue
         dia = fn()
-        (OUT / f"{name}.drawio").write_text(dia.to_drawio(), encoding="utf-8")
-        (OUT / f"{name}.svg").write_text(dia.to_svg(), encoding="utf-8")
+        (OUT / f"{name}.drawio").write_text(dia.to_drawio(), encoding="utf-8", newline="\n")
+        (OUT / f"{name}.svg").write_text(dia.to_svg(), encoding="utf-8", newline="\n")
         print("wrote", name)
