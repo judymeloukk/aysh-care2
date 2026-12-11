@@ -42,7 +42,7 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 | # | Requirement (original wording) | Status | Evidence | Missing / effort |
 |---|---|---|---|---|
 | 2.1a | "Component-Based Architecture: Built with a modern framework (e.g., React, Angular, Vue, Svelte, or Next.js) utilizing reusable UI components, modular state management, and client-side routing with protected route guards." | ✅ | Next.js 16 + React 19. Reusable components in `src/components/ui/kit.tsx`. TanStack Query for server state. Route guards in `src/proxy.ts` (matcher on `/account`, `/orders`, `/checkout`, `/staff`, `/admin`) and `src/components/site/guard.tsx`. | Page guards checked from the code; the API side was tested live (2.2b). |
-| 2.1b | "Responsive & Accessible Design: Full layout adaptability across desktop (1440px), tablet (768px), and mobile (375px) viewports" | ⚠️ | **Live:** 24 page loads at 1440/768/375 (`/`, `/medicine`, `/product/1`, `/cart`, `/login`, `/staff`, `/staff/orders`, `/staff/inventory`). 23 have no sideways overflow. | **`/staff/inventory` at 375 px is 163 px wider than the screen.** The table already has a scroll wrapper, so the cause is elsewhere (likely the toolbar form). **S**. |
+| 2.1b | "Responsive & Accessible Design: Full layout adaptability across desktop (1440px), tablet (768px), and mobile (375px) viewports" | ⚠️ | **Live:** 24 page loads at 1440/768/375 (`/`, `/medicine`, `/product/1`, `/cart`, `/login`, `/staff`, `/staff/orders`, `/staff/inventory`). 23 have no sideways overflow. Not measured: admin pages, checkout, account and order pages. | **`/staff/inventory` at 375 px is 163 px wider than the screen.** The table already has a scroll wrapper, so the cause is elsewhere (likely the toolbar form). **S**. |
 | 2.1c | "adhering to WCAG 2.1 Level AA contrast and keyboard navigation standards" | ⚠️ | Skip link (`src/app/layout.tsx:36`), `:focus-visible` styles (`src/styles/_base.scss:19`), `aria-invalid` and accessible errors (`kit.tsx:64`, tested in `tests/ui/components.test.tsx`), a table view for each chart. | No contrast or keyboard audit has been run (axe or Lighthouse). **S** to run, **S–M** to fix what it finds. |
 | 2.1d | "At least one interactive administrative or analytical dashboard displaying aggregated metrics (charts/graphs)" | ✅ | **Live:** `/staff` as the pharmacist shows 3 Recharts charts (orders per day, by status, revenue per day), a top-products list and 2 tables (`src/components/desk/dashboard.tsx`). | — |
 | 2.1e | "server-side pagination" | ✅ | **Live:** `GET /api/v1/products?page=2&…` returns `{items, page, pageSize, total, totalPages}`. Helpers `paging()` and `pageResult()` in `server/http/middleware.ts:72-78`; `Pager` component in the UI. | — |
@@ -83,7 +83,7 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 |---|---|---|---|---|
 | 2.5a | "Live Production Hosting: Deployed on cloud infrastructure … with a managed cloud database (e.g., Neon, Supabase, MongoDB Atlas, AWS RDS)." | ❌ | `render.yaml` blueprint (Render web service, Neon, Cloudinary) is not applied. | Deploy. **M**, needs accounts (free plans exist on all three). |
 | 2.5b | "Valid SSL/TLS certificate (HTTPS)" | ❌ | Not deployed. The app redirects http→https behind a proxy (`server/app.ts:31`). | Comes with Render. |
-| 2.5c | "automated CI/CD deployment pipeline triggered on push to the main branch" | ⚠️ | CI ✅: `.github/workflows/ci.yml` runs typecheck, lint, tests with a PostgreSQL service, and a build, on push to `main` and on PRs. | CD ❌: deploy-on-push exists only after Render is connected (`autoDeploy: true` in `render.yaml`). CI has never been seen running on GitHub during this audit (no `gh` CLI here). |
+| 2.5c | "automated CI/CD deployment pipeline triggered on push to the main branch" | ⚠️ | CI ✅: `.github/workflows/ci.yml` runs typecheck, lint, tests with a PostgreSQL service, and a build, on push to `main` and on PRs. | CI runs green on GitHub: the last 5 runs on `feature/storefront` (including `44f233d` and `2300d5d`) all ended `success` (GitHub Actions API, 11 Dec 2026). CD ❌: deploy-on-push exists only after Render is connected (`autoDeploy: true` in `render.yaml`). |
 | 2.5d | "health-check endpoint ( /api/health )" | ✅ | **Live:** `{"status":"ok","database":"ok","jobs":"running",…}` (`server/app.ts:59`); `healthCheckPath` in `render.yaml`. | — |
 | 2.5e | "a comprehensive README.md containing live URLs, architecture diagrams, and test credentials for all three user roles." | ⚠️ | `README.md`: Mermaid architecture diagram, demo logins for Admin, Pharmacist and Customer, setup, scripts, API overview. | **No live URL** (it says deployment waits for accounts). **S** after deploying. |
 
@@ -117,7 +117,7 @@ Effort: **S** = hours, **M** = about a day, **L** = several days.
 | 4. Advanced Features & Complexity | 15 | **10** | 2 verified (WebSockets, job queue). Cloudinary never run and payment simulated, which puts it in the "1–2 features" band. |
 | 5. Security & Role-Based Auth | 10 | **9** | RBAC, refresh rotation, CORS and rate limits verified live. Minor questions: demo password fallback, no sanitizer. |
 | 6. Online Deployment & DevOps | 15 | **0** | Localhost only: automatic zero under §1. |
-| 7. Testing, Git & Oral Defense | 15 | **7** | 41 tests, but Vitest is not named, there are no flow tests and `test:e2e` is broken; Git is one author. That gives about 9, minus the 25 % localhost penalty (assumed to apply here). Defense not counted. |
+| 7. Testing, Git & Oral Defense | 15 | **7** | 41 tests, but Vitest is not named, there are no flow tests and `test:e2e` is broken; Git is one author. That gives about 9, minus the 25 % localhost penalty (assumed to apply here). The defense cannot be judged from the repo; a weak defense lowers this further. |
 | **Total** | **100** | **≈ 60** | Before milestone late penalties and the individual ±20 % adjustment. |
 
 With deployment (Render, Neon, Cloudinary verified) and the small fixes below, a realistic estimate is **≈ 80–85**.
@@ -151,7 +151,7 @@ Next.js + Express + PostgreSQL build.
 | B1 | "Apply 2 or more design patterns ( to be discussed )" | +2 | ✅ | Observer (`server/services/stock-alert.service.ts`, `server/events.ts`), Adapter (`server/adapters/*`: payment, notifier, file storage), Repository (`server/repositories/*`), Unit of Work (`server/db.ts`). | PAT-01…PAT-03 diagrams reference `.py` files and SQLite; update them. **S**. |
 | B2 | "Well-Written Documentation & Additional UML Diagrams (Object Diagram and Communication Diagram)" | +1 | ⚠️ | COM-01…COM-05 have no technology names. Stage documents exist. README and TRACEABILITY are well written. | `OBJ-01` is a snapshot from a Flask run. **S**. |
 | B3 | "GitHub Usage" | +1 | ✅ | This repo: 2 feature branches, PR #1 merged, PR #2 open, CI workflow. | — |
-| B4 | "Responsive Design (Mobile & Desktop Compatibility)" | +1 | ⚠️ | 23 of 24 live width checks pass. | Fix `/staff/inventory` at 375 px (2.1b). **S**. |
+| B4 | "Responsive Design (Mobile & Desktop Compatibility)" | +1 | ⚠️ | 23 of 24 live width checks pass (admin, checkout, account and order pages not measured). | Fix `/staff/inventory` at 375 px (2.1b). **S**. |
 | B5 | "Professional Project Poster Design (including Project Overview, Problem Statement, System Architecture, Technology Stack, Key Features, and System Screenshots). Printed Poster Submission is Required." | +1 | ⚠️ | `poster/AyshCare_Poster_A2.pdf` exists, but shows the **Flask build**: "Python 3.12+, Flask 3.1, Jinja2", "SQLite 3", the old purple UI, "204 automated tests", and the old repo link. | Update for this build, then print. **M** + printing. |
 
 ### SE grade estimate (strict)
@@ -168,10 +168,10 @@ be worth **8** (20 − 12). That is an inference; see the unclear items.
 | 5. Front end (HTML, Bootstrap) | 0 / −1 | **0** | Submitted, so no deduction. |
 | 6. Implementation, ≥ 5 modules worked and tested | 3 | **2.5** | 9 modules, 41 tests; weakened because the "submitted design" is the Flask one. |
 | 7. Test-case table + manual run + video | 2 | **0.5** | Template only; results from Flask; no manual run, no video. |
-| 8. Discussion | 3 | **2** (assumed) | Cannot be judged from the repo. |
-| **Base total** | **20** | **≈ 12** | |
+| 8. Discussion | 3 | **0–3** (2 used below) | Cannot be judged from the repo; the totals assume 2. |
+| **Base total** | **20** | **≈ 12.25** (10.25 + discussion) | Range 10.25–13.25 depending on the discussion. |
 | Bonus (patterns 2, docs+UML 0.5, GitHub 1, responsive 1, poster 0) | +6 | **+4.5** | The poster counts 0 until it is updated and printed. |
-| **With bonus** | | **≈ 16.5 (capped at 20)** | If bonus marks are added on top of the base. |
+| **With bonus** | | **≈ 16.75 (capped at 20)** | If bonus marks are added on top of the base; range 14.75–17.75. |
 
 Updating the SRS, ERD, class diagram V3, ARCH-01 and IMPL-01 to this build, and doing the manual run with video,
 would bring the base to about **17–18 / 20**.
