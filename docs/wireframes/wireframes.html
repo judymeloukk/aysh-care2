@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aysh Care: low-fidelity wireframes</title>
+<!--
+  Low-fidelity UI wireframes (Web capstone M1). Grey boxes only: layout, content order and controls, no styling.
+  Each frame names the real route of the built page. Render to PDF with:
+    node scripts/html-to-pdf.mjs docs/wireframes/wireframes.html docs/wireframes/AyshCare_Wireframes.pdf
+-->
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10px/1.35 Arial, Helvetica, sans-serif; color: #222; }
+  .page { page-break-after: always; break-after: page; height: 188mm; display: flex; flex-direction: column; gap: 4mm; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 13px; margin: 0; }
+  .sub { color: #666; margin: 0; }
+  .row { display: flex; gap: 6mm; flex: 1; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 3mm; }
+  /* frame = a browser window */
+  .frame { border: 1.5px solid #333; border-radius: 4px; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+  .frame .bar { border-bottom: 1.5px solid #333; padding: 3px 6px; font: 9px monospace; background: #eee; display: flex; gap: 6px; align-items: center; }
+  .frame .bar::before { content: "● ● ●"; color: #999; letter-spacing: 1px; }
+  .frame .body { flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  .phone { width: 62mm; flex: none; border-radius: 10px; }
+  .phone .bar::before { content: ""; }
+  .desk { flex: 1; }
+  /* primitives */
+  .nav { display: flex; gap: 6px; align-items: center; border: 1px solid #999; padding: 4px 6px; }
+  .logo { font-weight: bold; border: 1px solid #333; padding: 1px 5px; }
+  .grow { flex: 1; }
+  .link { text-decoration: underline; color: #333; }
+  .img { background: repeating-linear-gradient(45deg, #ddd 0 4px, #f4f4f4 4px 8px); border: 1px solid #999; display: flex; align-items: center; justify-content: center; color: #666; font-size: 9px; }
+  .box { border: 1px solid #999; padding: 5px; display: flex; flex-direction: column; gap: 3px; }
+  .box > b { font-size: 10px; }
+  .line { height: 5px; background: #ccc; border-radius: 2px; }
+  .line.s { width: 40%; } .line.m { width: 65%; } .line.l { width: 90%; }
+  .btn { border: 1.5px solid #333; border-radius: 12px; padding: 2px 8px; text-align: center; font-weight: bold; display: inline-block; }
+  .btn.ghost { border-style: dashed; font-weight: normal; }
+  .input { border: 1px solid #777; padding: 3px 5px; color: #777; background: #fafafa; }
+  .input.err { border: 1.5px solid #000; }
+  .err-msg { font-size: 8.5px; font-style: italic; }
+  .grid { display: grid; gap: 5px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); }
+  .card { border: 1px solid #999; padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+  .card .img { height: 34px; }
+  .tag { border: 1px solid #555; border-radius: 8px; padding: 0 4px; font-size: 8px; display: inline-block; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.5px; }
+  th, td { border: 1px solid #aaa; padding: 2px 4px; text-align: left; }
+  th { background: #eee; }
+  .side { width: 32mm; flex: none; border: 1px solid #999; padding: 5px; display: flex; flex-direction: column; gap: 4px; }
+  .split { display: flex; gap: 6px; flex: 1; min-height: 0; }
+  .note { position: relative; }
+  .n { display: inline-flex; width: 13px; height: 13px; border-radius: 50%; background: #000; color: #fff; font-size: 8px; font-weight: bold; align-items: center; justify-content: center; flex: none; }
+  .notes { width: 62mm; flex: none; font-size: 9px; display: flex; flex-direction: column; gap: 3px; }
+  .notes p { margin: 0; display: flex; gap: 4px; }
+  .steps { display: flex; gap: 3px; }
+  .steps span { flex: 1; border: 1px solid #999; text-align: center; padding: 2px; font-size: 8px; }
+  .steps span.on { border: 2px solid #000; font-weight: bold; }
+  .kpi { border: 1px solid #999; padding: 4px; } .kpi b { font-size: 13px; display: block; }
+  .chart { border: 1px solid #999; padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+  .bars { display: flex; align-items: flex-end; gap: 2px; height: 34px; border-left: 1px solid #555; border-bottom: 1px solid #555; padding: 0 2px; }
+  .bars i { flex: 1; background: #bbb; }
+  .toast { border: 1.5px dashed #000; padding: 3px 6px; font-size: 8.5px; }
+  .muted { color: #777; }
+  .center { align-items: center; justify-content: center; }
+  .cover { justify-content: center; gap: 8mm; }
+  .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 10px; }
+  .legend div { display: flex; gap: 6px; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- 0. Cover -->
+<section class="page cover">
+  <div>
+    <h1>Aysh Care: low-fidelity wireframes</h1>
+    <p class="sub">Online pharmacy · Web Programming capstone (Milestone 1 deliverable) and SE Phase 2 · December 2026</p>
+  </div>
+  <p style="max-width:200mm;font-size:11px">
+    These wireframes show the layout, the order of the content and the controls of the main screens for the three
+    roles: <b>Customer</b>, <b>Pharmacist</b> and <b>Admin</b>. They are deliberately grey and unstyled. Each frame
+    names the route of the page in the built application (<span style="font-family:monospace">aysh-care-web</span>), so the
+    wireframe and the live page can be compared side by side. Desktop frames are drawn at about 1440 px wide; the
+    phone frames at 375 px. Numbered circles refer to the notes beside each frame.
+  </p>
+  <div class="legend">
+    <div><span class="img" style="width:28px;height:18px"></span> Image or illustration</div>
+    <div><span class="btn">Button</span> Main action</div>
+    <div><span class="btn ghost">Button</span> Secondary action</div>
+    <div><span class="input" style="width:60px">Field</span> Form field</div>
+    <div><span class="line m" style="width:60px"></span> Text</div>
+    <div><span class="n">1</span> Note</div>
+  </div>
+  <table style="width:200mm">
+    <tr><th>#</th><th>Screen</th><th>Route</th><th>Role</th><th>Use cases</th></tr>
+    <tr><td>1</td><td>Home</td><td>/</td><td>Everyone</td><td>UC-03</td></tr>
+    <tr><td>2</td><td>Medicine catalogue</td><td>/medicine</td><td>Everyone</td><td>UC-03</td></tr>
+    <tr><td>3</td><td>Product details</td><td>/product/[id]</td><td>Everyone</td><td>UC-04, UC-05</td></tr>
+    <tr><td>4</td><td>Log in and register</td><td>/login, /register</td><td>Guest</td><td>UC-01, UC-02</td></tr>
+    <tr><td>5</td><td>Cart</td><td>/cart</td><td>Customer</td><td>UC-05</td></tr>
+    <tr><td>6</td><td>Checkout</td><td>/checkout</td><td>Customer</td><td>UC-06, UC-07</td></tr>
+    <tr><td>7</td><td>Order tracking</td><td>/orders/[id]</td><td>Customer</td><td>UC-10, UC-11</td></tr>
+    <tr><td>8</td><td>Phone views</td><td>/, /medicine, /cart, /checkout</td><td>Customer</td><td>-</td></tr>
+    <tr><td>9</td><td>Pharmacist dashboard</td><td>/staff</td><td>Pharmacist, Admin</td><td>UC-15</td></tr>
+    <tr><td>10</td><td>Order queue and order details</td><td>/staff/orders, /staff/orders/[id]</td><td>Pharmacist, Admin</td><td>UC-09, UC-10</td></tr>
+    <tr><td>11</td><td>Prescription review</td><td>/staff/prescriptions</td><td>Pharmacist, Admin</td><td>UC-08</td></tr>
+    <tr><td>12</td><td>Inventory</td><td>/staff/inventory</td><td>Pharmacist, Admin</td><td>UC-13</td></tr>
+    <tr><td>13</td><td>Products and product form</td><td>/admin/products, /admin/products/new</td><td>Admin</td><td>UC-12</td></tr>
+    <tr><td>14</td><td>Users, settings and audit log</td><td>/admin/users, /admin/settings, /admin/audit</td><td>Admin</td><td>UC-14, UC-16</td></tr>
+  </table>
+</section>
+
+<!-- 1. Home -->
+<section class="page">
+  <h2>1. Home</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="link">Medicine</span><span class="link">Skin care</span><span class="grow"></span><span class="input" style="width:120px">Search medicines…</span><span class="link">Log in</span><span class="btn ghost">Cart (0)</span><span class="n">1</span></div>
+        <div class="split" style="flex:none;height:62px">
+          <div class="col grow"><div class="line l" style="height:12px"></div><div class="line m" style="height:12px"></div><div class="line m"></div><div><span class="btn">Shop medicines</span> <span class="btn ghost">Upload a prescription</span> <span class="n">2</span></div></div>
+          <div class="img" style="width:45%">Hero image / 3D model</div>
+        </div>
+        <b>Shop by category <span class="n">3</span></b>
+        <div class="grid g5"><div class="card"><div class="img"></div>Pain &amp; Fever</div><div class="card"><div class="img"></div>Cold &amp; Flu</div><div class="card"><div class="img"></div>Allergy</div><div class="card"><div class="img"></div>Vitamins &amp; Supplements</div><div class="card"><div class="img"></div>…</div></div>
+        <div class="grid g3">
+          <div class="box"><b>Checked first</b><div class="line l"></div><div class="line m"></div></div>
+          <div class="box"><b>30 EGP delivery, free from 500 EGP <span class="n">4</span></b><div class="line l"></div></div>
+          <div class="box"><b>Pay your way</b><div class="line l"></div><div class="line s"></div></div>
+        </div>
+        <div class="grid g2"><div class="box"><b>How it works: 1 Choose · 2 Upload Rx · 3 Track</b><div class="line l"></div></div><div class="box"><b>FAQ (expandable)</b><div class="line m"></div><div class="line m"></div></div></div>
+        <div class="box" style="background:#eee"><b>Footer</b><div class="line m"></div><div class="line s"></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Header on every storefront page: logo, main sections, search, account link (Log in or the customer's name) and the cart with its item count.</p>
+      <p><span class="n">2</span>One main call to action, one secondary. Prescription upload is reachable from the start.</p>
+      <p><span class="n">3</span>Category tiles open the catalogue already filtered.</p>
+      <p><span class="n">4</span>Delivery fee and free-delivery threshold come from the admin settings, not fixed text.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Catalogue -->
+<section class="page">
+  <h2>2. Medicine catalogue</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/medicine?category=…&amp;q=…&amp;sort=…&amp;page=…</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="link">Medicine</span><span class="link">Skin care</span><span class="grow"></span><span class="input" style="width:120px">Search…</span><span class="btn ghost">Cart (2)</span></div>
+        <div><div class="line s" style="height:10px"></div></div>
+        <div class="split">
+          <div class="side"><b>Filters <span class="n">1</span></b><span class="input">Search</span><b>Category</b><span>○ All</span><span>○ Pain &amp; Fever</span><span>○ Allergy</span><span>○ …</span><b>Prescription</b><span>○ Any ○ Not needed ○ Only</span><b>Price (EGP)</b><div style="display:flex;gap:3px"><span class="input">Min</span><span class="input">Max</span></div><b>Sort</b><span class="input">Name (A–Z) ▾</span><span class="btn">Apply</span><span class="link">Clear filters</span></div>
+          <div class="col grow">
+            <div style="display:flex;gap:6px;align-items:center"><span class="muted">24 products</span><span class="grow"></span><span class="n">2</span></div>
+            <div class="grid g4">
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><span><span class="tag">In stock</span></span><b>45 EGP</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><span><span class="tag">Rx</span> <span class="tag">Low stock</span> <span class="n">3</span></span><b>120 EGP</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><span><span class="tag">Out of stock</span></span><b>60 EGP</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><span><span class="tag">In stock</span></span><b>32 EGP</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><b>…</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><b>…</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><b>…</b></div>
+              <div class="card"><div class="img">photo</div><div class="line m"></div><div class="line s"></div><b>…</b></div>
+            </div>
+            <div style="display:flex;gap:6px;justify-content:center"><span class="btn ghost">Previous</span> Page 1 of 3 <span class="btn ghost">Next</span><span class="n">4</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Filters are plain links and a GET form, so every filtered list has its own shareable URL and works without JavaScript.</p>
+      <p><span class="n">2</span>Sort by name, price (low to high, high to low) or newest; the result count sits above the grid.</p>
+      <p><span class="n">3</span>Each card shows the prescription badge and live availability (in stock, low, out). Out-of-stock items stay visible but cannot be added.</p>
+      <p><span class="n">4</span>Server-side pagination, 12 per page. A disabled Previous on page 1.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Product -->
+<section class="page">
+  <h2>3. Product details</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/product/12</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="link">Medicine</span><span class="link">Skin care</span><span class="grow"></span><span class="input" style="width:120px">Search…</span><span class="btn ghost">Cart (2)</span></div>
+        <span class="muted">Medicine › Pain &amp; Fever › Product name</span>
+        <div class="split" style="flex:none;height:150px">
+          <div class="img" style="width:45%">Product photo</div>
+          <div class="col grow">
+            <div class="line m" style="height:12px"></div>
+            <span class="muted">Manufacturer · Tablets</span>
+            <b style="font-size:14px">45 EGP</b>
+            <span><span class="tag">In stock</span> <span class="tag">Prescription needed</span> <span class="n">1</span></span>
+            <div style="display:flex;gap:6px;align-items:center">Quantity <span class="input" style="width:50px">− 1 +</span><span class="btn">Add to cart</span><span class="n">2</span></div>
+            <span class="toast">Added to your cart. <u>View cart</u></span>
+          </div>
+        </div>
+        <div class="box"><b>Description</b><div class="line l"></div><div class="line l"></div><div class="line m"></div></div>
+        <div class="box"><b>Good to know: expiry date, dosage form, how prescriptions work <span class="n">3</span></b><div class="line l"></div></div>
+        <b>Related products</b>
+        <div class="grid g4"><div class="card"><div class="img"></div><div class="line s"></div></div><div class="card"><div class="img"></div><div class="line s"></div></div><div class="card"><div class="img"></div><div class="line s"></div></div><div class="card"><div class="img"></div><div class="line s"></div></div></div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Prescription items show a clear badge; the prescription is uploaded at checkout.</p>
+      <p><span class="n">2</span>Up to 10 units per product. A guest who presses Add to cart is sent to log in and comes back here.</p>
+      <p><span class="n">3</span>Short factual text, not medical advice.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Login / register -->
+<section class="page">
+  <h2>4. Log in and register</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/login</div>
+      <div class="body center">
+        <div class="box" style="width:60%;gap:6px">
+          <b style="font-size:13px">Log in</b>
+          <span>E-mail address</span><span class="input">name@example.com</span>
+          <span>Password</span><span class="input">••••••••</span>
+          <span class="btn">Log in</span>
+          <span class="link">Forgot your password?</span> <span class="link">Create an account</span>
+          <span class="n">1</span>
+        </div>
+      </div>
+    </div>
+    <div class="frame desk">
+      <div class="bar">/register</div>
+      <div class="body center">
+        <div class="box" style="width:70%;gap:5px">
+          <b style="font-size:13px">Create an account</b>
+          <span class="toast">Check the highlighted fields.</span>
+          <span>Full name</span><span class="input">Sara Ahmed</span>
+          <span>E-mail address</span><span class="input err">not-an-email</span><span class="err-msg">Enter a valid e-mail address. <span class="n">2</span></span>
+          <span>Mobile number (optional)</span><span class="input">01012345678</span>
+          <span>Password</span><span class="input err">short</span><span class="err-msg">Use at least 8 characters. Include at least one digit.</span>
+          <span>Repeat the password</span><span class="input">••••••••</span>
+          <span class="btn">Create account</span>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Five failed log-ins lock the account for a while; the message never says whether the e-mail exists.</p>
+      <p><span class="n">2</span>Fields are checked when the user leaves them and while they correct them, with the same wording the server uses. The form sends nothing while a field is wrong and moves the focus to the first one.</p>
+      <p><span class="n">3</span>After registering, the page says "Check your e-mail"; the account is activated from the link in the e-mail.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Cart -->
+<section class="page">
+  <h2>5. Cart</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/cart</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="link">Medicine</span><span class="grow"></span><span class="link">Sara</span><span class="btn ghost">Cart (3)</span></div>
+        <div class="line s" style="height:10px"></div>
+        <div class="split">
+          <div class="col grow">
+            <div class="box" style="flex-direction:row;align-items:center;gap:6px"><div class="img" style="width:40px;height:30px"></div><div class="col grow"><div class="line m"></div><span class="muted">45 EGP each</span></div><span class="input" style="width:50px">− 2 +</span><b>90 EGP</b><span class="link">Remove</span><span class="n">1</span></div>
+            <div class="box" style="flex-direction:row;align-items:center;gap:6px"><div class="img" style="width:40px;height:30px"></div><div class="col grow"><div class="line m"></div><span><span class="tag">Prescription needed</span></span></div><span class="input" style="width:50px">− 1 +</span><b>120 EGP</b><span class="link">Remove</span></div>
+            <div class="box" style="flex-direction:row;align-items:center;gap:6px"><div class="img" style="width:40px;height:30px"></div><div class="col grow"><div class="line m"></div><span class="err-msg">Only 1 left in stock <span class="n">2</span></span></div><span class="input" style="width:50px">− 1 +</span><b>60 EGP</b><span class="link">Remove</span></div>
+          </div>
+          <div class="box" style="width:34%"><b>Your bill <span class="n">3</span></b>
+            <div style="display:flex"><span class="grow">Subtotal</span>270 EGP</div>
+            <div style="display:flex"><span class="grow">Delivery</span>30 EGP</div>
+            <span class="muted">Add 230 EGP more for free delivery</span>
+            <div style="display:flex;font-weight:bold"><span class="grow">Total</span>300 EGP</div>
+            <span class="btn">Go to checkout</span><span class="link">Continue shopping</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Quantity changes save at once and the bill recalculates (server-side, the same rules as checkout).</p>
+      <p><span class="n">2</span>Stock problems are shown on the line they belong to.</p>
+      <p><span class="n">3</span>Bill: subtotal, delivery fee and how much more is needed for free delivery. Empty cart: a message and a link to the catalogue.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Checkout -->
+<section class="page">
+  <h2>6. Checkout</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/checkout</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="grow"></span><span class="link">Sara</span><span class="btn ghost">Cart (3)</span></div>
+        <div class="line s" style="height:10px"></div>
+        <div class="split">
+          <div class="col grow">
+            <div class="box"><b>1. Delivery address <span class="n">1</span></b>
+              <div class="grid g2"><div class="box">◉ 12 Example St., Cairo · 0100…</div><div class="box">○ Work, Giza</div></div>
+              <span class="link">+ Add a new address</span>
+            </div>
+            <div class="box"><b>2. Payment <span class="n">2</span></b>
+              <div class="grid g2"><div class="box">◉ Cash on delivery</div><div class="box">○ Card</div></div>
+              <div class="grid g4 muted"><span class="input">Card number</span><span class="input">Name</span><span class="input">MM/YY</span><span class="input">CVC</span></div>
+            </div>
+            <div class="box"><b>3. Prescription (only when the cart has prescription items) <span class="n">3</span></b>
+              <span class="input">Choose file (JPG, PNG or PDF, up to 5 MB)</span>
+            </div>
+            <span><span class="btn">Place order</span></span>
+          </div>
+          <div class="box" style="width:30%"><b>Order summary</b><div class="line m"></div><div class="line m"></div><div class="line m"></div><div style="display:flex;font-weight:bold"><span class="grow">Total</span>300 EGP</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>The default address is preselected. A new address is added in place, without leaving checkout.</p>
+      <p><span class="n">2</span>Card fields appear only for Card; they use a simulated gateway in test mode. Card numbers are never stored.</p>
+      <p><span class="n">3</span>Prescription file is encrypted before it is stored. The order waits for the pharmacist's check.</p>
+      <p><span class="n">4</span>Success page "Your order is in." with the order number OMS-YYYY-nnnnnn and a link to track it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Order tracking -->
+<section class="page">
+  <h2>7. Order tracking</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/orders/73</div>
+      <div class="body">
+        <div class="nav"><span class="logo">Aysh Care</span><span class="grow"></span><span class="link">My orders</span><span class="link">Sara</span><span class="btn ghost">Cart (0)</span></div>
+        <div style="display:flex;gap:6px;align-items:center"><b style="font-size:13px">Order OMS-2026-000073</b><span class="tag">Confirmed</span><span class="n">1</span><span class="grow"></span><span class="btn ghost">Invoice</span><span class="btn ghost">Cancel order</span><span class="n">3</span></div>
+        <div class="steps"><span>Placed</span><span>Prescription checked</span><span class="on">Confirmed</span><span>Out for delivery</span><span>Delivered</span></div>
+        <span class="toast">Live: your order is now Confirmed. <span class="n">2</span></span>
+        <div class="split">
+          <div class="box grow"><b>Items</b><table><tr><th>Product</th><th>Qty</th><th>Price</th></tr><tr><td>…</td><td>2</td><td>90 EGP</td></tr><tr><td>…</td><td>1</td><td>120 EGP</td></tr></table></div>
+          <div class="box" style="width:32%"><b>Delivery and payment</b><div class="line m"></div><div class="line s"></div><b>History</b><div class="line l"></div><div class="line m"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Customer wording for each status (for example "Waiting for prescription check").</p>
+      <p><span class="n">2</span>The status and the steps update on their own over Socket.IO when the pharmacist moves the order; no reload.</p>
+      <p><span class="n">3</span>Cancel is offered only before the order ships; a card payment is refunded.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Phone views -->
+<section class="page">
+  <h2>8. Phone views (375 px)</h2>
+  <div class="row">
+    <div class="frame phone"><div class="bar">/</div><div class="body">
+      <div class="nav"><span class="logo">Aysh</span><span class="grow"></span><span>🔍</span><span>☰</span><span class="n">1</span></div>
+      <div class="img" style="height:60px">Hero</div><div class="line l"></div><div class="line m"></div><span class="btn">Shop medicines</span>
+      <div class="grid g2"><div class="card"><div class="img"></div>Pain</div><div class="card"><div class="img"></div>Vitamins</div></div>
+      <div class="box"><b>Checked first</b><div class="line l"></div></div>
+    </div></div>
+    <div class="frame phone"><div class="bar">/medicine</div><div class="body">
+      <div class="nav"><span class="logo">Aysh</span><span class="grow"></span><span>☰</span></div>
+      <span class="btn ghost">Filters ▾ <span class="n">2</span></span>
+      <div class="grid g2"><div class="card"><div class="img"></div><div class="line m"></div><b>45 EGP</b></div><div class="card"><div class="img"></div><div class="line m"></div><b>120 EGP</b></div><div class="card"><div class="img"></div><div class="line m"></div><b>60 EGP</b></div><div class="card"><div class="img"></div><div class="line m"></div><b>32 EGP</b></div></div>
+      <div style="display:flex;justify-content:space-between"><span class="btn ghost">Prev</span><span class="btn ghost">Next</span></div>
+    </div></div>
+    <div class="frame phone"><div class="bar">/cart</div><div class="body">
+      <div class="nav"><span class="logo">Aysh</span><span class="grow"></span><span>☰</span></div>
+      <div class="box"><div class="line m"></div><div style="display:flex;justify-content:space-between"><span class="input">− 2 +</span><b>90 EGP</b></div></div>
+      <div class="box"><div class="line m"></div><div style="display:flex;justify-content:space-between"><span class="input">− 1 +</span><b>120 EGP</b></div></div>
+      <div class="box"><b>Your bill</b><div class="line m"></div><b>Total 300 EGP</b><span class="btn">Go to checkout</span></div>
+    </div></div>
+    <div class="frame phone"><div class="bar">/staff/inventory</div><div class="body">
+      <div class="nav"><span class="logo">Desk</span><span class="grow"></span><span>☰</span></div>
+      <div class="box" style="overflow:hidden"><b>Inventory <span class="n">3</span></b><table><tr><th>Product</th><th>Stock</th><th>…→</th></tr><tr><td>…</td><td>4</td><td>…</td></tr><tr><td>…</td><td>12</td><td>…</td></tr></table></div>
+    </div></div>
+    <div class="notes" style="width:auto;flex:1">
+      <p><span class="n">1</span>The menu folds into a button; search opens a full-width field.</p>
+      <p><span class="n">2</span>Filters fold into a panel above the list; the grid drops to two columns.</p>
+      <p><span class="n">3</span>Wide staff tables scroll inside their own box (focusable with the keyboard); the page itself never scrolls sideways.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Dashboard -->
+<section class="page">
+  <h2>9. Pharmacist dashboard</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/staff</div>
+      <div class="body">
+        <div class="split">
+          <div class="side"><span class="logo">Aysh Care desk</span><b>Dashboard</b><span>Orders</span><span>Prescriptions (3)</span><span>Inventory</span><span class="muted">Admin only:</span><span>Products</span><span>Categories</span><span>Users</span><span>Settings</span><span>Audit log</span><span class="grow"></span><span class="muted">Dr. Mona · Pharmacist</span><span class="n">1</span></div>
+          <div class="col grow">
+            <div style="display:flex;gap:6px;align-items:center"><b style="font-size:13px">Dashboard</b><span class="grow"></span><span class="input">Last 30 days ▾</span><span class="n">2</span></div>
+            <div class="grid g3"><div class="kpi">Orders (all time)<b>81</b></div><div class="kpi">Revenue, last 30 days<b>4,250 EGP</b></div><div class="kpi">Prescriptions to review<b>3</b></div><div class="kpi">Low-stock products<b>3</b></div><div class="kpi">Customers<b>5</b></div><div class="kpi">Expired batches<b>0</b></div></div>
+            <div class="grid g2">
+              <div class="chart"><b>Orders per day</b><div class="bars"><i style="height:30%"></i><i style="height:50%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:60%"></i><i style="height:90%"></i><i style="height:45%"></i></div><span class="link">Show as table</span></div>
+              <div class="chart"><b>Orders by status</b><div class="bars"><i style="height:70%"></i><i style="height:40%"></i><i style="height:20%"></i><i style="height:90%"></i><i style="height:10%"></i></div><span class="link">Show as table <span class="n">3</span></span></div>
+              <div class="chart"><b>Revenue per day</b><div class="bars"><i style="height:50%"></i><i style="height:60%"></i><i style="height:30%"></i><i style="height:70%"></i><i style="height:85%"></i></div></div>
+              <div class="chart"><b>Top products by units</b><div class="bars"><i style="height:90%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:40%"></i><i style="height:30%"></i></div></div>
+            </div>
+            <div class="grid g2"><div class="box"><b>Recent orders</b><table><tr><th>Order</th><th>Status</th><th>Total</th></tr><tr><td>OMS-…</td><td>Pending</td><td>…</td></tr></table></div><div class="box"><b>Low-stock alerts</b><table><tr><th>Product</th><th>Qty</th><th>Level</th></tr><tr><td>…</td><td>2</td><td>5</td></tr></table></div></div>
+          </div>
+        </div>
+        <span class="toast" style="align-self:flex-end">New order OMS-2026-000081 · View <span class="n">4</span></span>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>One desk for both staff roles; the admin sees five more links.</p>
+      <p><span class="n">2</span>Period switch: 7, 30 or 90 days.</p>
+      <p><span class="n">3</span>Every chart has a table view for screen readers and printing.</p>
+      <p><span class="n">4</span>New orders, prescriptions and low-stock alerts arrive live as notifications.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Orders -->
+<section class="page">
+  <h2>10. Order queue and order details</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/staff/orders</div>
+      <div class="body">
+        <div style="display:flex;gap:5px;align-items:center"><b style="font-size:13px">Orders</b><span class="grow"></span><span class="input">Status: Any ▾</span><span class="input">Payment: Any ▾</span><span class="n">1</span></div>
+        <table><tr><th>Order</th><th>Customer</th><th>Placed</th><th>Status</th><th>Payment</th><th>Total</th></tr>
+          <tr><td class="link">OMS-2026-000081</td><td>…</td><td>11 Dec</td><td>Waiting for prescription check</td><td>Card</td><td>300</td></tr>
+          <tr><td class="link">OMS-2026-000080</td><td>…</td><td>11 Dec</td><td>Pending</td><td>Cash on delivery</td><td>96</td></tr>
+          <tr><td class="link">OMS-2026-000079</td><td>…</td><td>10 Dec</td><td>Confirmed</td><td>Card</td><td>520</td></tr>
+          <tr><td class="link">…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table>
+        <div style="text-align:center"><span class="btn ghost">Previous</span> Page 1 of 4 <span class="btn ghost">Next</span></div>
+      </div>
+    </div>
+    <div class="frame desk">
+      <div class="bar">/staff/orders/80</div>
+      <div class="body">
+        <div style="display:flex;gap:5px;align-items:center"><b style="font-size:13px">OMS-2026-000080</b><span class="tag">Pending</span></div>
+        <div class="box"><b>Customer and address</b><div class="line m"></div><div class="line s"></div></div>
+        <div class="box"><b>Items</b><div class="line l"></div><div class="line m"></div></div>
+        <div class="box"><b>Next step <span class="n">2</span></b><span class="input">Note for the customer (optional)</span><div><span class="btn">Confirm the order</span> <span class="btn ghost">Cancel</span></div></div>
+        <div class="box"><b>Status history</b><div class="line m"></div><div class="line m"></div></div>
+      </div>
+    </div>
+    <div class="notes" style="width:45mm">
+      <p><span class="n">1</span>Filters by status and payment method; newest first, server-side pages.</p>
+      <p><span class="n">2</span>Only the moves the state machine allows are shown: Confirm → Mark as out for delivery → Mark as delivered. Each move is added to the status history and pushed to the customer live.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Prescriptions -->
+<section class="page">
+  <h2>11. Prescription review</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/staff/prescriptions</div>
+      <div class="body">
+        <b style="font-size:13px">Prescriptions waiting (3)</b>
+        <div class="split">
+          <div class="col" style="width:35%">
+            <div class="box" style="border:2px solid #000"><b>OMS-2026-000081</b><span class="muted">Sara Ahmed · 11 Dec, 10:42</span></div>
+            <div class="box"><b>OMS-2026-000078</b><span class="muted">… · 10 Dec</span></div>
+            <div class="box"><b>OMS-2026-000075</b><span class="muted">… · 9 Dec</span></div>
+          </div>
+          <div class="col grow">
+            <div class="img" style="height:110px">Prescription image or PDF (decrypted only for staff) <span class="n">1</span></div>
+            <div class="box"><b>Prescription items in this order</b><div class="line m"></div><div class="line s"></div></div>
+            <div><span class="btn">Approve</span> <span class="btn ghost">Reject</span> <span class="n">2</span></div>
+            <div class="box"><span>Reason for rejecting (required)</span><span class="input">The prescription is not readable…</span><span class="btn">Reject and cancel the order</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Files are stored encrypted (AES-256-GCM) and served only to staff through the API.</p>
+      <p><span class="n">2</span>Approve confirms the order. Reject needs a reason, cancels the order and refunds a card payment. The customer is told by e-mail and live.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Inventory -->
+<section class="page">
+  <h2>12. Inventory</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/staff/inventory</div>
+      <div class="body">
+        <div style="display:flex;gap:5px;align-items:center"><b style="font-size:13px">Inventory</b><span class="grow"></span><span class="input">Search</span><span>☐ Low stock only</span></div>
+        <div class="box"><b>Open low-stock alerts (3) <span class="n">1</span></b><div class="line m"></div></div>
+        <table><tr><th>Product</th><th>Category</th><th>In stock</th><th>Reorder at</th><th>Expiry</th><th>Restock</th></tr>
+          <tr><td>…</td><td>Pain &amp; Fever</td><td><b>2</b> (low)</td><td>5</td><td>2027-03</td><td><span class="input" style="display:inline-block;width:40px">+ qty</span> <span class="btn ghost">Add</span> <span class="n">2</span></td></tr>
+          <tr><td>…</td><td>Allergy</td><td>40</td><td>10</td><td>2027-08</td><td><span class="input" style="display:inline-block;width:40px">+ qty</span> <span class="btn ghost">Add</span></td></tr>
+          <tr><td>…</td><td>Cold &amp; Flu</td><td>0 (out)</td><td>5</td><td>2026-12 (expiring)</td><td><span class="input" style="display:inline-block;width:40px">+ qty</span> <span class="btn ghost">Add</span></td></tr></table>
+      </div>
+    </div>
+    <div class="notes">
+      <p><span class="n">1</span>Alerts are raised by the stock observer when a sale takes a product to its reorder level.</p>
+      <p><span class="n">2</span>Restocking clears the alert and is written to the audit log.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Products -->
+<section class="page">
+  <h2>13. Products and the product form (Admin)</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/admin/products</div>
+      <div class="body">
+        <div style="display:flex;gap:5px;align-items:center"><b style="font-size:13px">Products</b><span class="grow"></span><span class="input">Search</span><span class="input">Category: All ▾</span><span class="input">Status: All ▾</span><span class="btn">+ New product</span></div>
+        <table><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
+          <tr><td><span class="img" style="width:20px;height:14px"></span></td><td>…</td><td>…</td><td>45.00</td><td>30</td><td>In the shop</td><td class="link">Edit</td></tr>
+          <tr><td><span class="img" style="width:20px;height:14px"></span></td><td>…</td><td>…</td><td>120.00</td><td>8</td><td>Hidden</td><td class="link">Edit</td></tr></table>
+      </div>
+    </div>
+    <div class="frame desk">
+      <div class="bar">/admin/products/new</div>
+      <div class="body">
+        <b style="font-size:13px">New product</b>
+        <div class="grid g2"><span class="input">Name</span><span class="input">Category ▾</span><span class="input">Manufacturer</span><span class="input">Dosage form</span><span class="input err">0</span><span class="input">Expiry date</span></div>
+        <span class="err-msg">Enter a price greater than 0, for example 45.00. <span class="n">1</span></span>
+        <div class="grid g2"><span class="input">Initial stock</span><span class="input">Reorder level</span></div>
+        <span>☐ Needs a prescription</span>
+        <span class="input" style="height:30px">Description</span>
+        <span class="input">Photo (JPG, PNG or WebP) <span class="n">2</span></span>
+        <span><span class="btn">Save product</span></span>
+      </div>
+    </div>
+    <div class="notes" style="width:45mm">
+      <p><span class="n">1</span>Live checks: price above 0, expiry date in the future, whole numbers for stock.</p>
+      <p><span class="n">2</span>Photos go to Cloudinary in production (local folder in development).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Users, settings, audit -->
+<section class="page">
+  <h2>14. Users, settings and audit log (Admin)</h2>
+  <div class="row">
+    <div class="frame desk">
+      <div class="bar">/admin/users</div>
+      <div class="body">
+        <div style="display:flex;gap:5px"><b style="font-size:13px">Users</b><span class="grow"></span><span class="input">Search</span><span class="input">Role: All ▾</span><span class="input">Status: All ▾</span></div>
+        <table><tr><th>Name</th><th>E-mail</th><th>Role</th><th>Active</th></tr><tr><td>…</td><td>…</td><td>Customer</td><td>☑</td></tr><tr><td>…</td><td>…</td><td>Pharmacist</td><td>☑</td></tr></table>
+        <div class="box"><b>Add a staff account <span class="n">1</span></b><span class="input">Full name</span><span class="input">E-mail</span><span class="input">Role ▾</span><span class="input">First password</span><span class="btn">Create</span></div>
+      </div>
+    </div>
+    <div class="frame desk">
+      <div class="bar">/admin/settings</div>
+      <div class="body">
+        <b style="font-size:13px">Settings <span class="n">2</span></b>
+        <span>Delivery fee (EGP)</span><span class="input">30.00</span>
+        <span>Free delivery from (EGP)</span><span class="input">500.00</span>
+        <span>Default reorder level for new products</span><span class="input">10</span>
+        <span>Most units of one product per order</span><span class="input">10</span>
+        <span><span class="btn">Save</span></span>
+      </div>
+    </div>
+    <div class="frame desk">
+      <div class="bar">/admin/audit</div>
+      <div class="body">
+        <b style="font-size:13px">Audit log <span class="n">3</span></b>
+        <div style="display:flex;gap:4px"><span class="input">All records ▾</span></div>
+        <table><tr><th>When</th><th>Who</th><th>Record</th><th>Action</th><th>Before</th><th>After</th></tr><tr><td>…</td><td>…</td><td>product #12</td><td>UPDATE</td><td>…</td><td>…</td></tr><tr><td>…</td><td>…</td><td>inventory #12</td><td>…</td><td>stock 2</td><td>stock 42</td></tr><tr><td>…</td><td>…</td><td>settings</td><td>…</td><td>30</td><td>35</td></tr></table>
+      </div>
+    </div>
+    <div class="notes" style="width:40mm">
+      <p><span class="n">1</span>Only the admin creates pharmacist and admin accounts; customers register themselves.</p>
+      <p><span class="n">2</span>The values feed the bill and the cart limits at once.</p>
+      <p><span class="n">3</span>Read-only record of changes to products, categories, stock, users and settings, with the values before and after; filter by record type.</p>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
