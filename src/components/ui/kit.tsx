@@ -1,13 +1,18 @@
 "use client";
 // Shared building blocks for forms, lists and states. Errors from the API arrive as
 // { error: { code, message, details: { field: message } } } and are shown next to the field they belong to.
+// Fields also check themselves as the user types (see `Field` and src/lib/field-rules.ts).
 import Link from "next/link";
-import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ComponentProps, type FocusEvent, type FormEvent, type ReactNode, type Ref } from "react";
 import { ApiError } from "@/lib/api";
+import { builtInProblem, type Rule } from "@/lib/field-rules";
 import { STATUS_LABEL, STATUS_TONE } from "@/lib/format";
 import type { OrderStatus } from "@/lib/types";
 
 export type FieldErrors = Record<string, string>;
+
+/** Event a form sends to its fields before submitting; each live field checks itself and marks itself invalid. */
+const CHECK_EVENT = "aysh:check-fields";
 
 /** Runs an async submit and turns API errors into a general message plus per-field messages. */
 export function useSubmit<T>(action: (form: FormData) => Promise<T>, onDone?: (result: T) => void) {
@@ -16,11 +21,20 @@ export function useSubmit<T>(action: (form: FormData) => Promise<T>, onDone?: (r
   const [fields, setFields] = useState<FieldErrors>({});
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setBusy(true);
+    const formEl = e.currentTarget;
     setError(null);
     setFields({});
+    // Check every field in the browser first, so nothing is sent while a field still shows a problem.
+    formEl.dispatchEvent(new Event(CHECK_EVENT));
+    const firstBad = formEl.querySelector<HTMLElement>("[data-invalid='true']");
+    if (firstBad) {
+      firstBad.focus();
+      setError("Check the highlighted fields.");
+      return;
+    }
+    setBusy(true);
     try {
-      const result = await action(new FormData(e.currentTarget));
+      const result = await action(new FormData(formEl));
       onDone?.(result);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -48,22 +62,85 @@ export function formObject(form: FormData): Record<string, string> {
 type FieldProps = {
   label: string;
   name: string;
+  /** Message from the server for this field. It is shown until the user edits the field. */
   error?: string;
+  /** Extra checks after the built-in ones (required, e-mail, phone, number range). */
+  rules?: Rule[];
+  /** false for fields that run their own live checks (the card form). */
+  live?: boolean;
   hint?: ReactNode;
   as?: "input" | "textarea" | "select";
   children?: ReactNode;
 } & Omit<ComponentProps<"input">, "name"> &
   Pick<ComponentProps<"textarea">, "rows">;
 
-export function Field({ label, name, error, hint, as = "input", children, className, rows, ...rest }: FieldProps) {
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+/**
+ * A labelled form control with live validation: it checks itself when the user leaves it, again on every change after
+ * that, and when the form is submitted. Problems are announced through aria-invalid and aria-describedby.
+ */
+export function Field({ label, name, error, rules, live = true, hint, as = "input", children, className, rows, ...rest }: FieldProps) {
   const id = rest.id ?? `f-${name}`;
-  const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
+  const ref = useRef<Control>(null);
+  const [touched, setTouched] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [edited, setEdited] = useState(false);
+  const [lastError, setLastError] = useState(error);
+  if (error !== lastError) {
+    // A new message from the server: show it until the user changes the field.
+    setLastError(error);
+    if (error) setEdited(false);
+  }
+  const rulesRef = useRef(rules);
+  useEffect(() => {
+    rulesRef.current = rules;
+  });
+
+  const check = (el: Control) => {
+    const problem = builtInProblem(el) ?? rulesRef.current?.map((rule) => rule(el.value, el.form)).find(Boolean) ?? null;
+    el.dataset.invalid = problem ? "true" : "false";
+    setLiveError(problem);
+    return problem;
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    const form = el?.form;
+    if (!live || !el || !form) return;
+    const onCheck = () => {
+      setTouched(true);
+      setEdited(true);
+      check(el);
+    };
+    form.addEventListener(CHECK_EVENT, onCheck);
+    return () => form.removeEventListener(CHECK_EVENT, onCheck);
+  }, [live]);
+
+  const shown = live ? (error && !edited ? error : liveError) || undefined : error;
+  const describedBy = [shown && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
+  const onBlur = (e: FocusEvent<Control>) => {
+    if (live) {
+      setTouched(true);
+      check(e.currentTarget);
+    }
+    (rest.onBlur as ((e: FocusEvent<Control>) => void) | undefined)?.(e);
+  };
+  const onChange = (e: ChangeEvent<Control>) => {
+    if (live) {
+      setEdited(true);
+      if (touched || (e.currentTarget instanceof HTMLInputElement && e.currentTarget.type === "file")) check(e.currentTarget);
+    }
+    (rest.onChange as ((e: ChangeEvent<Control>) => void) | undefined)?.(e);
+  };
   const common = {
     id,
     name,
-    "aria-invalid": error ? true : undefined,
+    "aria-invalid": shown ? true : undefined,
     "aria-describedby": describedBy,
-    className: `field__control${error ? " is-invalid" : ""}`,
+    className: `field__control${shown ? " is-invalid" : ""}`,
+    onBlur,
+    onChange,
   };
   return (
     <div className={`field ${className ?? ""}`}>
@@ -71,22 +148,29 @@ export function Field({ label, name, error, hint, as = "input", children, classN
         {label}
       </label>
       {as === "textarea" ? (
-        <textarea {...common} rows={rows ?? 4} defaultValue={rest.defaultValue as string} required={rest.required} maxLength={rest.maxLength} />
+        <textarea
+          {...common}
+          ref={ref as Ref<HTMLTextAreaElement>}
+          rows={rows ?? 4}
+          defaultValue={rest.defaultValue as string}
+          required={rest.required}
+          maxLength={rest.maxLength}
+        />
       ) : as === "select" ? (
-        <select {...common} defaultValue={rest.defaultValue as string} required={rest.required} onChange={rest.onChange as never}>
+        <select {...common} ref={ref as Ref<HTMLSelectElement>} defaultValue={rest.defaultValue as string} required={rest.required}>
           {children}
         </select>
       ) : (
-        <input {...common} {...rest} id={id} />
+        <input {...rest} {...common} ref={ref as Ref<HTMLInputElement>} id={id} />
       )}
       {hint && (
         <p id={`${id}-hint`} className="field__hint">
           {hint}
         </p>
       )}
-      {error && (
+      {shown && (
         <p id={`${id}-err`} className="field__error">
-          {error}
+          {shown}
         </p>
       )}
     </div>

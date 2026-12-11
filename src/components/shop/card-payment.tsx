@@ -220,6 +220,7 @@ export function CardPayment({ errors }: { errors: Partial<Record<Key, string>> }
               markEdited("cardName");
             }}
             onBlur={leave("cardName")}
+            live={false}
             error={message("cardName")}
             autoComplete="cc-name"
             required
@@ -232,6 +233,7 @@ export function CardPayment({ errors }: { errors: Partial<Record<Key, string>> }
               value={groups(digits, brand).join(" ")}
               onChange={onNumber}
               onBlur={leave("cardNumber")}
+              live={false}
               error={message("cardNumber")}
               inputMode="numeric"
               autoComplete="cc-number"
@@ -251,6 +253,7 @@ export function CardPayment({ errors }: { errors: Partial<Record<Key, string>> }
               value={expiry}
               onChange={onExpiry}
               onBlur={leave("cardExpiry")}
+              live={false}
               error={message("cardExpiry")}
               inputMode="numeric"
               autoComplete="cc-exp"
@@ -265,6 +268,7 @@ export function CardPayment({ errors }: { errors: Partial<Record<Key, string>> }
               onChange={onCvc}
               onFocus={() => setFlipped(true)}
               onBlur={leave("cardCvc")}
+              live={false}
               error={message("cardCvc")}
               inputMode="numeric"
               autoComplete="cc-csc"
