@@ -230,6 +230,51 @@ tests/             unit, API and UI tests
 docs/              OpenAPI and diagram traceability
 ```
 
+## Team & Contributions
+
+| Member | Student ID | GitHub |
+|---|---|---|
+| Judy Melouk | 692400103 | [@judymeloukk](https://github.com/judymeloukk) |
+| Susanah | 692400590 | _to be added_ |
+| Thomas Fikry | 692400168 | _to be added_ |
+
+### Who did what
+
+| Area | Task | Team member(s) |
+|---|---|---|
+| Planning & documents | Requirements / SRS | Susanah, Judy |
+| | Jira planning (issues, sprints) | Thomas |
+| | ERD & class diagram | Thomas, Susanah |
+| | Architecture & implementation diagrams (ARCH-01, IMPL-01) | Thomas, Judy |
+| | Traceability matrix | Susanah, Judy |
+| Design | UI/UX design & Figma | Judy |
+| | Wireframes | Judy, Susanah |
+| | Aysh Care logo & brand | Judy |
+| | Product photos & content (medicine + skin care) | Susanah, Judy |
+| Frontend | Home page | Judy |
+| | Medicine page (catalogue, search, filters) | Judy |
+| | Skin Care page (3D wheel) | Judy |
+| | Cart, checkout & card payment | Judy |
+| | Login / register | Judy |
+| | Prescriptions & Delivery pages | Judy |
+| | Animations (logo intro, loading screens, snow) | Judy |
+| | Responsive / mobile layout | Judy |
+| Backend | Express API | Thomas |
+| | Database (PostgreSQL, Prisma schema, seed) | Thomas |
+| | Authentication & user roles | Thomas |
+| | Security (rate limiting, CORS, headers, validation) | Thomas |
+| | Real-time updates (Socket.IO) | Thomas |
+| | Staff / pharmacist / admin dashboard | Thomas |
+| | Image uploads (Cloudinary) | Thomas |
+| Testing & delivery | Automated tests (unit + Playwright) | Thomas, Susanah |
+| | Manual testing & test report | Susanah |
+| | Deployment (Render, Neon) | Thomas, Judy |
+| | Poster | Judy, Susanah |
+| | Demo video | All members |
+| | Final report | All members |
+
+> **Note on the commit history:** some team members had laptop problems during the project, so most commits were pushed from one machine (Judy's). The table above shows each member's actual contribution.
+
 ## Credits
 
 - Photos: [Unsplash](https://unsplash.com) under the Unsplash License; every photographer is listed in
