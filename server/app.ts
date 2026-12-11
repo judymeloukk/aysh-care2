@@ -69,7 +69,7 @@ export function createApp(): Express {
       database,
       jobs: jobsRunning() ? "running" : "stopped",
       uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
-      version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? "dev",
+      version: (process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RENDER_GIT_COMMIT)?.slice(0, 7) ?? "dev",
     });
   });
 

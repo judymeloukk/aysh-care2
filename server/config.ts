@@ -56,6 +56,9 @@ export const config = {
   },
   adminEmail: process.env.ADMIN_EMAIL ?? "admin@ayshcare.local",
   timezone: "Africa/Cairo",
+  // Minutes without visitors before the job queue stops and the database pool closes so the host can sleep the
+  // service (server/idle.ts). 0 = always on.
+  idleSleepMinutes: Number(process.env.IDLE_SLEEP_MINUTES ?? 0) || 0,
   // Security values from the SRS.
   accessTokenMinutes: 15,
   idleTimeoutMinutes: 30, // FR-013: refresh token slides; unused for 30 minutes = logged out
