@@ -25,9 +25,13 @@ function pgUrl(raw: string): string {
 }
 
 const isTest = process.env.NODE_ENV === "test";
-// Render sets RENDER_EXTERNAL_URL (https://<service>.onrender.com) on every web service, so the public URL and the
-// allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when they are set.
-const publicUrl = process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000";
+// Hugging Face Spaces sets SPACE_HOST (<owner>-<space>.hf.space) and Render sets RENDER_EXTERNAL_URL, so the public
+// URL and the allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when set.
+const publicUrl =
+  process.env.BASE_URL ||
+  (process.env.SPACE_HOST ? `https://${process.env.SPACE_HOST}` : "") ||
+  process.env.RENDER_EXTERNAL_URL ||
+  "http://localhost:3000";
 
 export const config = {
   env: process.env.NODE_ENV ?? "development",

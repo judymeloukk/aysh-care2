@@ -1,0 +1,14 @@
+# Keep secrets, local data and build output out of the Docker build context.
+.git
+.github
+node_modules
+.next
+server/generated
+var
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+*.log
