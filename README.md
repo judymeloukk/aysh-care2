@@ -152,6 +152,7 @@ All variables are documented in [`.env.example`](.env.example). The real `.env` 
 | `CORS_ORIGINS` | Allowed browser origins |
 | `STORAGE_DRIVER`, `CLOUDINARY_URL` | `local` files or Cloudinary |
 | `NOTIFIER`, `SMTP_*`, `MAIL_FROM` | `outbox` files or real SMTP e-mail |
+| `IDLE_SLEEP_MINUTES` | Minutes without visitors before the app goes quiet so the host can sleep it (empty = always on) |
 
 ## Testing
 
@@ -188,7 +189,7 @@ trial and the Free plan): one Node process serves the pages, the API, Socket.IO 
 
 Service variables (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the
 job queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local
-ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`.
+ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`, `IDLE_SLEEP_MINUTES=5`.
 
 To set it up again:
 
@@ -198,8 +199,23 @@ To set it up again:
 3. In Railway: **New Project → Deploy from GitHub repo**, pick this repository, paste `.env.railway` into
    **Variables → Raw Editor**, turn on **Wait for CI**, and generate a domain under **Settings → Networking**.
 
-Notes: Railway's trial and Free plan work with monthly usage credits; when they run out the service stops until
-the next month. E-mails are written to the server's outbox until SMTP details are added (`NOTIFIER=smtp` and the
+**Sleeping when idle.** With `IDLE_SLEEP_MINUTES=5` the app stops its job queue and closes its database connections
+after 5 minutes without visitors ([`server/idle.ts`](server/idle.ts)), so Railway's **App Sleeping** (service
+**Settings → Serverless**) can stop it and the Neon database can suspend too. The next visit wakes it in about
+10–30 seconds. Scheduled jobs (expiry sweep, low-stock sweep, daily report) run only while the site is awake; the
+expiry sweep also runs at every start.
+
+**After the Railway trial ends** (30 days or $5 of usage, whichever comes first) the service stops. To bring it back
+on the Free plan ($5 of usage credit a month, no card):
+
+1. In Railway open **Workspace → Plans** and click **Downgrade to Free**.
+2. Open the service, check that **Settings → Serverless (App Sleeping)** is on, and click **Redeploy**.
+3. Open the live URL once and check `/api/health`. The data lives in Neon, so nothing is lost.
+
+If the monthly credit is not enough to keep the site up while it is being graded, move it to another host (for
+example Azure for Students) with the same `Dockerfile` and variables.
+
+E-mails are written to the server's outbox until SMTP details are added (`NOTIFIER=smtp` and the
 `SMTP_*` variables), so the demo accounts are the way to log in on the live site. The health check is `/api/health`.
 
 ## Documentation

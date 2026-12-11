@@ -55,6 +55,7 @@ const vars = {
   FILE_ENCRYPTION_KEY: env.PROD_FILE_ENCRYPTION_KEY,
   STORAGE_DRIVER: "cloudinary",
   NOTIFIER: "outbox",
+  IDLE_SLEEP_MINUTES: "5", // go quiet after 5 minutes without visitors so App Sleeping can stop the service
 };
 writeFileSync(OUT, Object.entries(vars).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
 console.log(`Wrote ${OUT} with: ${Object.keys(vars).join(", ")}`);
