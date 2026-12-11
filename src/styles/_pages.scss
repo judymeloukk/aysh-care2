@@ -1621,6 +1621,7 @@ a.stat:hover {
   }
 }
 .table-wrap {
+  position: relative; // keeps absolutely positioned visually-hidden labels inside the scroll box (no sideways page scroll)
   overflow-x: auto;
   border-radius: var(--r-card);
   background: #fff;
