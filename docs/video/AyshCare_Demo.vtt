@@ -1,0 +1,105 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Aysh Care: an online pharmacy
+Demo of the live site and of a local copy of the same code
+
+2
+00:00:05.510 --> 00:00:09.512
+Aysh Care: an online pharmacy
+Live at aysh-care2-production.up.railway.app
+
+3
+00:00:09.512 --> 00:00:17.540
+Every prescription is checked by a pharmacist
+The home page, as any visitor sees it
+
+4
+00:00:17.540 --> 00:00:29.798
+Browse medicines by category
+Live stock: In stock, Low stock or Out of stock
+
+5
+00:00:29.798 --> 00:00:37.740
+Search by name or active ingredient
+Results update with filters for price and prescription
+
+6
+00:00:37.740 --> 00:00:50.057
+Medicine details
+Price, availability and whether a prescription is needed
+
+7
+00:00:50.057 --> 00:00:59.684
+Works on a phone
+The same pages at 375 px wide, no sideways scrolling
+
+8
+00:00:59.684 --> 00:01:07.242
+Ordering, on a local copy of the same code
+Shown locally so the demo creates no orders on the live site
+
+9
+00:01:07.242 --> 00:01:14.003
+Add a prescription medicine to the cart
+
+10
+00:01:14.003 --> 00:01:19.977
+The bill is calculated automatically
+Delivery fee and free-delivery threshold come from the admin settings
+
+11
+00:01:19.977 --> 00:01:30.146
+Checkout: address, payment and the prescription
+Card payments use a test gateway: no real money
+
+12
+00:01:30.146 --> 00:01:34.764
+The prescription is uploaded and stored encrypted
+Only pharmacists can open it
+
+13
+00:01:34.764 --> 00:01:52.569
+The order waits for a pharmacist
+Status: Waiting for prescription check
+
+14
+00:01:52.569 --> 00:01:57.743
+The pharmacist's queue
+New prescriptions appear here live
+
+15
+00:01:57.743 --> 00:02:06.339
+Review the prescription, then approve or reject it
+A rejection needs a reason, cancels the order and refunds the card
+
+16
+00:02:06.339 --> 00:02:11.472
+The customer sees the change at once
+Live update over Socket.IO, plus an e-mail
+
+17
+00:02:11.472 --> 00:02:18.055
+Staff move the order on
+Confirmed → Out for delivery → Delivered
+
+18
+00:02:18.055 --> 00:02:24.885
+Inventory and low-stock alerts
+Stock goes down with each order; low items are flagged
+
+19
+00:02:24.885 --> 00:02:38.025
+Dashboard for the pharmacy
+Orders, revenue, prescriptions to review and low stock
+
+20
+00:02:38.025 --> 00:02:47.355
+The admin sets the business rules
+Delivery fee, free-delivery threshold, order limits; users and audit log
+
+21
+00:02:47.355 --> 00:02:51.356
+Aysh Care
+aysh-care2-production.up.railway.app · github.com/judymeloukk/aysh-care2
