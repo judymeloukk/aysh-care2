@@ -43,6 +43,7 @@ export function RegisterForm() {
         <span>
           Already registered? <Link href="/login">Log in</Link>
         </span>
+        <Link href="/forgot-password">Forgot your password?</Link>
       </p>
     </div>
   );

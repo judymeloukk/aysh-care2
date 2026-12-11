@@ -114,7 +114,7 @@ export function AccountScreen() {
           personal details. You can only do this when you have no open orders.
         </p>
         <form onSubmit={remove.onSubmit} noValidate>
-          <Field label="Enter your password to confirm" name="password" type="password" autoComplete="current-password" error={remove.fields.password} required />
+          <Field label="Enter your password to confirm" name="password" id="remove-password" type="password" autoComplete="current-password" error={remove.fields.password} required />
           <SubmitButton busy={remove.busy} variant="ghost" className="btn-solid--danger">
             Remove my data and close the account
           </SubmitButton>
