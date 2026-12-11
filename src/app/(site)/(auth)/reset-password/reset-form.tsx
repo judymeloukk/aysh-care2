@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { newPassword, sameAs } from "@/lib/field-rules";
 import { Alert, Field, Loading, SubmitButton, formObject, useSubmit } from "@/components/ui/kit";
 
 export function ResetForm({ token }: { token: string }) {
@@ -33,8 +34,8 @@ export function ResetForm({ token }: { token: string }) {
       ) : (
         <form onSubmit={form.onSubmit} noValidate>
           <Alert>{form.error && !Object.keys(form.fields).length ? form.error : null}</Alert>
-          <Field label="New password" name="password" type="password" autoComplete="new-password" required error={form.fields.password} hint="At least 8 characters, with a letter and a number." />
-          <Field label="Repeat the new password" name="confirmPassword" type="password" autoComplete="new-password" required error={form.fields.confirmPassword} />
+          <Field label="New password" name="password" type="password" autoComplete="new-password" required error={form.fields.password} rules={[newPassword]} hint="At least 8 characters, with a letter and a number." />
+          <Field label="Repeat the new password" name="confirmPassword" type="password" autoComplete="new-password" required error={form.fields.confirmPassword} rules={[sameAs("password")]} />
           <SubmitButton busy={form.busy} className="w-100">
             Save the new password
           </SubmitButton>

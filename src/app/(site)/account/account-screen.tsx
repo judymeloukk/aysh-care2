@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { newPassword, sameAs } from "@/lib/field-rules";
 import { useLogout } from "@/lib/session";
 import { date, egp } from "@/lib/format";
 import type { Address, OrderRow, Profile } from "@/lib/types";
@@ -96,8 +97,8 @@ export function AccountScreen() {
         <form onSubmit={pw.onSubmit} noValidate>
           <Alert>{pw.error && !Object.keys(pw.fields).length ? pw.error : null}</Alert>
           <Field label="Current password" name="currentPassword" type="password" autoComplete="current-password" error={pw.fields.currentPassword} required />
-          <Field label="New password" name="password" type="password" autoComplete="new-password" error={pw.fields.password} required hint="At least 8 characters, with a letter and a number." />
-          <Field label="Repeat the new password" name="confirmPassword" type="password" autoComplete="new-password" error={pw.fields.confirmPassword} required />
+          <Field label="New password" name="password" type="password" autoComplete="new-password" error={pw.fields.password} rules={[newPassword]} required hint="At least 8 characters, with a letter and a number." />
+          <Field label="Repeat the new password" name="confirmPassword" type="password" autoComplete="new-password" error={pw.fields.confirmPassword} rules={[sameAs("password")]} required />
           <SubmitButton busy={pw.busy} variant="ghost">
             Change password
           </SubmitButton>

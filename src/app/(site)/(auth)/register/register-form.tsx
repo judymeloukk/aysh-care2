@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { newPassword, sameAs } from "@/lib/field-rules";
 import { Alert, Field, SubmitButton, formObject, useSubmit } from "@/components/ui/kit";
 
 export function RegisterForm() {
@@ -32,8 +33,8 @@ export function RegisterForm() {
         <Field label="Full name" name="fullName" autoComplete="name" required maxLength={100} error={fe.fullName} />
         <Field label="E-mail address" name="email" type="email" autoComplete="email" required error={fe.email} />
         <Field label="Mobile number" name="phone" type="tel" autoComplete="tel" required error={fe.phone} hint="Egyptian mobile, e.g. 01012345678" />
-        <Field label="Password" name="password" type="password" autoComplete="new-password" required error={fe.password} hint="At least 8 characters, with a letter and a number." />
-        <Field label="Repeat the password" name="confirmPassword" type="password" autoComplete="new-password" required error={fe.confirmPassword} />
+        <Field label="Password" name="password" type="password" autoComplete="new-password" required error={fe.password} rules={[newPassword]} hint="At least 8 characters, with a letter and a number." />
+        <Field label="Repeat the password" name="confirmPassword" type="password" autoComplete="new-password" required error={fe.confirmPassword} rules={[sameAs("password")]} />
         <SubmitButton busy={form.busy} className="w-100">
           Create account
         </SubmitButton>

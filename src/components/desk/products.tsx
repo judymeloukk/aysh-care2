@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
+import { futureDate, price } from "@/lib/field-rules";
 import { egp } from "@/lib/format";
 import type { AdminProduct, Category, Paged } from "@/lib/types";
 import { Alert, Empty, Field, Loading, Pager, SubmitButton, useSubmit } from "@/components/ui/kit";
@@ -189,13 +190,13 @@ export function ProductForm({ id }: { id?: number }) {
         <div className="field-row">
           <Field label="Manufacturer" name="manufacturer" defaultValue={p?.manufacturer ?? ""} error={fe.manufacturer} maxLength={100} />
           <Field label="Dosage form" name="dosageForm" defaultValue={p?.dosageForm ?? ""} error={fe.dosageForm} maxLength={40} hint="e.g. Tablet, Capsule, Syrup" />
-          <Field label="Price (EGP)" name="price" type="number" step="0.01" min="0.01" defaultValue={p?.price} error={fe.price} required />
+          <Field label="Price (EGP)" name="price" type="number" step="0.01" min="0.01" defaultValue={p?.price} error={fe.price} rules={[price]} required />
         </div>
         <Field label="Description" name="description" as="textarea" rows={4} defaultValue={p?.description ?? ""} error={fe.description} maxLength={4000} />
         <div className="field-row">
           {!id && <Field label="Units in stock" name="initialStock" type="number" min="0" defaultValue="0" error={fe.initialStock} required />}
           <Field label="Reorder level" name="reorderLevel" type="number" min="0" defaultValue={p?.inventory?.reorderLevel ?? ""} error={fe.reorderLevel} hint="Empty = the default from settings" />
-          <Field label="Expiry date" name="expiryDate" type="date" defaultValue={p?.inventory?.expiryDate?.slice(0, 10) ?? ""} error={fe.expiryDate} required />
+          <Field label="Expiry date" name="expiryDate" type="date" defaultValue={p?.inventory?.expiryDate?.slice(0, 10) ?? ""} error={fe.expiryDate} rules={[futureDate]} required />
         </div>
         <label className="choice">
           <input type="checkbox" name="requiresPrescription" value="true" defaultChecked={p?.requiresPrescription} /> Prescription-only medicine

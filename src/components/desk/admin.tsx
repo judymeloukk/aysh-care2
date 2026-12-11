@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
+import { newPassword, settingValue } from "@/lib/field-rules";
 import { date, egp } from "@/lib/format";
 import type { AdminUser, AdminUserDetail, AuditEntry, Paged, Setting } from "@/lib/types";
 import { Alert, Empty, Field, Loading, Pager, StatusBadge, SubmitButton, formObject, useSubmit } from "@/components/ui/kit";
@@ -317,7 +318,7 @@ export function NewStaffDesk() {
           <option value="PHARMACIST">Pharmacist</option>
           <option value="ADMIN">Admin</option>
         </Field>
-        <Field label="First password" name="password" type="password" autoComplete="new-password" error={fe.password} required hint="At least 8 characters with a letter and a number. Share it privately; the person can change it in their account." />
+        <Field label="First password" name="password" type="password" autoComplete="new-password" error={fe.password} rules={[newPassword]} required hint="At least 8 characters with a letter and a number. Share it privately; the person can change it in their account." />
         <SubmitButton busy={form.busy}>Create account</SubmitButton>
       </form>
     </>
@@ -339,7 +340,7 @@ export function SettingsDesk() {
       <form className="panel" onSubmit={form.onSubmit} noValidate style={{ maxWidth: 640 }}>
         <Alert>{form.error && !Object.keys(form.fields).length ? form.error : null}</Alert>
         {q.data.items.map((s) => (
-          <Field key={s.key} label={s.label} name={s.key} defaultValue={s.value} inputMode={s.kind === "money" ? "decimal" : "numeric"} error={form.fields[s.key]} hint={s.description ?? undefined} required />
+          <Field key={s.key} label={s.label} name={s.key} defaultValue={s.value} inputMode={s.kind === "money" ? "decimal" : "numeric"} error={form.fields[s.key]} rules={[settingValue(s.kind)]} hint={s.description ?? undefined} required />
         ))}
         <SubmitButton busy={form.busy}>Save settings</SubmitButton>
       </form>
