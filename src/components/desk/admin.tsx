@@ -47,7 +47,7 @@ export function CategoriesDesk() {
       <DeskTitle title="Categories" />
       <Alert>{error}</Alert>
       <div className="chart-grid">
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0}>
           <table className="table-data">
             <thead>
               <tr>
@@ -168,7 +168,7 @@ export function UsersDesk() {
         <Empty title="No users match." />
       ) : (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table-data">
               <thead>
                 <tr>
@@ -383,7 +383,7 @@ export function AuditDesk() {
         <Empty title="No entries yet." />
       ) : (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table-data">
               <thead>
                 <tr>

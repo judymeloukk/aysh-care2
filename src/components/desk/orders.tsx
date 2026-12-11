@@ -86,7 +86,7 @@ export function OrdersDesk() {
           <p className="t-caption t-muted" aria-live="polite">
             {q.data.total} orders
           </p>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table-data">
               <thead>
                 <tr>

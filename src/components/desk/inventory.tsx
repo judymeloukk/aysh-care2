@@ -77,7 +77,7 @@ export function InventoryDesk() {
         <Empty title="No products found." />
       ) : (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table-data">
               <thead>
                 <tr>

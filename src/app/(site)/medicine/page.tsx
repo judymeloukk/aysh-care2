@@ -150,7 +150,7 @@ export default async function MedicinePage({ searchParams }: { searchParams: Pro
                     Previous
                   </Link>
                 ) : (
-                  <span className="pager__btn is-disabled">Previous</span>
+                  <span className="pager__btn is-disabled" aria-disabled="true">Previous</span>
                 )}
                 <span className="pager__info">
                   Page {result.page} of {result.totalPages}
@@ -160,7 +160,7 @@ export default async function MedicinePage({ searchParams }: { searchParams: Pro
                     Next
                   </Link>
                 ) : (
-                  <span className="pager__btn is-disabled">Next</span>
+                  <span className="pager__btn is-disabled" aria-disabled="true">Next</span>
                 )}
               </nav>
             )}

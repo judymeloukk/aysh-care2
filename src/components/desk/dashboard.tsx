@@ -156,7 +156,7 @@ export function Dashboard() {
           <h2 id="recent-h" className="t-card">
             Latest orders
           </h2>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0}>
             <table className="table-data">
               <thead>
                 <tr>
