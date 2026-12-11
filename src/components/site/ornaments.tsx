@@ -20,7 +20,7 @@ const R = 44; // bauble radius in the 100 x 112 viewBox; centre (50, 62)
 const CX = 50;
 const CY = 62;
 
-function Bauble({ seed }: { seed: number }) {
+export function Bauble({ seed }: { seed: number }) {
   const rnd = random(seed);
   // Glitter specks scattered along the diagonal stripes (-35°), inside the circle.
   const specks: { x: number; y: number; r: number; o: number }[] = [];
