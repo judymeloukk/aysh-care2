@@ -183,7 +183,7 @@ trial and the Free plan): one Node process serves the pages, the API, Socket.IO 
 | Piece | Where |
 |---|---|
 | Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on Railway's `PORT` |
-| Service settings | [`railway.json`](railway.json): Dockerfile build, health check `/api/health`, restart on failure |
+| Service settings | Set in the Railway dashboard (Railway no longer reads a config file for new services): branch `feature/storefront`, builder **Dockerfile**, health check `/api/health`, **Serverless** on, region US East, port 8080 |
 | CI/CD | Railway deploys every push to the connected branch, with **Wait for CI** on: the GitHub Actions checks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) must pass first |
 | Public URL | `https://<service>.up.railway.app` (read from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
 
@@ -196,8 +196,12 @@ To set it up again:
 1. Put `NEON_DATABASE_URL`, `NEON_DIRECT_URL` and `CLOUDINARY_URL` in `.env`.
 2. Run `node scripts/railway-env.mjs`. It creates the production secrets once (kept in `.env`) and writes
    `.env.railway`, which is git-ignored.
-3. In Railway: **New Project → Deploy from GitHub repo**, pick this repository, paste `.env.railway` into
-   **Variables → Raw Editor**, turn on **Wait for CI**, and generate a domain under **Settings → Networking**.
+3. In Railway: **New Project → Deploy from GitHub repo** and pick this repository.
+4. In the service **Settings**: set the branch, choose the **Dockerfile** builder, set the health check path to
+   `/api/health`, turn on **Wait for CI** and **Serverless**, and under **Networking** generate a domain on port 8080.
+5. In **Variables → New Variable**, paste the whole of `.env.railway` (Railway splits it into the 8 variables). Do not
+   add Railway's "Suggested Variables": they are the local values from `.env.example` (localhost, `development`).
+6. Click **Deploy**.
 
 **Sleeping when idle.** With `IDLE_SLEEP_MINUTES=5` the app stops its job queue and closes its database connections
 after 5 minutes without visitors ([`server/idle.ts`](server/idle.ts)), so Railway's **App Sleeping** (service
