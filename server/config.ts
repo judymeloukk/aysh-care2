@@ -25,12 +25,11 @@ function pgUrl(raw: string): string {
 }
 
 const isTest = process.env.NODE_ENV === "test";
-// Hugging Face Spaces sets SPACE_HOST (<owner>-<space>.hf.space) and Render sets RENDER_EXTERNAL_URL, so the public
+// Railway sets RAILWAY_PUBLIC_DOMAIN (<service>.up.railway.app) once the service has a public domain, so the public
 // URL and the allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when set.
 const publicUrl =
   process.env.BASE_URL ||
-  (process.env.SPACE_HOST ? `https://${process.env.SPACE_HOST}` : "") ||
-  process.env.RENDER_EXTERNAL_URL ||
+  (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "") ||
   "http://localhost:3000";
 
 export const config = {

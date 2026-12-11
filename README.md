@@ -11,7 +11,7 @@ the existing diagrams still map onto the code.
 
 > **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
 > desk and the admin area all run on the REST API; 41 automated tests pass and CI runs on every push. The live
-> deployment runs on Hugging Face Spaces with Neon and Cloudinary (see [Deployment](#deployment)).
+> deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
 >
 > Store contact details on the site (phone, WhatsApp, e-mail, delivery hours and areas, licence number) are
 > **sample values** in [`src/lib/store-facts.ts`](src/lib/store-facts.ts). Replace them before launch.
@@ -51,7 +51,7 @@ Roles are enforced on the server for every API route, not only hidden in the int
   parameterised queries
 - **Charts:** Recharts on the staff dashboard (each chart also has a table view)
 - **Testing:** Vitest, Supertest, Testing Library; GitHub Actions CI
-- **Hosting:** Hugging Face Spaces (Docker container), Neon (managed PostgreSQL), Cloudinary (files)
+- **Hosting:** Railway (Docker container), Neon (managed PostgreSQL), Cloudinary (files)
 
 ## Architecture
 
@@ -175,32 +175,32 @@ build on every push and pull request, with a PostgreSQL service container.
 
 ## Deployment
 
-The app runs as one Docker container ([`Dockerfile`](Dockerfile)) on a **Hugging Face Space** (Docker SDK, free
-CPU hardware, no credit card): one Node process serves the pages, the API, Socket.IO and the jobs. The database is
+The app runs as one Docker container ([`Dockerfile`](Dockerfile)) on **Railway** (no credit card needed for the
+trial and the Free plan): one Node process serves the pages, the API, Socket.IO and the jobs. The database is
 **Neon** (managed PostgreSQL) and uploaded files go to **Cloudinary**.
 
 | Piece | Where |
 |---|---|
-| Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on port 7860 |
-| Deploy script | [`scripts/deploy-hf.py`](scripts/deploy-hf.py): `configure` creates the Space and stores its secrets, `upload` sends the tracked files |
-| CI/CD | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): after the CI workflow passes on `main`, the code is uploaded and the Space rebuilds |
-| Public URL | `https://<owner>-<space>.hf.space` (set from the Space's own `SPACE_HOST`) |
+| Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on Railway's `PORT` |
+| Service settings | [`railway.json`](railway.json): Dockerfile build, health check `/api/health`, restart on failure |
+| CI/CD | Railway deploys every push to the connected branch, with **Wait for CI** on: the GitHub Actions checks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) must pass first |
+| Public URL | `https://<service>.up.railway.app` (read from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
 
-Space secrets (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the job
-queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local ones).
-Space variables: `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`.
+Service variables (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the
+job queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local
+ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`.
 
 To set it up again:
 
-1. Put `HF_TOKEN` (a Hugging Face write token), `HF_SPACE` (`owner/name`), `NEON_DATABASE_URL`, `NEON_DIRECT_URL`
-   and `CLOUDINARY_URL` in `.env`.
-2. `pip install huggingface_hub`, then `python scripts/deploy-hf.py configure` and `python scripts/deploy-hf.py upload`.
-3. For automatic deploys, add `HF_TOKEN` as a repository secret and `HF_SPACE` as a repository variable on GitHub.
+1. Put `NEON_DATABASE_URL`, `NEON_DIRECT_URL` and `CLOUDINARY_URL` in `.env`.
+2. Run `node scripts/railway-env.mjs`. It creates the production secrets once (kept in `.env`) and writes
+   `.env.railway`, which is git-ignored.
+3. In Railway: **New Project → Deploy from GitHub repo**, pick this repository, paste `.env.railway` into
+   **Variables → Raw Editor**, turn on **Wait for CI**, and generate a domain under **Settings → Networking**.
 
-Notes: a free Space sleeps after 48 hours without visitors and wakes on the next visit (about a minute). Open the app
-at its `.hf.space` address, not inside the huggingface.co page, so the login cookies work. E-mails are written to
-the server's outbox until SMTP details are added as Space secrets (`NOTIFIER=smtp` and the `SMTP_*` variables), so
-the demo accounts are the way to log in on the live site. The health check is `/api/health`.
+Notes: Railway's trial and Free plan work with monthly usage credits; when they run out the service stops until
+the next month. E-mails are written to the server's outbox until SMTP details are added (`NOTIFIER=smtp` and the
+`SMTP_*` variables), so the demo accounts are the way to log in on the live site. The health check is `/api/health`.
 
 ## Documentation
 
@@ -283,7 +283,7 @@ docs/              OpenAPI and diagram traceability
 | | Image uploads (Cloudinary) | Thomas |
 | Testing & delivery | Automated tests (unit + Playwright) | Thomas, Susanah |
 | | Manual testing & test report | Susanah |
-| | Deployment (Hugging Face Spaces, Neon, Cloudinary) | Thomas, Judy |
+| | Deployment (Railway, Neon, Cloudinary) | Thomas, Judy |
 | | Poster | Judy, Susanah |
 | | Demo video | All members |
 | | Final report | All members |
