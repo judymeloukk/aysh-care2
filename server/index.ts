@@ -20,7 +20,13 @@ async function main() {
   await nextApp.prepare();
 
   const app = createApp();
-  app.all("/{*splat}", (req, res) => handle(req, res));
+  app.all("/{*splat}", (req, res) => {
+    // The visitor's address as Express works it out behind the proxy (trust proxy). Server components forward it on
+    // their loopback API calls (src/lib/server-api.ts), so each visitor keeps their own rate-limit bucket instead of
+    // all page renders sharing the server's own address. Always overwritten here, so a client cannot set it.
+    req.headers["x-aysh-visitor"] = req.ip ?? "";
+    return handle(req, res);
+  });
 
   const server = createServer(app);
   const io = attachRealtime(server);
