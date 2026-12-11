@@ -283,7 +283,7 @@ docs/              OpenAPI and diagram traceability
 | | Image uploads (Cloudinary) | Thomas |
 | Testing & delivery | Automated tests (unit + Playwright) | Thomas, Susanah |
 | | Manual testing & test report | Susanah |
-| | Deployment (Render, Neon) | Thomas, Judy |
+| | Deployment (Hugging Face Spaces, Neon, Cloudinary) | Thomas, Judy |
 | | Poster | Judy, Susanah |
 | | Demo video | All members |
 | | Final report | All members |
