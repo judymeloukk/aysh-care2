@@ -1,7 +1,167 @@
 # Requirements audit: Aysh Care against both course rubrics
 
-Audited on 11 December 2026, on branch `feature/storefront` at commit `44f233d` (PR #2), and brought up to date at
-`47e9c4b` the same evening (next section).
+**The first section ("Final check, 12 December 2026") is the current status.** Every section after it is history:
+the audit of 11 December 2026 morning (commit `44f233d`) and its evening update (`47e9c4b`), kept so the changes
+can be followed. Where they disagree with the final check (for example "localhost only → 0", "wireframes ❌",
+"41 tests"), the final check is right.
+
+## Final check, 12 December 2026 (commit `0c6c8a2`, PR #2)
+
+Status key: ✅ Done · ⚠️ Partly · ❌ Missing · ❓ Cannot be checked from here (team, instructor or oral).
+
+**How this check was done.** Git, CI and the live site were checked on 12 Dec 2026. The live site was only
+read as a guest (GET requests, no log-in, no data written). Every test that writes data ran on a local copy
+(embedded PostgreSQL, `npm run dev` on port 3000, a production build on port 3001). Nothing in the app was changed
+during this check; the only repository change is this file.
+
+### State of the repository and the live site
+
+| Check | Result |
+|---|---|
+| Uncommitted or unpushed changes | None: `git status` clean, local `feature/storefront` = GitHub `feature/storefront` = `0c6c8a2` |
+| CI on `0c6c8a2` | GitHub Actions `check`: **success** (typecheck, lint, 49 Vitest tests, build, 15 Playwright flows) |
+| Live version | <https://aysh-care2-production.up.railway.app/api/health> → `{"status":"ok","database":"ok","jobs":"running","version":"0c6c8a2"}` |
+| PR #2 | Open, `mergeable: true`, `mergeable_state: clean`, 62 commits, base `main` |
+| Railway App Sleeping | On. After the site had been idle, the first request on 11 Dec 2026 returned **HTTP 502 "Application failed to respond"** and the next one timed out after 30 s; a minute later it answered normally (`uptimeSeconds` 14, so the container had been restarted). Later cold starts answered without an error. See criterion 6. |
+
+### Tests run in this check
+
+| Case | Result | Where and how | Evidence |
+|---|---|---|---|
+| **TC-53** load, 200 customers + 10 admins | ✅ **Pass** | Local production build (port 3001), 4 minutes, browsing pace (5–15 s between pages), 10 staff all logged in as **admin** as the case says. **3,365 page loads, 0 errors, 98.75 % within 3 s** (target 95 %); all 5,890 requests 0 errors. p95: medicine list 243 ms, product page 192 ms, search API 39 ms, staff order page 54 ms; the **home page p95 is 3.2 s** (just over 3 s). Not tested on Railway (the live site is kept read-only, and a load test would use up the trial credit). One earlier run in this check is invalid because the laptop went to sleep during it (requests waited about 62 minutes). | `var/manual-run/final-12dec/load53-browse.json` (local, not committed) |
+| **TC-47** edit and soft-delete product | ❌ **Fail (one step)** | Through the admin screens in Google Chrome, locally: price edit saved; **Hide** hid the product (guest gets 404, not in search), and past order OMS-2026-000001 still shows it. But **no confirmation was asked**: the product was hidden on the first click. TC-47 says "delete with confirmation" and NFR-022 asks for "confirmation for destructive actions". The product was restored afterwards. | `var/manual-run/final-12dec/ui-47-48.json`; code: `toggle()` in `src/components/desk/products.tsx:38` calls the API directly |
+| **TC-48** manage categories | ✅ **Pass** | On the Categories screen: add, rename, duplicate refused ("A category named … already exists."), non-empty delete refused after the confirmation ("contains products (7)"), empty category deleted after the confirmation. | same file |
+| **TC-57** browsers and 360 px | ⚠️ **Partial** | Now also checked in **Mozilla Firefox 162** (installed copy): 7 of 7 key pages are exactly 360 px wide, no sideways scrolling. Chrome and Edge passed on 11 Dec. **Safari not tested** (needs a Mac or iPhone), and NFR-032 asks for the latest two versions of each browser; one version of each was tested. | `var/manual-run/final-12dec/tc57-firefox.json` and screenshots |
+| **TC-58** first-time users | ❌ Not run | Needs three people who have never used the site, timed by a team member; a script cannot stand in for them. | — |
+| **TC-59** backup and restore | ❌ Not run | The production backups are Neon's history in the team's Neon account; restoring needs that account (see the plan given to the team). | — |
+
+Other destructive actions checked in the code for NFR-022: customer order cancel (two-step box), prescription
+reject (two-step), staff cancel (needs a reason), category delete (`window.confirm`), account removal (password)
+all confirm first. **Product Hide and user Deactivate do not.** Both can be undone (Restore / Activate).
+
+Manual test totals after this check (62 cases): **58 pass, 1 fail (TC-47), 1 partial (TC-57), 2 not run
+(TC-58, TC-59)**. All runs were done by script (Claude), not by a team member's hand. The test report
+`docs/testing/AyshCare_Manual_Test_Report.pdf` still shows the 11 Dec figures (56 / 4 partial) and wrongly says the
+Hide button asks for confirmation; it needs correcting.
+
+### Web Programming capstone, item by item
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| §1 | Realistic multi-user domain (data model, RBAC, async, tests, cloud) | ✅ | Online pharmacy, 3 roles, prescription review, live tracking, job queue, 64 automated tests, live on Railway |
+| §1 | Not a toy app | ✅ (approval ❓) | Order state machine `server/domain/rules.ts`, prescription approve/reject with refund, stock observer, scheduled jobs |
+| §1 | Live deployment, not localhost | ✅ | Live URL above, HTTPS |
+| 2.1 | Component-based framework, state, routing, route guards | ✅ | Next.js 16 + React 19, `src/components/ui/kit.tsx`, TanStack Query, guards in `src/proxy.ts` and `src/components/site/guard.tsx` |
+| 2.1 | Responsive 1440 / 768 / 375 px | ✅ | `tests/e2e/layout-a11y.spec.ts` checks 24 pages at 375 px in CI; TC-57 at 360 px in Chrome, Edge, Firefox |
+| 2.1 | WCAG 2.1 AA contrast | ✅ | axe scan (A + AA rules) of the same 24 pages in CI, 0 serious/critical |
+| 2.1 | Keyboard navigation | ⚠️ | Skip link and visible focus styles exist; nobody has walked every page with the keyboard only |
+| 2.1 | Dashboard with charts | ✅ | `/staff`: 3 Recharts charts + tables (`src/components/desk/dashboard.tsx`) |
+| 2.1 | Server-side pagination | ✅ | Live: `GET /api/v1/products?page=2&pageSize=5` returns page 2 |
+| 2.1 | Multi-criteria filtering | ✅ | Products (text, category, stock, Rx, price, sort), staff orders (status, dates, customer, payment) |
+| 2.1 | Realtime form validation | ✅ | `src/lib/field-rules.ts`, `Field` in `kit.tsx`, `tests/ui/live-validation.test.tsx` |
+| 2.2 | REST, status codes, `/api/v1`, central error handling | ✅ | Live: unknown route → 404 JSON error, anonymous `/api/v1/orders` → 401; `server/http/errors.ts` |
+| 2.2 | bcrypt + JWT with refresh rotation, httpOnly cookies | ✅ | `server/lib/security.ts`, `server/services/session.service.ts` (rotation, reuse revokes the family) |
+| 2.2 | 3 roles enforced in backend middleware | ✅ | `requireRole/requireStaff/requireAdmin` (`server/http/middleware.ts:36-47`); live anonymous `/api/v1/admin/users` → 401; 403 for the wrong role tested in `tests/api/auth.test.ts` and `tests/e2e/roles.spec.ts` |
+| 2.2 | ≥ 3 advanced workflows | ✅ | WebSockets (Socket.IO), job queue (pg-boss, `"jobs":"running"` live), Cloudinary uploads (verified live 11 Dec). Payment is a simulated gateway |
+| 2.3 | 6–8+ entities, 1:N and M:N | ✅ | 17 Prisma models; M:N through `order_items` and `cart_items` |
+| 2.3 | FKs, validation, migrations, seed, indexes | ✅ | `prisma/migrations/…_init`, 9 CHECKs, `prisma/seed.ts`, 15 `@@index` (only one migration) |
+| 2.4 | Injection prevention (ORM) | ✅ | Prisma only; injection test in `tests/api/shop.test.ts` |
+| 2.4 | XSS | ✅ | React escaping, plain-text e-mails; live `Content-Security-Policy` header |
+| 2.4 | Strict CORS | ✅ | Live: `Origin: https://evil.example` gets no `Access-Control-Allow-Origin`; CSRF Origin check |
+| 2.4 | No secrets in Git | ✅ | `.env` never tracked; demo password fallback in `prisma/seed.ts` is public by design (README lists demo logins) |
+| 2.4 | Rate limiting | ✅ | Live header `ratelimit-policy: "300-in-1min"`; log-in limiter 20 / 15 min |
+| 2.4 | ≥ 15 automated tests (API + frontend flows) | ✅ | 49 Vitest + 15 Playwright, all green in CI |
+| 2.4 | GitHub, commit history, feature branches, PRs | ✅ | 3 branches, PR #1 merged, PR #2 open, CI on every PR |
+| 2.4 | **Balanced contributions across all members** | ❌ | All 69 commits come from one account (`judymeloukk`). The README note explains it, but the rubric and the individual ±20 % use commit analytics |
+| 2.5 | Cloud hosting + managed DB | ✅ | Railway + Neon + Cloudinary |
+| 2.5 | HTTPS | ✅ | Live: http → 301 to https; `strict-transport-security` header |
+| 2.5 | CI/CD on push to **main** | ⚠️ | CI ✅; Railway deploys `feature/storefront` after CI passes. Becomes ✅ once PR #2 is merged and Railway is switched to `main` |
+| 2.5 | `/api/health` | ✅ | Live, reports database, job queue and version |
+| 2.5 | README: live URL, architecture diagram, test logins for 3 roles | ✅ | `README.md`; the GitHub usernames of Susanah and Thomas still say "to be added" |
+| M1 | SRS, ERD, OpenAPI, wireframes | ✅ | `docs/se/AyshCare_SRS_v2.2_Phase2.pdf`, `docs/diagrams/ERD-01-*`, `docs/openapi.yaml`, `docs/wireframes/AyshCare_Wireframes.pdf` |
+| M2 | Repo, migrations, seed, RBAC, API, staging deploy | ✅ | As above |
+| M3 | Full UI on live APIs, WebSockets, file storage, dashboard, live deploy | ✅ | As above |
+| M4 | Hardened HTTPS deploy, test suite, final report, 20-min demo + defense | ⚠️ | Deploy, tests and `docs/report/AyshCare_Technical_Report.pdf` ✅; demo and defense ❓ (team) |
+| M | 10 % late penalty per missed checkpoint | ❓ | Dates are not in the repo |
+| §5 | Every member can explain any line | ❓ | Defense risk: large code base, much of it written with an AI assistant |
+| §5 | Repo link, instructor added as collaborator | ⚠️ | Repo ✅; collaborator cannot be checked from here |
+| §5 | Live HTTPS URL | ✅ | Above |
+| §5 | Demo credentials for Admin, Staff, User | ✅ | README §Demo accounts (Pharmacist = Staff, Customer = User) |
+| §5 | Final PDF architectural report | ✅ | `docs/report/AyshCare_Technical_Report.pdf` |
+
+**Web grade estimate (strict, out of 100):**
+
+| Criterion | Max | Estimate | Why not full marks |
+|---|---|---|---|
+| 1. System Design & Documentation | 10 | **9** | Complete; README still lacks two GitHub usernames |
+| 2. Frontend Engineering & UI/UX | 15 | **14** | No keyboard-only walk-through; Safari untested |
+| 3. Backend API & Database Depth | 20 | **19** | One migration only; little else to criticise |
+| 4. Advanced Features & Complexity | 15 | **13** | 3 features verified live; payment is simulated |
+| 5. Security & Role-Based Auth | 10 | **9** | Demo password fallback may be questioned |
+| 6. Online Deployment & DevOps | 15 | **12** | Deploys from a feature branch, not `main`; one cold-start 502 seen after App Sleeping ("zero cold-start crashes") |
+| 7. Testing, Git & Oral Defense | 15 | **10** | 64 tests ✅, but one Git author ("uneven contributions" band); defense not judged here |
+| **Total** | **100** | **≈ 86** | Range about 80–90, before checkpoint penalties and the individual ±20 % |
+
+### Software Engineering Phase 2, item by item
+
+The SE sheet grades documents that must match the end system. The files that match this build are in this
+repository under `docs/`. **The Phase-2 folder (`AyshCare-OMSW-Phase2/Phase-2/`) still holds the old Flask
+versions** of the SRS (v2.1), ERD, class diagram V3, ARCH-01, IMPL-01, PKG-01, PAT-01…03, OBJ-01, the Phase-2
+report `.docx` and the poster. Submit the `docs/` versions, or copy them over first.
+
+| # | Item | Marks | Status | Evidence |
+|---|---|---|---|---|
+| H | Project title, group, names, IDs | — | ❓ | Filled in by hand |
+| 1 | SRS (IEEE), matches end system, **Jira** | block | ⚠️ | `docs/se/AyshCare_SRS_v2.2_Phase2.docx/.pdf` matches this build. Jira OMSW: 92 Done, 12 In Progress, 7 To Do (live, 12 Dec 2026). One requirement is not fully met in the UI: NFR-022 (no confirmation on Hide / Deactivate) |
+| 1a | Functional requirements | – | ✅ | FR-001 … FR-091, traced in `docs/TRACEABILITY.md` |
+| 1b | Non-functional requirements | – | ⚠️ | NFR-001 … NFR-035; NFR-022 fails for 2 actions, NFR-021/025 not tested (TC-58/59), NFR-032 Safari untested |
+| 1c | Use-case diagram + descriptions | – | ✅ | `Phase-2/stage1-srs/UCD-01` (no technology names) + UC-01…UC-20 in the SRS |
+| 1d | Activity diagrams | – | ✅ | AD-01…AD-03, SM-01 (no technology names) |
+| 1e | Database spec (ERD, tables) | – | ✅ | `docs/diagrams/ERD-01-EntityRelationshipDiagram` (17 tables) + SRS v2.2 data section |
+| 1f | Class diagram (updated) | – | ✅ | `docs/diagrams/ClassDiagram-V4` |
+| 2 | Sequence diagrams incl. SSDs | 1 | ⚠️ | 24 files in `Phase-2/stage2-sequence` with no technology names; SD-02 lacks refresh rotation, SD-11/12 lack Socket.IO and the job queue |
+| 3 | System architecture with patterns | 1 | ✅ | `docs/diagrams/ARCH-01-SystemArchitecture` (layered MVC, adapters, jobs, deployment) |
+| 4 | Implementation class diagram (MVC) | 2 | ✅ | `docs/diagrams/IMPL-01-ImplementationClassDiagram-MVC` |
+| 5 | Front end for all functions (HTML, Bootstrap) | 0 / −1 | ✅ | Bootstrap 5.3 on every page (React/JSX, not plain HTML) |
+| 6 | Implementation, ≥ 5 named modules, worked and tested | 3 | ✅ | MOD-01 … MOD-09 (README §Features), 64 automated tests |
+| 7 | Test-case table + **manual** run + **video** | 2 | ⚠️ | `docs/testing/AyshCare_Manual_Test_Report.pdf`: all 62 cases with the template. But the runs were scripted, not done by hand; the Tester column is empty; the video `docs/video/AyshCare_Demo.mp4` is a system demo, not a recording of the test execution |
+| 8 | Discussion | 3 | ❓ | Oral |
+| B1 | ≥ 2 design patterns | +2 | ✅ | Observer, Adapter, Repository, Unit of Work in code. PAT-01…03 still name `.py` files and SQLite |
+| B2 | Documentation + Object and Communication diagrams | +1 | ⚠️ | COM-01…05 ✅; OBJ-01 is still a Flask snapshot (`.py`) |
+| B3 | GitHub usage | +1 | ✅ | Branches, PRs, CI |
+| B4 | Responsive design | +1 | ✅ | TC-57 in 3 browsers + CI layout test |
+| B5 | Poster, printed | +1 | ⚠️ | `docs/poster/AyshCare_Poster_A2.pdf` ready; counts once printed |
+
+**SE grade estimate (strict, out of 20; the SRS block value of 8 is inferred as 20 − 12):**
+
+| Item | Max | Estimate | Why |
+|---|---|---|---|
+| 1. SRS + Jira (FR, NFR, UCD, AD, DB, class) | 8 | **7.5** | Matches the build; Jira shows real progress; NFR-022 gap |
+| 2. Sequence diagrams incl. SSDs | 1 | **0.75** | SD-02, SD-11, SD-12 not updated |
+| 3. Architecture with patterns | 1 | **1** | ARCH-01 redrawn |
+| 4. Implementation class diagram (MVC) | 2 | **2** | IMPL-01 redrawn |
+| 5. Front end | 0 / −1 | **0** | Submitted |
+| 6. Implementation, ≥ 5 modules | 3 | **3** | 9 modules, tested |
+| 7. Test cases + manual run + video | 2 | **1** | Template and full run ✅; not run by hand, no test-run video, one fail |
+| 8. Discussion | 3 | **2 (assumed)** | Oral |
+| **Base** | **20** | **≈ 17.25** | Range 15.25–18.25 depending on the discussion |
+| Bonus | +6 | **+4.5** | Patterns 2, docs/UML 0.5, GitHub 1, responsive 1; poster +1 once printed |
+
+### What can still change these numbers
+
+| Action | Who | Gain |
+|---|---|---|
+| Each member commits their own real work under their own GitHub account | Susanah, Thomas | Web 7 (+1–2) and protects the individual ±20 % |
+| Merge PR #2, switch Railway to `main`, open the site a few minutes before the defense | Judy | Web 6 (+1) |
+| Add a confirmation to product Hide and user Deactivate, re-run TC-47, correct the test report | code (on request) | SE 1 and 7 |
+| Repeat the manual cases by hand, sign the Tester column, record a test-run video | Susanah, Thomas | SE 7 (+1) |
+| TC-58 with three first-time users; TC-59 restore in Neon | Susanah; Neon account owner | SE 1b, Jira OMSW-36 |
+| Update SD-02, SD-11/12 (and PAT-01…03, OBJ-01, PKG-01) | Thomas, Judy | SE 2 (+0.25), B2 (+0.5) |
+| Print the poster | Judy, Susanah | SE bonus +1 |
+
+---
+
+# History (11 December 2026)
 
 > **Update (11 Dec 2026, deployment):** the app is live at <https://aysh-care2-production.up.railway.app> (Railway, Neon, Cloudinary). The deployment rows
 > below (1.1, 1.3, 2.2d, 2.5a–e, M2–M4, 5.3) are updated with what was tested on the live site. The grade
