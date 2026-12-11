@@ -25,7 +25,7 @@ included.
 | # | Was | Now | Evidence |
 |---|---|---|---|
 | 2.1b Responsive | ⚠️ | ✅ | `/staff/inventory` no longer widens the page at 375 px (`cf0be17`). Manual TC-57: 7 of 7 key pages fit at 360 px in Chrome and Edge. Firefox and Safari not checked (not installed). |
-| 2.1c Accessibility | ⚠️ | ✅ | axe scan in the Playwright suite (`tests/e2e/layout-a11y.spec.ts`); the problems it found are fixed (`698f3ed`), and a duplicate field id on `/account` found by the manual run (`7627aa4`). The same sweep fails on any browser console error (`ce582ac`). |
+| 2.1c Accessibility | ⚠️ | ✅ (keyboard ⚠️) | axe scan (contrast, labels, ARIA) in the Playwright suite (`tests/e2e/layout-a11y.spec.ts`); the problems it found are fixed (`698f3ed`), and a duplicate field id on `/account` found by the manual run (`7627aa4`). The same sweep fails on any browser console error (`ce582ac`). axe does not test keyboard use; there is a skip link and visible focus styles, but no full keyboard walk-through has been done (**S**, team or code). |
 | 2.1g Realtime validation | ⚠️ | ✅ | Fields are checked as the user types or leaves them (`6554bad`, `89dbfb7`; `Field` / `useSubmit` in `kit.tsx`, rules in `src/lib/field-rules.ts`, tested in `tests/ui/live-validation.test.tsx`). |
 | 2.4f Automated tests | ⚠️ | ✅ | 49 Vitest tests + 15 Playwright flows (register, order with prescription and pharmacist approval, roles, layout and accessibility), Playwright config present, both run in CI (`0780f96`). |
 | 2.4g Balanced Git history | ⚠️ | ⚠️ | Unchanged: all 66 commits come from one account. Only the team can fix this. |
