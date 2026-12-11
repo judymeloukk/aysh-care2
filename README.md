@@ -10,7 +10,7 @@ Flask version. The module names (MOD-01 to MOD-09), services, repositories and d
 the existing diagrams still map onto the code.
 
 > **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
-> desk and the admin area all run on the REST API; 64 automated tests (49 Vitest, 15 Playwright end-to-end) pass and CI runs them on every push. The live
+> desk and the admin area all run on the REST API; 65 automated tests (49 Vitest, 16 Playwright end-to-end) pass and CI runs them on every push. The live
 > deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
 >
 > **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
@@ -183,10 +183,11 @@ The test run applies the migrations to `aysh_test`, loads the demo seed if the c
 npm run test:e2e   # uses the installed Google Chrome locally; CI uses Playwright's Chromium
 ```
 
-15 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
+16 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
 confirmation arrive live, a new customer registers with live validation and verifies the e-mail from the outbox,
 guests, customers and pharmacists are kept out of pages that are not theirs, an admin adds and deletes a category,
-and the key pages of every role fit a 375 px screen, log no console errors and pass an axe-core WCAG 2.1 AA scan.
+hiding a product and deactivating an account ask for confirmation first, and the key pages of every role fit a
+375 px screen, log no console errors and pass an axe-core WCAG 2.1 AA scan.
 The configuration refuses any address or database that is not local, so the tests never touch the live site.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs type check, lint, the Vitest tests, a
@@ -227,6 +228,22 @@ after 5 minutes without visitors ([`server/idle.ts`](server/idle.ts)), so Railwa
 **Settings → Serverless**) can stop it and the Neon database can suspend too. The next visit wakes it in about
 10–30 seconds. Scheduled jobs (expiry sweep, low-stock sweep, daily report) run only while the site is awake; the
 expiry sweep also runs at every start.
+
+**Before the exam: keep the site awake.** A sleeping service can answer the first visit with Railway's "Application
+failed to respond" (502) while it wakes. So that this never happens during the defense:
+
+1. The day before the exam (22 December), open Railway → the service → **Settings → Deploy → Serverless**, switch
+   it **off**, then click **Redeploy** (the setting takes effect with the next deployment).
+2. Open the live URL and `/api/health` once. The site now stays up. Leave `IDLE_SLEEP_MINUTES` as it is: after 5 quiet
+   minutes the app still closes its database connections, so Neon can suspend; the next page then waits only for the
+   database to resume, not 10–30 seconds for the container.
+3. After the exam, switch **Serverless** back **on** and click **Redeploy**.
+
+Cost of two days awake: Railway bills $10 per GB of RAM and $20 per vCPU per month, by the minute. The production
+build measured on a laptop used about 130 MB at rest (816 MB at the peak of the 200-user load test), so two days at
+0.2–0.3 GB and 0.02–0.1 vCPU come to roughly $0.15–0.35 of credit. Even at the trial's ceiling (1 GB and 2 vCPU
+busy the whole time) it would be about $3.30. Check **Usage** in the Railway workspace first: the trial is $5 once,
+for 30 days.
 
 **After the Railway trial ends** (30 days or $5 of usage, whichever comes first) the service stops. To bring it back
 on the Free plan ($5 of usage credit a month, no card):
