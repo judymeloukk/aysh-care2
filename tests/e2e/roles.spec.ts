@@ -49,4 +49,40 @@ test.describe("an admin", () => {
     await row.getByRole("button", { name: "Delete" }).click();
     await expect(row).toHaveCount(0);
   });
+
+  // TC-47 / NFR-022: hiding a product and deactivating an account ask first; cancelling changes nothing.
+  test("confirms before hiding a product or deactivating an account", async ({ page }) => {
+    const products = (await (await page.request.get("/api/v1/products?pageSize=1")).json()) as { items: Array<{ name: string }> };
+    const name = products.items[0].name;
+    await page.goto("/admin/products");
+    await page.getByLabel("Name or manufacturer").fill(name);
+    await page.getByRole("button", { name: "Filter" }).click();
+    const row = page.getByRole("row").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+    let asked = "";
+    page.once("dialog", (d) => {
+      asked = d.message();
+      void d.dismiss();
+    });
+    await row.getByRole("button", { name: "Hide" }).click();
+    await expect.poll(() => asked).toContain(name);
+    await expect(row.getByRole("cell", { name: "In the shop" })).toBeVisible();
+
+    page.once("dialog", (d) => void d.accept());
+    await row.getByRole("button", { name: "Hide" }).click();
+    await expect(row.getByRole("cell", { name: "Hidden" })).toBeVisible();
+    await row.getByRole("button", { name: "Restore" }).click(); // put it back for the other tests
+    await expect(row.getByRole("cell", { name: "In the shop" })).toBeVisible();
+
+    const users = (await (await page.request.get("/api/v1/admin/users?q=customer%40ayshcare.test")).json()) as { items: Array<{ id: number }> };
+    await page.goto(`/admin/users/${users.items[0].id}`);
+    asked = "";
+    page.once("dialog", (d) => {
+      asked = d.message();
+      void d.dismiss();
+    });
+    await page.getByRole("button", { name: "Deactivate account" }).click();
+    await expect.poll(() => asked).toContain("Deactivate the account");
+    await expect(page.getByRole("button", { name: "Deactivate account" })).toBeVisible();
+  });
 });
