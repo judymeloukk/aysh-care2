@@ -56,10 +56,19 @@ geometry, WebP textures at most 1024 px; 5.7 MB to 1.4 MB) without changing how 
 white 960x720 canvas, 9 to 21 KB) for the cart, the product page and the admin lists. Pack designs and the medicube
 brand belong to their owner and are shown only to identify the products sold.
 
-## Skin Care loading video (2026-12-10)
+## Skin Care loading video (2026-12-10, modified 2026-12-11)
 
-`../videos/skin-care-loading.mp4`: the clay-style girl trying skin care products, shown on the Skin Care loading
-screen. Taken unchanged from the Pinterest pin https://pin.it/70qJtXtT6 (pinned by EV007, @elegantvibes01; the pin
-links to the Instagram reel https://www.instagram.com/reel/DUomxk9DJ2N/). The pin does not name the animation's original
-creator; record it here if it is found. It plays muted. `skin-care-loading-poster.webp` is its first frame, shown until
-the video starts.
+The clay-style girl trying skin care products, shown on the Skin Care loading screen. From the Pinterest pin
+https://pin.it/70qJtXtT6 (pinned by EV007, @elegantvibes01; the pin links to the Instagram reel
+https://www.instagram.com/reel/DUomxk9DJ2N/). The pin does not name the animation's original creator; record it here if
+it is found. It plays muted.
+
+Modified for the site: cropped to the girl; her white background (and the caption printed on it) removed with the
+BiRefNet matting model (lite version, run frame by frame), with the edges cleaned of the background colour; the three
+black frames between shots removed; smoothed from 30 to 60 frames a second, with in-between frames made only inside each
+shot (never across the clip's cuts); and enlarged 2x. Files:
+
+- `../videos/skin-care-girl.webm` (912 x 1680) and `../videos/skin-care-girl-sm.webm` (684 x 1260): VP9 with
+  transparency;
+- `../videos/skin-care-girl-stacked.mp4` (684 x 2520, H.264, the picture above its transparency): for Safari;
+- `skin-care-girl.webp`: the transparent first frame, shown until the video starts.
