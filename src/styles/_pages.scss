@@ -474,8 +474,10 @@ textarea.field__control {
       outline: none;
     }
   }
+  // The field itself has no outline, so the whole pill shows the focus ring (WCAG 2.4.7).
   &:focus-within {
     border-color: var(--sky);
+    box-shadow: 0 0 0 3px #5f8fe0;
   }
 }
 .shop {
