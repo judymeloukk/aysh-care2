@@ -19,7 +19,7 @@ const MAX_STOPS = 400;
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle").catch(() => undefined);
   await expect(page.locator(".loading")).toHaveCount(0);
-  await expect(page.locator(".skin-loader")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(".skin-loader")).toHaveCount(0, { timeout: 60_000 });
 }
 
 /** Describes the focused element, marks it as reached and checks that it is on screen with a visible outline. */
@@ -48,7 +48,7 @@ const unreached = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, [tabindex]")]
       .filter((el) => {
-        if (el.dataset.kbdReached || el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
+        if (el.dataset.kbdReached || el.dataset.kbdWasDisabled || el.tabIndex < 0 || (el as HTMLButtonElement).disabled) return false;
         if ((el as HTMLInputElement).type === "hidden" || el.closest("[inert], [aria-hidden='true']")) return false;
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
@@ -58,28 +58,34 @@ const unreached = (page: Page) =>
       .map((el) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}"`),
   );
 
+// Reduced motion: the walk tests the keyboard, not the decorative animations (snow, 3D loading girl), which only slow
+// every step down on a CI runner without a graphics card.
+test.use({ reducedMotion: "reduce" });
+
 for (const [role, paths] of Object.entries(PAGES) as Array<[RoleName | "guest", string[]]>) {
-  test.describe(`${role} pages`, () => {
+  test.describe(`${role} pages work with the keyboard alone`, () => {
     if (role !== "guest") test.use({ storageState: authFile(role) });
 
-    test("work with the keyboard alone", async ({ page }) => {
-      test.setTimeout(180_000);
-      await page.setViewportSize({ width: 1280, height: 800 });
-      for (const path of paths) {
+    for (const path of paths) {
+      test(path, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto(path);
         await settle(page);
 
         // Skip link first; Enter on it lands in the main content.
         await page.keyboard.press("Tab");
-        await expect.soft(page.locator(":focus"), `${path}: first Tab stop`).toHaveClass(/skip-link/);
+        await expect.soft(page.locator(":focus"), "first Tab stop").toHaveClass(/skip-link/);
         await page.keyboard.press("Enter");
         await page.keyboard.press("Tab");
         const inMain = await page.evaluate(() => !!document.getElementById("main")?.contains(document.activeElement));
-        expect.soft(inMain, `${path}: Tab after "Skip to content" is inside the main content`).toBe(true);
+        expect.soft(inMain, 'Tab after "Skip to content" is inside the main content').toBe(true);
 
-        // Walk the whole page from the top.
+        // Walk the whole page from the top. Controls disabled at the start are skipped by Tab, rightly; some become
+        // enabled during the walk (scrolling turns the skin care wheel, which enables "Previous product").
         await page.goto(path);
         await settle(page);
+        await page.evaluate(() => document.querySelectorAll<HTMLElement>(":disabled").forEach((el) => (el.dataset.kbdWasDisabled = "1")));
         const seen: string[] = [];
         let last: string | null = null;
         let first: string | null = null;
@@ -99,17 +105,17 @@ for (const [role, paths] of Object.entries(PAGES) as Array<[RoleName | "guest", 
             wrapped = true;
             break;
           }
-          expect.soft(seen.includes(s.key), `${path}: Tab came back to ${s.label} before the end of the page (keyboard trap)`).toBe(false);
+          expect.soft(seen.includes(s.key), `Tab came back to ${s.label} before the end of the page (keyboard trap)`).toBe(false);
           if (seen.includes(s.key)) break;
           first ??= s.key;
           seen.push(s.key);
-          expect.soft(s.onScreen, `${path}: focused ${s.label} is not visible`).toBe(true);
-          expect.soft(s.outlined, `${path}: focused ${s.label} shows no focus outline`).toBe(true);
+          expect.soft(s.onScreen, `focused ${s.label} is not visible`).toBe(true);
+          expect.soft(s.outlined, `focused ${s.label} shows no focus outline`).toBe(true);
         }
-        expect.soft(wrapped, `${path}: Tab did not get through the page in ${MAX_STOPS} stops`).toBe(true);
-        expect.soft(await unreached(page), `${path}: controls Tab never reached`).toEqual([]);
-      }
-    });
+        expect.soft(wrapped, `Tab did not get through the page in ${MAX_STOPS} stops`).toBe(true);
+        expect.soft(await unreached(page), "controls Tab never reached").toEqual([]);
+      });
+    }
   });
 }
 
