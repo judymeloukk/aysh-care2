@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Aysh Care: TC-58 first-time user test</title><style>
+@page { size: A4; margin: 14mm; } body { font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #0b1b33; margin: 0; }
+h1 { font-size: 16pt; margin: 0 0 2mm; } h2 { font-size: 12pt; margin: 5mm 0 2mm; }
+.say { border-left: 3px solid #5f8fe0; background: #eef3fc; padding: 2mm 4mm; margin: 2mm 0; }
+.form { break-before: page; } table.f { width: 100%; border-collapse: collapse; } .f th, .f td { border: .6px solid #9aa6bd; padding: 2.2mm; text-align: left; vertical-align: top; }
+.f th { background: #f1f4f9; width: 24%; font-weight: 600; } .f td.tall { height: 22mm; } ol li, ul li { margin: .8mm 0; }
+</style></head><body>
+<h1>TC-58: first-time user task (NFR-021)</h1>
+<p><b>Requirement.</b> A first-time user shall be able to find a product and complete checkout in under 5 minutes. <b>Case.</b> Three people who have
+never used Aysh Care each find a given product and check out. Pass if each one finishes in under 5 minutes.</p>
+<h2>Roles</h2><ul><li><b>Facilitator</b> (Susanah): reads the script, does not help unless the user is stuck for more than a minute (note any help on the form).</li>
+<li><b>Timer</b> (Thomas or Judy): starts a phone stopwatch on “Go”, stops it when the order-placed page appears, fills in the form.</li></ul>
+<h2>Before each user (facilitator, about 1 minute)</h2><ol>
+<li>On this laptop open Google Chrome at <b>http://localhost:3000</b> (the local copy, never the live site).</li>
+<li>Log in as the <b>demo customer</b> (README “Demo accounts”). It already has a saved delivery address.</li>
+<li>Open the cart and remove anything in it, so every user starts with an empty cart.</li>
+<li>Go back to the <b>home page</b> and scroll to the top. Hand over the laptop.</li></ol>
+<h2>What to say (read it word for word)</h2>
+<div class="say">“Thank you for helping. We are testing the website, not you, so there are no wrong answers. You are already logged in.
+Please buy <b>[product name from the form]</b>. Use any delivery address that is offered, and pay with <b>cash on delivery</b>.
+Please think aloud while you do it. I can’t help you while you do it, but you can stop at any time. Tell me when you think you’re done. Ready? Go.”</div>
+<p>When they finish: <span class="say" style="display:inline-block">“Thank you. On a scale of 1 to 5, how easy was that? Anything that confused you?”</span> Write the answer on the form.</p>
+<h2>Rules</h2><ul><li>Each user gets a different product (on their form), all without a prescription and in stock.</li>
+<li>The time runs from “Go” to the page that confirms the order. Over 5:00 = that user fails; still let them finish.</li>
+<li>If someone has used the site before, thank them and find another person.</li>
+<li>After the three users: the orders are on the local copy only. Nothing else to clean up.</li>
+<li>Type the three records into <code>docs/team/tc58-results.csv</code> (step 4 of the lab checklist), so the report, the audit and Jira can be updated.</li></ul>
+<section class="form"><h2>TC-58 record: User 1</h2>
+<table class="f"><tr><th>Participant (first name or initials)</th><td></td><th>Has used Aysh Care before?</th><td>☐ No (required) ☐ Yes → do not use</td></tr>
+<tr><th>Product to find</th><td><b>Claritine 10 mg</b> (an allergy tablet)</td><th>Device / browser</th><td>This laptop, Google Chrome, http://localhost:3000</td></tr>
+<tr><th>Start time (mm:ss)</th><td></td><th>End time (mm:ss)</th><td></td></tr>
+<tr><th>Total time</th><td></td><th>Under 5:00?</th><td>☐ Yes ☐ No</td></tr>
+<tr><th>Order number shown at the end</th><td></td><th>Help given? (what, when)</th><td></td></tr>
+<tr><th>Where they hesitated or went wrong</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Their own words (one sentence)</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Ease, 1 (hard) to 5 (easy)</th><td>☐1 ☐2 ☐3 ☐4 ☐5</td><th>Timed by (team member)</th><td></td></tr></table></section><section class="form"><h2>TC-58 record: User 2</h2>
+<table class="f"><tr><th>Participant (first name or initials)</th><td></td><th>Has used Aysh Care before?</th><td>☐ No (required) ☐ Yes → do not use</td></tr>
+<tr><th>Product to find</th><td><b>Gaviscon Peppermint Liquid</b> (a heartburn liquid)</td><th>Device / browser</th><td>This laptop, Google Chrome, http://localhost:3000</td></tr>
+<tr><th>Start time (mm:ss)</th><td></td><th>End time (mm:ss)</th><td></td></tr>
+<tr><th>Total time</th><td></td><th>Under 5:00?</th><td>☐ Yes ☐ No</td></tr>
+<tr><th>Order number shown at the end</th><td></td><th>Help given? (what, when)</th><td></td></tr>
+<tr><th>Where they hesitated or went wrong</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Their own words (one sentence)</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Ease, 1 (hard) to 5 (easy)</th><td>☐1 ☐2 ☐3 ☐4 ☐5</td><th>Timed by (team member)</th><td></td></tr></table></section><section class="form"><h2>TC-58 record: User 3</h2>
+<table class="f"><tr><th>Participant (first name or initials)</th><td></td><th>Has used Aysh Care before?</th><td>☐ No (required) ☐ Yes → do not use</td></tr>
+<tr><th>Product to find</th><td><b>Centrum Adults</b> (a daily multivitamin)</td><th>Device / browser</th><td>This laptop, Google Chrome, http://localhost:3000</td></tr>
+<tr><th>Start time (mm:ss)</th><td></td><th>End time (mm:ss)</th><td></td></tr>
+<tr><th>Total time</th><td></td><th>Under 5:00?</th><td>☐ Yes ☐ No</td></tr>
+<tr><th>Order number shown at the end</th><td></td><th>Help given? (what, when)</th><td></td></tr>
+<tr><th>Where they hesitated or went wrong</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Their own words (one sentence)</th><td colspan="3" class="tall"></td></tr>
+<tr><th>Ease, 1 (hard) to 5 (easy)</th><td>☐1 ☐2 ☐3 ☐4 ☐5</td><th>Timed by (team member)</th><td></td></tr></table></section></body></html>
