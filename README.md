@@ -203,7 +203,7 @@ trial and the Free plan): one Node process serves the pages, the API, Socket.IO 
 | Piece | Where |
 |---|---|
 | Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on Railway's `PORT` |
-| Service settings | Set in the Railway dashboard (Railway no longer reads a config file for new services): branch `feature/storefront`, builder **Dockerfile**, health check `/api/health`, **Serverless** on, region US East, port 8080 |
+| Service settings | Set in the Railway dashboard (Railway no longer reads a config file for new services): branch `main`, builder **Dockerfile**, health check `/api/health`, **Serverless** on, region US East, port 8080 |
 | CI/CD | Railway deploys every push to the connected branch, with **Wait for CI** on: the GitHub Actions checks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) must pass first |
 | Public URL | <https://aysh-care2-production.up.railway.app> (the app reads it from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
 
