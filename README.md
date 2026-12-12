@@ -10,7 +10,7 @@ Flask version. The module names (MOD-01 to MOD-09), services, repositories and d
 the existing diagrams still map onto the code.
 
 > **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
-> desk and the admin area all run on the REST API; 70 automated tests (49 Vitest, 21 Playwright end-to-end) pass and CI runs them on every push. The live
+> desk and the admin area all run on the REST API; 90 automated tests (49 Vitest, 41 Playwright end-to-end) pass and CI runs them on every push. The live
 > deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
 >
 > **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
@@ -183,7 +183,7 @@ The test run applies the migrations to `aysh_test`, loads the demo seed if the c
 npm run test:e2e   # uses the installed Google Chrome locally; CI uses Playwright's Chromium
 ```
 
-21 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
+41 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
 confirmation arrive live, a new customer registers with live validation and verifies the e-mail from the outbox,
 guests, customers and pharmacists are kept out of pages that are not theirs, an admin adds and deletes a category,
 hiding a product and deactivating an account ask for confirmation first, and the key pages of every role fit a
