@@ -17,6 +17,17 @@ explains how to keep the live site awake for the exam. Drafts of SD-02, SD-11, S
 for this build are in `docs/diagrams/` (generator `build_drafts.py`) but are **not committed**: Thomas reviews and
 commits them from his own account. The rows below are updated where these changes alter them.
 
+**Update, 12 December 2026 (after PR #2 was merged).** PR #2 was merged into `main` (merge commit `232a7e6`, CI
+success). Railway now deploys **`main`** (Wait for CI on); the live `/api/health` reported `232a7e6` and then
+`78a5945`. The Skin Care loading screen plays the girl's 3D animation instead of the old video clip (`a74427f`; model
+1,014,660 → 774,240 bytes, Draco; no shadow pass and plain transparency for the clear parts so it shares the GPU with
+the product wheel; the still image stays for reduced motion and when WebGL is missing). A keyboard-only Playwright walk
+(`tests/e2e/keyboard.spec.ts`, `5ef24bd`) now covers the 24 key pages of all roles and the skin care product view; it
+found the shop search field without a focus ring, fixed in `4c20b3b`. Automated tests: **70** (49 Vitest + 21
+Playwright flows, plus 3 log-in setup steps). The team's remaining items are in one ordered list for the lab,
+`docs/team/LAB-CHECKLIST.md`, with the tester sheet, the TC-58 script and form, the test-run video script and the
+narration plan; `scripts/manual-test-prep.ts` sets up the cases that need a database change (local only).
+
 **How this check was done.** Git, CI and the live site were checked on 12 Dec 2026. The live site was only
 read as a guest (GET requests, no log-in, no data written). Every test that writes data ran on a local copy
 (embedded PostgreSQL, `npm run dev` on port 3000, a production build on port 3001). Nothing in the app was changed
@@ -57,13 +68,13 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
-| §1 | Realistic multi-user domain (data model, RBAC, async, tests, cloud) | ✅ | Online pharmacy, 3 roles, prescription review, live tracking, job queue, 65 automated tests, live on Railway |
+| §1 | Realistic multi-user domain (data model, RBAC, async, tests, cloud) | ✅ | Online pharmacy, 3 roles, prescription review, live tracking, job queue, 70 automated tests, live on Railway |
 | §1 | Not a toy app | ✅ (approval ❓) | Order state machine `server/domain/rules.ts`, prescription approve/reject with refund, stock observer, scheduled jobs |
 | §1 | Live deployment, not localhost | ✅ | Live URL above, HTTPS |
 | 2.1 | Component-based framework, state, routing, route guards | ✅ | Next.js 16 + React 19, `src/components/ui/kit.tsx`, TanStack Query, guards in `src/proxy.ts` and `src/components/site/guard.tsx` |
 | 2.1 | Responsive 1440 / 768 / 375 px | ✅ | `tests/e2e/layout-a11y.spec.ts` checks 24 pages at 375 px in CI; TC-57 at 360 px in Chrome, Edge, Firefox |
 | 2.1 | WCAG 2.1 AA contrast | ✅ | axe scan (A + AA rules) of the same 24 pages in CI, 0 serious/critical |
-| 2.1 | Keyboard navigation | ⚠️ | Skip link and visible focus styles exist; nobody has walked every page with the keyboard only |
+| 2.1 | Keyboard navigation | ✅ | `tests/e2e/keyboard.spec.ts` (CI): on 24 pages of all roles, Tab alone reaches every visible control, each stop shows a focus outline, no keyboard trap, the skip link leads into the main content; the product view closes with Escape. Fix it found: `4c20b3b` |
 | 2.1 | Dashboard with charts | ✅ | `/staff`: 3 Recharts charts + tables (`src/components/desk/dashboard.tsx`) |
 | 2.1 | Server-side pagination | ✅ | Live: `GET /api/v1/products?page=2&pageSize=5` returns page 2 |
 | 2.1 | Multi-criteria filtering | ✅ | Products (text, category, stock, Rx, price, sort), staff orders (status, dates, customer, payment) |
@@ -79,12 +90,12 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | 2.4 | Strict CORS | ✅ | Live: `Origin: https://evil.example` gets no `Access-Control-Allow-Origin`; CSRF Origin check |
 | 2.4 | No secrets in Git | ✅ | `.env` never tracked; demo password fallback in `prisma/seed.ts` is public by design (README lists demo logins) |
 | 2.4 | Rate limiting | ✅ | Live header `ratelimit-policy: "300-in-1min"`; log-in limiter 20 / 15 min |
-| 2.4 | ≥ 15 automated tests (API + frontend flows) | ✅ | 49 Vitest + 16 Playwright (CI checked after the push of these fixes) |
-| 2.4 | GitHub, commit history, feature branches, PRs | ✅ | 3 branches, PR #1 merged, PR #2 open, CI on every PR |
-| 2.4 | **Balanced contributions across all members** | ❌ | All 69 commits come from one account (`judymeloukk`). The README note explains it, but the rubric and the individual ±20 % use commit analytics |
+| 2.4 | ≥ 15 automated tests (API + frontend flows) | ✅ | 49 Vitest + 21 Playwright, all passing locally and in CI |
+| 2.4 | GitHub, commit history, feature branches, PRs | ✅ | 3 branches, PR #1 and PR #2 merged (`232a7e6`), CI on every PR |
+| 2.4 | **Balanced contributions across all members** | ❌ | All 88 commits on `main` come from one account (`judymeloukk`). The README note explains it, but the rubric and the individual ±20 % use commit analytics. Steps to fix it with each member's real work: `docs/team/LAB-CHECKLIST.md` step 7 |
 | 2.5 | Cloud hosting + managed DB | ✅ | Railway + Neon + Cloudinary |
 | 2.5 | HTTPS | ✅ | Live: http → 301 to https; `strict-transport-security` header |
-| 2.5 | CI/CD on push to **main** | ⚠️ | CI ✅; Railway deploys `feature/storefront` after CI passes. Becomes ✅ once PR #2 is merged and Railway is switched to `main` |
+| 2.5 | CI/CD on push to **main** | ✅ | Railway deploys `main` after the GitHub Actions checks pass (switched 12 Dec 2026); `/api/health` showed the pushed commits `232a7e6` and `78a5945` |
 | 2.5 | `/api/health` | ✅ | Live, reports database, job queue and version |
 | 2.5 | README: live URL, architecture diagram, test logins for 3 roles | ✅ | `README.md`; the GitHub usernames of Susanah and Thomas still say "to be added" |
 | M1 | SRS, ERD, OpenAPI, wireframes | ✅ | `docs/se/AyshCare_SRS_v2.2_Phase2.pdf`, `docs/diagrams/ERD-01-*`, `docs/openapi.yaml`, `docs/wireframes/AyshCare_Wireframes.pdf` |
@@ -93,7 +104,7 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | M4 | Hardened HTTPS deploy, test suite, final report, 20-min demo + defense | ⚠️ | Deploy, tests and `docs/report/AyshCare_Technical_Report.pdf` ✅; demo and defense ❓ (team) |
 | M | 10 % late penalty per missed checkpoint | ❓ | Dates are not in the repo |
 | §5 | Every member can explain any line | ❓ | Defense risk: large code base, much of it written with an AI assistant |
-| §5 | Repo link, instructor added as collaborator | ⚠️ | Repo ✅; collaborator cannot be checked from here |
+| §5 | Repo link, instructor added as collaborator | ⚠️ | Repo ✅; collaborator cannot be checked from here (lab checklist step 1.2) |
 | §5 | Live HTTPS URL | ✅ | Above |
 | §5 | Demo credentials for Admin, Staff, User | ✅ | README §Demo accounts (Pharmacist = Staff, Customer = User) |
 | §5 | Final PDF architectural report | ✅ | `docs/report/AyshCare_Technical_Report.pdf` |
@@ -103,13 +114,13 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | Criterion | Max | Estimate | Why not full marks |
 |---|---|---|---|
 | 1. System Design & Documentation | 10 | **9** | Complete; README still lacks two GitHub usernames |
-| 2. Frontend Engineering & UI/UX | 15 | **14** | No keyboard-only walk-through; Safari untested |
+| 2. Frontend Engineering & UI/UX | 15 | **14.5** | Keyboard walk now tested; Safari untested |
 | 3. Backend API & Database Depth | 20 | **19** | One migration only; little else to criticise |
 | 4. Advanced Features & Complexity | 15 | **13** | 3 features verified live; payment is simulated |
 | 5. Security & Role-Based Auth | 10 | **9** | Demo password fallback may be questioned |
-| 6. Online Deployment & DevOps | 15 | **12** | Deploys from a feature branch, not `main`; one cold-start 502 seen after App Sleeping ("zero cold-start crashes"). README now says how to switch sleeping off for the exam |
-| 7. Testing, Git & Oral Defense | 15 | **10** | 65 tests ✅, but one Git author ("uneven contributions" band); defense not judged here |
-| **Total** | **100** | **≈ 86** | Range about 80–90, before checkpoint penalties and the individual ±20 % |
+| 6. Online Deployment & DevOps | 15 | **13.5** | Deploys from `main` after CI ✅; one cold-start 502 seen after App Sleeping ("zero cold-start crashes"): switch Serverless off on 22 Dec (README §Deployment) |
+| 7. Testing, Git & Oral Defense | 15 | **10** | 70 tests ✅, but one Git author ("uneven contributions" band); defense not judged here |
+| **Total** | **100** | **≈ 88** | Range about 83–92, before checkpoint penalties and the individual ±20 %. With step 7 of the lab checklist done (each member's own commits), criterion 7 rises to about 12–13: **≈ 90–91** |
 
 ### Software Engineering Phase 2, item by item
 
@@ -132,8 +143,8 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 | 3 | System architecture with patterns | 1 | ✅ | `docs/diagrams/ARCH-01-SystemArchitecture` (layered MVC, adapters, jobs, deployment) |
 | 4 | Implementation class diagram (MVC) | 2 | ✅ | `docs/diagrams/IMPL-01-ImplementationClassDiagram-MVC` |
 | 5 | Front end for all functions (HTML, Bootstrap) | 0 / −1 | ✅ | Bootstrap 5.3 on every page (React/JSX, not plain HTML) |
-| 6 | Implementation, ≥ 5 named modules, worked and tested | 3 | ✅ | MOD-01 … MOD-09 (README §Features), 65 automated tests |
-| 7 | Test-case table + **manual** run + **video** | 2 | ⚠️ | `docs/testing/AyshCare_Manual_Test_Report.pdf`: all 62 cases with the template, 61 run (59 pass, 2 partial). But the runs were scripted, not done by hand; the Tester column is empty; the video `docs/video/AyshCare_Demo.mp4` is a system demo, not a recording of the test execution |
+| 6 | Implementation, ≥ 5 named modules, worked and tested | 3 | ✅ | MOD-01 … MOD-09 (README §Features), 70 automated tests |
+| 7 | Test-case table + **manual** run + **video** | 2 | ⚠️ | `docs/testing/AyshCare_Manual_Test_Report.pdf`: all 62 cases with the template, 61 run (59 pass, 2 partial). But the runs were scripted, not done by hand; the Tester column is empty; the video `docs/video/AyshCare_Demo.mp4` is a system demo, not a recording of the test execution. Ready for the team: tester sheet, results file and test-run video script (`docs/team/`, lab checklist steps 2–3) |
 | 8 | Discussion | 3 | ❓ | Oral |
 | B1 | ≥ 2 design patterns | +2 | ✅ | Observer, Adapter, Repository, Unit of Work in code. PAT-01…03 still name `.py` files and SQLite; drafts for this build in `docs/diagrams/` (uncommitted) |
 | B2 | Documentation + Object and Communication diagrams | +1 | ⚠️ | COM-01…05 ✅; OBJ-01 is still a Flask snapshot (`.py`); a draft from this build's database is in `docs/diagrams/` (uncommitted) |
@@ -153,15 +164,17 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 | 6. Implementation, ≥ 5 modules | 3 | **3** | 9 modules, tested |
 | 7. Test cases + manual run + video | 2 | **1.25** | Template and run ✅ (no fail left); not run by hand, no test-run video |
 | 8. Discussion | 3 | **2 (assumed)** | Oral |
-| **Base** | **20** | **≈ 17.75** | Range 15.75–18.75 depending on the discussion |
-| Bonus | +6 | **+4.5** | Patterns 2, docs/UML 0.5, GitHub 1, responsive 1; poster +1 once printed |
+| **Base** | **20** | **≈ 17.75** | Range 15.75–18.75 depending on the discussion. After the lab checklist (hand run, test-run video, TC-58, diagrams committed): item 7 → 2, item 2 → 1, item 1 → about 8 (if TC-58 passes), so **≈ 19** |
+| Bonus | +6 | **+4.5** | Patterns 2, docs/UML 0.5, GitHub 1, responsive 1; poster +1 once printed. After the lab: OBJ-01 committed (+0.5) and the poster printed (+1): **+6** |
 
 ### What can still change these numbers
+
+All team steps, in order, with exact instructions: `docs/team/LAB-CHECKLIST.md`.
 
 | Action | Who | Gain |
 |---|---|---|
 | Each member commits their own real work under their own GitHub account | Susanah, Thomas | Web 7 (+1–2) and protects the individual ±20 % |
-| Merge PR #2, switch Railway to `main`, open the site a few minutes before the defense | Judy | Web 6 (+1) |
+| ~~Merge PR #2, switch Railway to `main`~~ done 12 Dec; open the site a few minutes before the defense | Judy | Web 6 (+1) |
 | Repeat the manual cases by hand, sign the Tester column, record a test-run video | Susanah, Thomas | SE 7 (+1) |
 | TC-58 with three first-time users | Susanah | SE 1b, Jira OMSW-36 |
 | Switch Railway Serverless off on 22 Dec and on again after the exam (README §Deployment) | Judy | Web 6 |
