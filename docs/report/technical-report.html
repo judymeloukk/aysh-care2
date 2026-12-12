@@ -81,7 +81,7 @@ move orders through their statuses and manage stock; <b>admins</b> also manage p
 settings and the audit log. The system is written in TypeScript: a Next.js 16 frontend and an Express 5 REST API
 run in one Node.js process, with PostgreSQL through Prisma, Socket.IO for live updates and pg-boss for background
 jobs. It is deployed as a Docker container on Railway with a managed Neon PostgreSQL database and Cloudinary for
-files, behind HTTPS, and every push runs type checks, linting, 49 Vitest tests and 15 Playwright end-to-end tests
+files, behind HTTPS, and every push runs type checks, linting, 49 Vitest tests and 21 Playwright end-to-end tests
 in GitHub Actions before Railway deploys it.</p>
 <p>The same system serves the Software Engineering Phase 2 course. It is a rewrite of the team's earlier Flask
 prototype that keeps the module structure (MOD-01 to MOD-09), the services, repositories and tables of the SE design,
@@ -248,8 +248,8 @@ sideways at 375 px or logs a console error.</p>
   <tr><td>Unit: bill, state machine, password policy, card checks, idle sleep</td><td>Vitest</td><td><code>tests/unit/rules.test.ts</code>, <code>idle.test.ts</code></td><td class="num">14</td></tr>
   <tr><td>API integration: auth, roles, lock-out, catalogue, cart, checkout, payments, prescriptions, status flow, stock race, audit, settings</td><td>Vitest + Supertest</td><td><code>tests/api/auth.test.ts</code>, <code>shop.test.ts</code></td><td class="num">23</td></tr>
   <tr><td>Components: bill, accessible fields, status labels, pager, live validation</td><td>Vitest + Testing Library</td><td><code>tests/ui/*.test.tsx</code></td><td class="num">12</td></tr>
-  <tr><td>End to end in Chromium: checkout with live status update, register and verify, role access, admin categories, 375 px and console check, axe scan</td><td>Playwright + axe-core</td><td><code>tests/e2e/*.spec.ts</code></td><td class="num">15</td></tr>
-  <tr><td colspan="3"><b>Total automated tests</b> (plus 3 Playwright log-in setup steps)</td><td class="num"><b>64</b></td></tr>
+  <tr><td>End to end in Chromium: checkout with live status update, register and verify, role access, admin categories, confirmations, 375 px and console check, axe scan, keyboard-only walk</td><td>Playwright + axe-core</td><td><code>tests/e2e/*.spec.ts</code></td><td class="num">21</td></tr>
+  <tr><td colspan="3"><b>Total automated tests</b> (plus 3 Playwright log-in setup steps)</td><td class="num"><b>70</b></td></tr>
 </table>
 <p>The API tests are named after the SE test cases (TC-01 … TC-62). The manual test cases were run on this build; the
 results are in <code>docs/testing/AyshCare_Manual_Test_Report.pdf</code>. Code quality is kept by TypeScript in strict
@@ -283,7 +283,7 @@ few seconds.</p>
   <li><b>Overselling the last unit.</b> Stock is decremented inside the order transaction with a guarded update, and
   a test runs two buyers for the last unit to prove only one succeeds.</li>
   <li><b>Problems the tests found.</b> The e2e and accessibility tests found a table that widened the page on phones,
-  keyboard and contrast issues, and a footer link to a missing page that logged a 404 in production; all were fixed
+  keyboard and contrast issues (the keyboard-only walk found the shop search field without a focus ring), and a footer link to a missing page that logged a 404 in production; all were fixed
   and are now covered by tests.</li>
 </ul>
 
