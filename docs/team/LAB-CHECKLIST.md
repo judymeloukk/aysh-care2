@@ -39,15 +39,16 @@ step 5's review points.
 2. **GitHub access.** Open https://github.com/judymeloukk/aysh-care2/settings/access (Judy is signed in). Susanah,
    Thomas and the instructor must be in the list. If someone is missing: **Add people** → their GitHub username → they
    accept the invitation from their e-mail (on their phone).
-3. **Commit e-mail of each member** (needed in step 7). Each person, on their own phone: github.com → profile picture →
-   **Settings → Emails**. Copy either a verified e-mail shown there or the private one that looks like
-   `12345678+username@users.noreply.github.com`. Write the three down:
+3. **GitHub username and commit e-mail of each member** (needed in step 7). Each person, on their own phone:
+   github.com → profile picture → **Settings → Emails**. Copy the private address that looks like
+   `12345678+username@users.noreply.github.com` (best: it keeps your real e-mail out of the public history); a verified
+   e-mail listed there also works. Write the three down, with the GitHub usernames (the README lists them):
 
-   | Member | Name for commits | GitHub e-mail |
-   |---|---|---|
-   | Judy | Judy Melouk | (already set on this laptop) |
-   | Susanah | Susanah Elkess Dawoud | |
-   | Thomas | Thomas Fikry | |
+   | Member | Name for commits | GitHub username | GitHub e-mail |
+   |---|---|---|---|
+   | Judy | Judy Melouk | judymeloukk | (already set on this laptop) |
+   | Susanah | Susanah Elkess Dawoud | | |
+   | Thomas | Thomas Fikry | | |
 
    A commit counts for a member on GitHub only if its e-mail is one of the addresses on that member's GitHub account.
 
@@ -73,7 +74,7 @@ do not commit it: tell Claude.
 | 2 | TC-04 Verify | In File Explorer open `var\outbox`, open the newest `.eml` in Notepad, copy the link, paste it in Chrome. Then log in with the new account. | "TC-04: e-mails go to a folder on this local copy. I open the verification link … the account is now active and I can log in. Pass." |
 | 3 | TC-20 Add to cart | Search **Star Pimple Patches**, open it, set quantity **2**, **Add to cart**, open the cart. | "TC-20, add to cart. Expected: the item and quantity appear in the cart. … Two in the cart. Pass." |
 | 4 | TC-24 Bill | Stay on the cart; point at subtotal, delivery fee and total. | "TC-24: the server works out the bill: subtotal, delivery fee from the admin settings, and the total. Pass." |
-| 5 | TC-33 Card declined | **Checkout** → **Card** → number `4000 0000 0000 0002`, any future expiry, any CVV → **Place order**. | "TC-33, a declined card. Expected: a clear message and no order. … Declined, no order created. Pass." |
+| 5 | TC-33 Card declined | **Checkout** → fill in the delivery address (street, city, phone) and save it → **Card** → number `4000 0000 0000 0002`, any future expiry, any CVV → **Place order**. | "TC-33, a declined card. Expected: a clear message and no order. … Declined, no order created. Pass." |
 | 6 | TC-32 Card approved | Change the number to `4242 4242 4242 4242` → **Place order**. | "TC-32, an approved card: the order is placed and paid. Pass." |
 | 7 | TC-30 Prescription order | Add **Augmentin 1 g** to the cart → **Checkout** → **Place order** without a file (error) → choose your picture → **Place order**. Leave this order page open. | "TC-30, a prescription-only medicine. Without a prescription the order is refused; with one it is placed and waits for a pharmacist. Pass." |
 | 8 | TC-38 + TC-43 Approve, live update | **Edge InPrivate**: log in as the **pharmacist** → **Prescriptions** → open the new order → **Approve prescription**. Watch the Chrome window. | "TC-38: the pharmacist approves the prescription. TC-43: the customer's order page changes by itself, without a reload, over Socket.IO. Both pass." |
@@ -86,7 +87,11 @@ do not commit it: tell Claude.
 ## 3. Manual test run (Susanah, 2½–3 h)
 
 1. Open `docs\team\AyshCare_Manual_Test_Sheet.pdf` (print it if a printer is free) and
-   `docs\team\manual-results-by-hand.csv` in VS Code or Excel.
+   `docs\team\manual-results-by-hand.csv` in **VS Code** (not Excel: it may save the file with the wrong
+   separators). Keep the commas between columns and do not type a comma inside a note.
+   **Never change the demo accounts**: the cases that change a password, lock, deactivate or remove an account use
+   your own test accounts (the sheet's Set-up column says which). If a demo account changes by mistake, run
+   `npx tsx scripts/manual-test-prep.ts restore-demo`.
 2. Go through TC-01 … TC-62 top to bottom, on http://localhost:3000, exactly as the sheet says. Cases marked **Prep**
    need one command first (in the "Set-up" column); type it in a VS Code terminal in the project folder. Cases marked
    **Review** cannot be done by hand: read the result in `docs\testing\AyshCare_Manual_Test_Report.pdf` and write
@@ -104,7 +109,7 @@ do not commit it: tell Claude.
 2. Before each user: follow "Before each user" on the sheet (local copy, demo customer, empty cart, home page).
 3. Read "What to say" word for word. Thomas starts a phone stopwatch on "Go" and stops it when the order-placed page
    appears.
-4. After the three users, type the records into `docs\team\tc58-results.csv` and set TC-58 in
+4. After the three users, type the records into `docs\team\tc58-results.csv` (in VS Code, no commas inside a cell) and set TC-58 in
    `manual-results-by-hand.csv` to Pass (all three under 5:00) or Fail.
 
 **4b. Safari (TC-57, optional, 5 min).** If anyone has an iPhone: open **https://aysh-care2-production.up.railway.app**
