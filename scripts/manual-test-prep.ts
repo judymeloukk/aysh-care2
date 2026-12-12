@@ -8,10 +8,17 @@
 //   npx tsx scripts/manual-test-prep.ts active "Brufen 400 mg" off      hide (off) or show (on) a product (TC-17)
 //   npx tsx scripts/manual-test-prep.ts expire-links someone@example.test   unused e-mail links now 25 h old (TC-04, TC-11)
 //   npx tsx scripts/manual-test-prep.ts unlock someone@example.test     the 15-minute lock-out ends now (TC-10)
+//   npx tsx scripts/manual-test-prep.ts restore-demo                    the three demo accounts back to their seed state:
+//                                                                       demo password, active, not locked
 //
 // Local database only: it refuses to run when DATABASE_URL does not point at this computer.
 import "dotenv/config";
 import { db, disconnect } from "../server/db";
+import { hashPassword } from "../server/lib/security";
+
+/** The same demo accounts and password as prisma/seed.ts (importing the seed would run it). */
+const DEMO_EMAILS = ["admin@ayshcare.test", "pharmacist@ayshcare.test", "customer@ayshcare.test"];
+const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? "AyshDemo2026";
 
 const [cmd, target, value] = process.argv.slice(2);
 const host = (() => {
@@ -38,6 +45,14 @@ async function user(email: string) {
 
 async function main() {
   if (!["localhost", "127.0.0.1", "::1"].includes(host)) fail("Refusing: DATABASE_URL is not a database on this computer.");
+  if (cmd === "restore-demo") {
+    const passwordHash = await hashPassword(DEMO_PASSWORD);
+    for (const email of DEMO_EMAILS) {
+      const r = await db().user.updateMany({ where: { email }, data: { passwordHash, isActive: true, failedLoginCount: 0, lockedUntil: null } });
+      console.log(`${email}: ${r.count ? "demo password, active, not locked" : "not found (was its data removed?)"}`);
+    }
+    return;
+  }
   if (!cmd || !target) fail("Usage: see the comment at the top of scripts/manual-test-prep.ts");
 
   switch (cmd) {
