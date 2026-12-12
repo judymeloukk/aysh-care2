@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Playwright output
     "playwright-report/**",
     "test-results/**",
+    // Draco mesh decoder copied unchanged from three/examples/jsm/libs/draco/gltf (generated code)
+    "public/draco/**",
   ]),
 ]);
 
