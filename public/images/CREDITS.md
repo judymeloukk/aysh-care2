@@ -56,19 +56,22 @@ geometry, WebP textures at most 1024 px; 5.7 MB to 1.4 MB) without changing how 
 white 960x720 canvas, 9 to 21 KB) for the cart, the product page and the admin lists. Pack designs and the medicube
 brand belong to their owner and are shown only to identify the products sold.
 
-## Skin Care loading video (2026-12-10, modified 2026-12-11)
+## Skin Care loading girl (3D, 2026-12-12)
 
-The clay-style girl trying skin care products, shown on the Skin Care loading screen. From the Pinterest pin
-https://pin.it/70qJtXtT6 (pinned by EV007, @elegantvibes01; the pin links to the Instagram reel
-https://www.instagram.com/reel/DUomxk9DJ2N/). The pin does not name the animation's original creator; record it here if
-it is found. It plays muted.
+The clay-style 3D girl on the Skin Care loading screen, who opens the six medicube products one after another and rubs a
+little of each into her cheek (one 22 s loop). Supplied to the team as a package made in Blender 5.3 from Python scripts
+(`medicube_loading_animation.zip`, with its README); the products in her hands are the same models as
+`../models/skin-care/*.glb`. It replaces the earlier loading video, which was cut from a Pinterest clip whose creator was
+not known. Files:
 
-Modified for the site: cropped to the girl; her white background (and the caption printed on it) removed with the
-BiRefNet matting model (lite version, run frame by frame), with the edges cleaned of the background colour; the three
-black frames between shots removed; smoothed from 30 to 60 frames a second, with in-between frames made only inside each
-shot (never across the clip's cuts); and enlarged 2x. Files:
-
-- `../videos/skin-care-girl.webm` (912 x 1680) and `../videos/skin-care-girl-sm.webm` (684 x 1260): VP9 with
-  transparency;
-- `../videos/skin-care-girl-stacked.mp4` (684 x 2520, H.264, the picture above its transparency): for Safari;
-- `skin-care-girl.webp`: the transparent first frame, shown until the video starts.
+- `../models/skin-care/girl-loading.glb`: the rigged, animated girl and the six products (774 KB, 559 KB as sent
+  gzipped; the package's file was 1,015 KB / 721 KB). Optimised with glTF-Transform 4.5: the hair, clothes and product
+  shells simplified with meshoptimizer only where it does not show (error 0.01-0.03 % of each part's size; the eyes,
+  creams, pipette and every UV seam untouched; 306,000 to 191,000 triangles), product label textures 1024 to 512 px
+  WebP (the 256 x 4 colour palettes are left byte for byte), Draco geometry with 12-bit positions, 10-bit normals and
+  12-bit UVs. Checked frame by frame against the original in three.js: about 0.1/255 mean pixel difference in the full
+  view, 0.6/255 at 3x zoom. On the page it is drawn without the shadow pass and with plain transparency for its few
+  clear parts (see components/skin-care/girl-scene.ts), so it shares the GPU with the product wheel.
+- `../draco/`: the Draco decoder that ships with three.js 0.187 (Apache-2.0, Google), self-hosted.
+- `skin-care-girl-3d.webp`: her first frame (from the package's transparent PNG, 720 x 720, 427 KB to 37 KB), shown
+  until the 3D view is ready, and kept for reduced motion and for browsers without WebGL.
