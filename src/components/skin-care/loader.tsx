@@ -1,7 +1,7 @@
 "use client";
 /**
- * Skin Care loading screen: the girl from the team's clip, cut out of her background (components/skin-care/girl-clip.tsx),
- * standing on a soft glow over a slowly drifting navy, blue and turquoise background with faint pharmacy shapes. At
+ * Skin Care loading screen: the 3D girl trying the medicube products (components/skin-care/girl-3d.tsx), standing on a
+ * soft glow over a slowly drifting navy, blue and turquoise background with faint pharmacy shapes. At
  * Christmas (config/season.ts) gold baubles like the opening splash's hang at her sides, two swags of soft lights twinkle
  * above them and a little snow falls behind her, all clear of her. It covers the page while the 3D models load and warm
  * up on the GPU, then fades out as soon as the wheel is ready: it stays at least MIN_SHOWN so it never just flashes, and
@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { CHRISTMAS } from "@/config/season";
 import { Bauble } from "@/components/site/ornaments";
-import { GirlClip } from "./girl-clip";
+import { Girl3D } from "./girl-3d";
 
 /** Fired on window when the loading screen starts to leave, so the wheel's entrance plays as it fades. */
 export const SKIN_LOADER_DONE = "ac:skin-loader-done";
@@ -90,7 +90,6 @@ function Decorations() {
 
 export function SkinCareLoader({ ready }: { ready: boolean }) {
   const [phase, setPhase] = useState<"shown" | "leaving" | "gone">("shown");
-  const [skipped, setSkipped] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const shownAt = useRef(0);
 
@@ -102,8 +101,7 @@ export function SkinCareLoader({ ready }: { ready: boolean }) {
       // Hidden for good (not only while the splash shows); it is removed once the wheel is ready, as usual.
       root.current?.setAttribute("data-skip", "");
       shownAt.current = -MIN_SHOWN;
-      const id = requestAnimationFrame(() => setSkipped(true));
-      return () => cancelAnimationFrame(id);
+      return;
     }
     shownAt.current = performance.now();
     html.classList.add("skin-loading");
@@ -161,7 +159,7 @@ export function SkinCareLoader({ ready }: { ready: boolean }) {
 
       <div className="skin-loader__girl">
         <span className="skin-loader__floor" aria-hidden="true" />
-        <GirlClip playing={!skipped} />
+        <Girl3D />
       </div>
 
       <p className="skin-loader__label">

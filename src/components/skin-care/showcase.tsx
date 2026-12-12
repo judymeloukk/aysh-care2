@@ -402,7 +402,7 @@ export function SkinCareShowcase({ products }: { products: Product[] }) {
   };
 
   // The loading screen covers the page until the wheel is ready (or has failed). It is the first child of both returns
-  // below, so React keeps the same instance (and the clip keeps playing) if the page falls back to the grid.
+  // below, so React keeps the same instance (and the girl keeps playing) if the page falls back to the grid.
   const loader = n > 0 && <SkinCareLoader ready={loaded || failed} />;
 
   // No WebGL, or a model failed to load: the same products as a plain grid, still buyable.

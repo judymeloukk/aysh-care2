@@ -398,7 +398,7 @@
 }
 
 // ---- Skin Care loading screen (components/skin-care/loader.tsx) ----
-// The girl, cut out of her clip, stands on a soft glow over a drifting navy, blue and turquoise background; at Christmas
+// The 3D girl stands on a soft glow over a drifting navy, blue and turquoise background; at Christmas
 // gold baubles hang at her sides, lights twinkle above them and a little snow falls behind her. Only transform and
 // opacity animate, so it stays smooth while the 3D models load behind it.
 html.skin-loading {
@@ -412,7 +412,7 @@ html.splash .skin-loader,
 
 .skin-loader {
   --girl-h: min(80svh, 760px);
-  --girl-w: calc(var(--girl-h) * 684 / 1260);
+  --girl-w: calc(var(--girl-h) * 0.54); // the space kept clear around her (decorations stay outside it)
   position: fixed;
   inset: 0;
   z-index: 1500;
@@ -504,59 +504,62 @@ html.splash .skin-loader,
   }
 }
 
-// The girl: no frame, just her, standing on a soft shadow with a faint mint glow.
+// The girl: no frame, just her, standing on a soft shadow with a faint mint glow. The box is a size container so the
+// still and the floor glow follow the 3D camera's framing (components/skin-care/girl-scene.ts): the
+// square frame fills the height down to a 3:4 box; narrower boxes (phones) widen the view, so it then fills 4/3 of the
+// width instead.
 .skin-loader__girl {
+  --frame: min(100cqh, 133.333cqw);
   position: relative;
   z-index: 1;
   height: var(--girl-h);
-  aspect-ratio: 684 / 1260;
+  width: min(calc(var(--girl-h) * 0.75), calc(100vw - 32px));
+  container-type: size;
 }
 .skin-loader__floor {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: 0;
-  height: 7%;
+  left: 50%;
+  top: calc(50% + 0.43 * var(--frame)); // her feet
+  width: calc(0.4 * var(--frame));
+  height: calc(0.06 * var(--frame));
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background:
     radial-gradient(closest-side, rgba(2, 8, 20, 0.55), rgba(2, 8, 20, 0) 70%),
     radial-gradient(closest-side, rgba(69, 226, 179, 0.22), rgba(69, 226, 179, 0));
 }
-.girl-clip {
+.girl-3d {
   position: absolute;
   inset: 0;
 }
-.girl-clip__still,
-.girl-clip__media {
+.girl-3d__frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--frame);
+  height: var(--frame);
+  transform: translate(-50%, -50%);
+}
+.girl-3d__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-// The WebM video shows its own poster (the same still), so the separate still is only for Safari (until the stacked
-// video is on the canvas) and for reduced motion.
-.girl-clip--webm .girl-clip__still {
-  display: none;
-}
-html.webkit .girl-clip--webm {
-  .girl-clip__still {
-    display: block;
-  }
-  .girl-clip__webm {
-    display: none;
-  }
-}
-.girl-clip.is-playing .girl-clip__still {
   opacity: 0;
 }
-// Safari's source video (picture above, transparency below): decoded but never shown; the canvas shows the result.
-.girl-clip__source {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
+.girl-3d.is-live {
+  .girl-3d__canvas {
+    opacity: 1;
+  }
+  .girl-3d__still {
+    opacity: 0;
+  }
+}
+html.motion {
+  .girl-3d__canvas,
+  .girl-3d__still {
+    transition: opacity 0.3s ease;
+  }
 }
 
 .skin-loader__label {

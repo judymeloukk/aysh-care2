@@ -20,9 +20,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0b1b33" };
 
 // Runs before first paint: turns on the motion start states only when JS runs and the visitor allows motion, and on the
-// first load of a browser tab also shows the opening splash (see components/site/splash.tsx). It also marks Safari and
-// every iPhone or iPad browser (`webkit`), which cannot show transparent WebM video (components/skin-care/girl-clip.tsx).
-const motionFlag = `try{var h=document.documentElement,u=navigator.userAgent;if(/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(u)&&!/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android/.test(u)))h.classList.add('webkit');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('ac_splash')){sessionStorage.setItem('ac_splash','1');h.classList.add('splash')}}}catch(e){}`;
+// first load of a browser tab also shows the opening splash (see components/site/splash.tsx).
+const motionFlag = `try{var h=document.documentElement;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('motion');if(!sessionStorage.getItem('ac_splash')){sessionStorage.setItem('ac_splash','1');h.classList.add('splash')}}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
