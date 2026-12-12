@@ -1,0 +1,621 @@
+// Opening splash (components/site/splash.tsx), rebuilt from the team's logo video. Times are seconds from the start of
+// the splash (= video time - 0.5 s); curves were fitted to the measured motion at 24 fps. Only transform and opacity
+// animate, on plain HTML layers, so the browser runs it on the compositor even while the page is still hydrating.
+//
+//   0.00-0.96  blue capsule slides in from the top left    0.08-0.96  mint capsule from the bottom left
+//   1.21-1.56  head rises out of the X (ease-out)          1.56-1.83  head drops back onto it (ease-in)
+//   1.88-2.50  light burst                                 1.88-2.67  mark slides left and shrinks to 77 %
+//   1.95-2.60  "AYSH CARE" fades in                        2.00-2.80  floor reflection fades in
+//   2.75-3.21  gloss sweeps across the X                   3.45-4.00  the screen fades away
+//
+// Sizes are in --s, the width of the X before it shrinks (36 % of the screen height in the video, kept narrow enough
+// that the final logo fits a 375 px phone).
+
+$capsule-in: cubic-bezier(0.45, 0.6, 0.65, 1); // fitted to the capsules' measured travel
+$rise: cubic-bezier(0.5, 1, 0.89, 1); // ease-out quad
+$fall: cubic-bezier(0.11, 0, 0.5, 0); // ease-in quad
+$slide: cubic-bezier(0.61, 1, 0.88, 1); // ease-out sine, fitted to the slide to the left
+$splash-out-at: 3.45s;
+
+.mark__spark {
+  opacity: 0; // the navbar mark's spark lines (components/ui/brand-mark.tsx) stay hidden
+}
+
+.splash-screen {
+  display: none;
+}
+
+html.splash {
+  overflow: hidden;
+
+  .splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: block;
+    overflow: hidden;
+    background:
+      radial-gradient(55% 50% at 50% 46%, rgba(58, 155, 239, 0.1), transparent 70%),
+      radial-gradient(120% 100% at 50% 50%, #0d1d36 0%, #08142a 55%, #040a16 100%);
+    animation: splash-out 0.55s ease-in $splash-out-at forwards;
+  }
+
+  .splash-logo {
+    --s: min(36svh, 46vw, 320px);
+    position: absolute;
+    inset: 0;
+    animation: splash-lift 0.55s ease-in $splash-out-at forwards;
+  }
+
+  // Laid out at the final proportions; the slide moves the whole group so the X starts in the middle of the screen.
+  // Centred by position, not by the grid: before it shrinks the group is wider than a phone screen.
+  .splash-logo__group {
+    position: absolute;
+    left: calc(50% - var(--s) * 1.239);
+    top: calc(50% - var(--s) * 0.3775); // the head sits above the X: centre head and X together
+    width: calc(var(--s) * 2.478);
+    height: var(--s);
+    transform-origin: 50% 50%;
+    animation: splash-slide 0.79s $slide 1.88s both;
+  }
+
+  // ---- the symbol ----
+  .splash-mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--s);
+    height: var(--s);
+  }
+
+  .splash-mark__cap {
+    position: absolute;
+    left: -14.5%;
+    top: 35%;
+    width: 129%;
+    height: 30%;
+    border-radius: 999px;
+
+    &--blue {
+      background: linear-gradient(90deg, #2647cf, #3a9bef);
+      box-shadow: 0 0 calc(var(--s) * 0.09) rgba(58, 155, 239, 0.28);
+      transform: rotate(45deg);
+    }
+    &--mint {
+      background: linear-gradient(90deg, #2fb4de, #45e2b3);
+      box-shadow:
+        0 calc(var(--s) * 0.012) calc(var(--s) * 0.04) rgba(4, 12, 28, 0.5),
+        0 0 calc(var(--s) * 0.09) rgba(69, 226, 179, 0.25);
+      transform: rotate(-45deg);
+    }
+  }
+
+  .splash-mark__head {
+    position: absolute;
+    left: 35.5%;
+    top: -24.5%;
+    width: 29%;
+    height: 29%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #8af3d6, #3fd9b1 58%, #2cc39f);
+    box-shadow: 0 0 calc(var(--s) * 0.08) rgba(69, 226, 179, 0.3);
+  }
+
+  .splash-mark__trail,
+  .splash-mark__head-trail {
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .splash-logo__group > .splash-mark {
+    .splash-mark__cap--blue {
+      animation: splash-blue 0.96s $capsule-in both;
+    }
+    .splash-mark__cap--mint {
+      animation: splash-mint 0.88s $capsule-in 0.08s both;
+    }
+    .splash-mark__trail {
+      right: 50%;
+      top: 0;
+      width: 170%;
+      height: 100%;
+      transform-origin: 100% 50%;
+      animation: splash-trail 0.96s linear both;
+    }
+    .splash-mark__cap--blue .splash-mark__trail {
+      background: linear-gradient(90deg, rgba(38, 71, 207, 0), rgba(48, 110, 230, 0.55));
+    }
+    .splash-mark__cap--mint .splash-mark__trail {
+      background: linear-gradient(90deg, rgba(47, 180, 222, 0), rgba(69, 226, 179, 0.5));
+      animation-delay: 0.08s;
+      animation-duration: 0.88s;
+    }
+    .splash-mark__head {
+      animation:
+        splash-show 0.01s linear 1.21s both,
+        splash-head 1.1s 1.21s both;
+    }
+    .splash-mark__head-trail {
+      left: 0;
+      width: 100%;
+      height: 190%;
+      opacity: 0;
+    }
+    .splash-mark__head-trail--up {
+      top: 50%;
+      background: linear-gradient(to bottom, rgba(69, 226, 179, 0.55), rgba(69, 226, 179, 0));
+      animation: splash-head-trail-up 0.36s linear 1.21s both;
+    }
+    .splash-mark__head-trail--down {
+      bottom: 50%;
+      background: linear-gradient(to top, rgba(69, 226, 179, 0.5), rgba(69, 226, 179, 0));
+      animation: splash-head-trail-down 0.3s linear 1.6s both;
+    }
+  }
+
+  // The gloss: a light band crossing the X, cut to the X's shape.
+  .splash-mark__gloss {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23000' stroke-width='30' stroke-linecap='round'%3E%3Cline x1='15' y1='15' x2='85' y2='85'/%3E%3Cline x1='15' y1='85' x2='85' y2='15'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23000' stroke-width='30' stroke-linecap='round'%3E%3Cline x1='15' y1='15' x2='85' y2='85'/%3E%3Cline x1='15' y1='85' x2='85' y2='15'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+
+    span {
+      position: absolute;
+      top: -10%;
+      left: 0;
+      width: 42%;
+      height: 120%;
+      background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: translateX(-130%);
+      animation: splash-gloss 0.46s ease-in-out 2.75s both;
+    }
+  }
+
+  // ---- the burst, centred on the X ----
+  .splash-logo__burst-wrap {
+    position: absolute;
+    left: calc(var(--s) * -0.8);
+    top: calc(var(--s) * -0.8);
+    width: calc(var(--s) * 2.6);
+    height: calc(var(--s) * 2.6);
+    pointer-events: none;
+    opacity: 0;
+    animation: splash-burst 0.62s cubic-bezier(0.2, 0.7, 0.3, 1) 1.88s both;
+  }
+  .splash-logo__burst {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  // ---- the wordmark ----
+  .splash-logo__word {
+    position: absolute;
+    left: 51.05%;
+    top: calc(var(--s) * -0.02);
+    margin: 0;
+    color: #fff;
+    font-family: var(--font-logo), Georgia, serif;
+    font-size: calc(var(--s) * 0.455);
+    line-height: 0.93;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+
+    span {
+      display: block;
+    }
+  }
+  .splash-logo__word--live {
+    animation: splash-word 0.65s ease-out 1.95s both;
+  }
+
+  // ---- floor and reflection ----
+  .splash-logo__floor {
+    position: absolute;
+    left: -10%;
+    width: 120%;
+    top: calc(var(--s) * 1.333);
+    height: calc(var(--s) * 0.05);
+    background: radial-gradient(closest-side, rgba(110, 190, 255, 0.22), rgba(110, 190, 255, 0));
+    opacity: 0;
+    animation: splash-fade-in 0.8s ease-out 2s both;
+  }
+  .splash-logo__reflection {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(166.7%) scaleY(-1);
+    filter: blur(2px);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 62%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 62%);
+    animation: splash-reflection 0.8s ease-out 2s both;
+  }
+}
+
+// Skipped (click, key, scroll or touch): fade out now.
+html.splash.splash-skip {
+  .splash-screen {
+    animation: splash-out-fast 0.3s ease-in forwards;
+  }
+  .splash-logo {
+    animation: splash-lift 0.3s ease-in forwards;
+  }
+}
+
+@keyframes splash-blue {
+  from {
+    transform: rotate(45deg) translateX(-133%);
+  }
+  to {
+    transform: rotate(45deg) translateX(0);
+  }
+}
+@keyframes splash-mint {
+  from {
+    transform: rotate(-45deg) translateX(-133%);
+  }
+  to {
+    transform: rotate(-45deg) translateX(0);
+  }
+}
+@keyframes splash-trail {
+  0% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  55% {
+    opacity: 0.75;
+    transform: scaleX(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.15);
+  }
+}
+@keyframes splash-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+// Head offsets are in % of its own height (0.29 --s): at the X centre +207 %, apex -74 %, landing +31 %, rest 0.
+@keyframes splash-head {
+  0% {
+    transform: translateY(207%);
+    animation-timing-function: $rise;
+  }
+  31.8% {
+    transform: translateY(-74%);
+    animation-timing-function: $fall;
+  }
+  56.4% {
+    transform: translateY(31%) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  66% {
+    transform: translateY(20%) scale(1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes splash-head-trail-up {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes splash-head-trail-down {
+  0% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes splash-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(9deg);
+  }
+}
+// The group is 2.478 --s wide; the X starts centred (+29.8 % of the width) and ends a little right of the logo's
+// centre line (+2 %), as in the video.
+@keyframes splash-slide {
+  from {
+    transform: translateX(29.8%) scale(1);
+  }
+  to {
+    transform: translateX(2%) scale(0.767);
+  }
+}
+@keyframes splash-word {
+  from {
+    opacity: 0;
+    transform: translateX(-6%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes splash-gloss {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes splash-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes splash-reflection {
+  to {
+    opacity: 0.2;
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes splash-out-fast {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes splash-lift {
+  to {
+    transform: scale(1.04);
+  }
+}
+
+// ---- Christmas ornaments (components/site/ornaments.tsx) ----
+// Measured from the reference: the big bauble falls in about 0.55 s (speeding up), overshoots below its resting point
+// by about 14 % of its size, springs back and settles by 1.3 s; the small ones follow 0.35-0.5 s later with the same
+// bounce. They break into streaks from 3.0 s, inside the time the splash takes anyway.
+html.splash {
+  .orn {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .orn__hang {
+    position: absolute;
+    top: 0;
+    left: var(--left);
+    width: var(--size);
+    margin-left: calc(var(--size) / -2);
+    animation: orn-drop 1.05s var(--delay) both;
+  }
+  .orn__hang--big {
+    animation-duration: 1.3s;
+  }
+
+  .orn__sway {
+    position: relative;
+    transform-origin: 50% calc(var(--size) * -0.6);
+    animation: orn-sway 3.4s ease-in-out calc(var(--delay) + 1.1s) infinite both;
+  }
+
+  .orn__string {
+    position: absolute;
+    left: calc(50% - 0.5px);
+    top: calc(var(--size) * -0.6);
+    width: 1px;
+    height: calc(var(--len) + var(--size) * 0.66);
+    background: repeating-linear-gradient(to bottom, rgba(241, 201, 106, 0.75) 0 1.5px, rgba(241, 201, 106, 0) 1.5px 4px);
+  }
+
+  .orn__ball {
+    position: absolute;
+    top: var(--len);
+    left: 0;
+    width: var(--size);
+    height: calc(var(--size) * 1.12);
+
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .orn__bauble {
+    filter: drop-shadow(0 0 4px rgba(255, 205, 110, 0.55));
+    animation: orn-break 0.5s ease-in 3s both;
+  }
+  .orn__streaks {
+    opacity: 0;
+    animation: orn-streaks 0.75s ease-out 2.95s both;
+  }
+  .orn__hang:nth-child(even) .orn__streaks {
+    animation-name: orn-streaks-left;
+  }
+
+  // Two shooting sparks as the ornaments break (the end of the reference).
+  .orn__spark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 30%, rgba(255, 214, 120, 0.9) 45%, rgba(255, 214, 120, 0) 70%);
+    box-shadow: 0 0 14px 4px rgba(255, 205, 110, 0.55);
+    opacity: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 8px;
+      width: 2px;
+      height: 70px;
+      border-radius: 2px;
+      background: linear-gradient(to bottom, rgba(255, 220, 140, 0.85), rgba(255, 220, 140, 0));
+    }
+    &--1 {
+      left: 15%;
+      top: 52%;
+      animation: orn-spark-1 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) 2.95s both;
+    }
+    &--2 {
+      left: 80%;
+      top: 44%;
+      animation: orn-spark-2 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) 3.05s both;
+    }
+  }
+}
+
+// Positions: left edge (% of width), string length, size. The big one hangs left of the logo, as in the reference.
+$ornaments: (
+  1: (12%, 26svh, clamp(118px, 21vmin, 230px)),
+  2: (3.5%, 12svh, clamp(54px, 9vmin, 100px)),
+  3: (25%, 4svh, clamp(40px, 6vmin, 70px)),
+  4: (79%, 18svh, clamp(70px, 13vmin, 140px)),
+  5: (90.5%, 6svh, clamp(48px, 8vmin, 90px)),
+  6: (67%, 2svh, clamp(36px, 5vmin, 60px)),
+);
+// Phones: smaller and higher, so they hang above the logo.
+$ornaments-phone: (
+  1: (13%, 5svh, 23vw),
+  2: (4%, 1svh, 11vw),
+  3: (31%, 0svh, 9vw),
+  4: (84%, 8svh, 17vw),
+  5: (95%, 1svh, 8vw),
+  6: (65%, 1svh, 10vw),
+);
+@each $i, $o in $ornaments {
+  .orn__hang--#{$i} {
+    --left: #{nth($o, 1)};
+    --len: #{nth($o, 2)};
+    --size: #{nth($o, 3)};
+  }
+}
+@media (max-width: 767.98px) {
+  @each $i, $o in $ornaments-phone {
+    .orn__hang--#{$i} {
+      --left: #{nth($o, 1)};
+      --len: #{nth($o, 2)};
+      --size: #{nth($o, 3)};
+    }
+  }
+}
+
+@keyframes orn-drop {
+  0% {
+    transform: translateY(calc(-1 * (var(--len) + var(--size) * 1.3 + 12px)));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.45);
+  }
+  42% {
+    transform: translateY(calc(var(--size) * 0.14));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  66% {
+    transform: translateY(calc(var(--size) * -0.045));
+    animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  84% {
+    transform: translateY(calc(var(--size) * 0.015));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes orn-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(2.2deg);
+  }
+  75% {
+    transform: rotate(-2.2deg);
+  }
+}
+@keyframes orn-break {
+  to {
+    opacity: 0;
+    transform: scaleX(1.25);
+  }
+}
+@keyframes orn-streaks {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.9);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(14%) scaleX(2.2);
+  }
+}
+@keyframes orn-streaks-left {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scaleX(0.9);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-14%) scaleX(2.2);
+  }
+}
+@keyframes orn-spark-1 {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-20deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-3vw, -22svh) rotate(-20deg);
+  }
+}
+@keyframes orn-spark-2 {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(18deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4vw, -20svh) rotate(18deg);
+  }
+}

@@ -6,11 +6,13 @@ import { Router } from "express";
 import { config } from "../config";
 import { idParam } from "../lib/validation";
 import { recentAudit } from "../services/audit.service";
+import { CatalogService } from "../services/catalog.service";
 import { ProductAdminService } from "../services/product-admin.service";
 import { UserAdminService } from "../services/user-admin.service";
 import { pageResult, paging, q, requireAdmin, uid, upload } from "../http/middleware";
 
 const products = new ProductAdminService();
+const catalog = new CatalogService();
 const users = new UserAdminService();
 
 export const adminRouter = Router();
@@ -54,6 +56,11 @@ adminRouter.post("/products/:id/restore", async (req, res) => {
 });
 
 // ---- categories (FR-068) ----------------------------------------------------------------------------------
+// Every category, the skin care line included (the public /categories lists only the medicine categories).
+adminRouter.get("/categories", async (_req, res) => {
+  res.json({ items: await catalog.categories({ includeSkinCareLine: true }) });
+});
+
 adminRouter.post("/categories", async (req, res) => {
   res.status(201).json({ id: await products.addCategory(req.body ?? {}, uid(req)) });
 });

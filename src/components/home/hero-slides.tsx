@@ -2,13 +2,14 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+// `pos` keeps faces in frame when the wide tile crops the photo.
 const SLIDES = [
-  { src: "/images/home/hero-1.jpg", alt: "A pharmacist reaching for a box of medicine on a shelf" },
-  { src: "/images/home/hero-2.jpg", alt: "A pharmacist showing a customer a pill bottle at the counter" },
-  { src: "/images/home/hero-3.jpg", alt: "A smiling pharmacist in a white coat holding a pill bottle" },
+  { src: "/images/home/pharmacist-advice.webp", alt: "A pharmacist explaining a medicine box to a customer at the counter", pos: "center 28%" },
+  { src: "/images/home/hero-1.jpg", alt: "A pharmacist reaching for a box of medicine on a shelf", pos: "center 30%" },
+  { src: "/images/home/shelf-check.webp", alt: "A pharmacist in a white coat checking the shelves of medicine", pos: "center 30%" },
 ];
 
-/** Wide hero photo that crossfades every ~3 s (reference: ~800 ms fade, 3–4 photos). Paused for reduced motion. */
+/** Wide hero photo that crossfades every ~3 s (reference: ~800 ms fade, 3–4 photos) with a slow settle-in zoom. Paused for reduced motion. */
 export function HeroSlides() {
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -26,6 +27,7 @@ export function HeroSlides() {
           fill
           sizes="(max-width: 991px) 100vw, 545px"
           priority={i === 0}
+          style={{ objectPosition: s.pos }}
           data-active={i === active}
         />
       ))}

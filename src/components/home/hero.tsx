@@ -35,7 +35,7 @@ export function Hero({ store }: { store: StoreInfo }) {
             <PillLink href="/prescriptions" variant="light">
               Send a prescription
             </PillLink>
-            <PillLink href="/shop" variant="ghost">
+            <PillLink href="/medicine" variant="ghost">
               Browse the shop
             </PillLink>
           </div>
@@ -49,7 +49,7 @@ export function Hero({ store }: { store: StoreInfo }) {
             <Image src="/images/home/tile-hand.jpg" alt="Colourful capsules resting in an open palm" fill sizes="(max-width: 991px) 50vw, 270px" />
           </div>
           <div className="hero__tile" data-hero="tile">
-            <Image src="/images/home/tile-jar.jpg" alt="An amber medicine bottle on a kitchen counter" fill sizes="(max-width: 991px) 50vw, 270px" />
+            <Image src="/images/home/capsules-blue.webp" alt="Navy and white capsules with round tablets on a pale blue surface" fill sizes="(max-width: 991px) 50vw, 270px" />
           </div>
           <div className="hero__stats">
             <div className="hero__stat" data-hero="stat">

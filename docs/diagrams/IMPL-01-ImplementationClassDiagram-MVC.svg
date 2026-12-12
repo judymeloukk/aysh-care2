@@ -1,0 +1,354 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 1100" width="1900" height="1100" font-family="Arial, Helvetica, sans-serif" font-size="11">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2d4d" stroke-width="1.3"/></marker>
+<marker id="tri" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="13" markerHeight="10" orient="auto-start-reverse"><path d="M0,5 L7,0 L14,5 L7,10 z" fill="#1f2d4d"/></marker>
+<marker id="odiamond" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="13" markerHeight="10" orient="auto-start-reverse"><path d="M0,5 L7,0 L14,5 L7,10 z" fill="#fff" stroke="#1f2d4d"/></marker>
+</defs>
+<rect width="1900" height="1100" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">IMPL-01  Implementation class diagram (MVC): server/ of the TypeScript build; every operation is a real function</text>
+<rect x="20" y="44" width="1860" height="266" rx="8" fill="#f6f8fc" stroke="#8a9bbd" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="30" y="61" font-size="12" font-weight="bold" fill="#3b4d73">Controller layer: Express routers under /api/v1 (server/controllers); each calls the services named in its box</text>
+<rect x="20" y="326" width="1860" height="398" rx="8" fill="#f4f8f2" stroke="#8a9bbd" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="30" y="343" font-size="12" font-weight="bold" fill="#3b4d73">Model layer: services (server/services), business logic for MOD-01 … MOD-09</text>
+<rect x="20" y="740" width="1860" height="345" rx="8" fill="#fbf7ee" stroke="#8a9bbd" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="30" y="757" font-size="12" font-weight="bold" fill="#3b4d73">Data access, domain, adapters and infrastructure</text>
+<path d="M475,686 L475,748 L600,748 L600,770" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="530" y="744" text-anchor="middle" font-size="9.5" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3" transform="rotate(0 530 744)">notifies 0..*</text>
+<path d="M720,647 L720,770" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M995.0,1005 L995.0,987" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M1197.5,880 L1197.5,826" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M1322.5,880 L1322.5,826" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M1457.5,890 L1457.5,839" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M1582.5,890 L1582.5,839" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#tri)"/>
+<path d="M850,647 L850,890 L820,890" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="846" y="720" text-anchor="middle" font-size="9.5" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3" transform="rotate(-90 846 720)">emits stock:low</text>
+<path d="M695,932 L695,1075 L1870,1075 L1870,810 L1860,810" fill="none" stroke="#1f2d4d" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="1500" y="1071" text-anchor="middle" font-size="9.5" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3" transform="rotate(0 1500 1071)">socket.ts subscribes: on()</text>
+<rect x="40" y="74" width="1820" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="74" width="1820" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="950.0" y="89" text-anchor="middle" font-size="9.5" fill="#3b4d73">«middleware»</text>
+<text x="950.0" y="102" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">http/middleware.ts</text>
+<line x1="40" y1="109" x2="1860" y2="109" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="950.0" y="122" text-anchor="middle" font-size="10" fill="#222">authenticate (JWT cookie)  ·  requireLogin  ·  requireCustomer  ·  requireStaff (PHARMACIST, ADMIN)  ·  requireAdmin  ·  originCheck (CSRF)  ·  apiLimiter 300/min  ·  authLimiter 20/15 min  ·  upload(field, maxBytes)  ·  paging()</text>
+<rect x="40" y="150" width="340" height="114" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="150" width="340" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="165" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="210.0" y="178" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">authRouter  /auth</text>
+<line x1="40" y1="185" x2="380" y2="185" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="198" font-size="10" fill="#222">POST /register · /verify · /resend-verification</text>
+<text x="46" y="211" font-size="10" fill="#222">POST /login · /refresh · /logout</text>
+<text x="46" y="224" font-size="10" fill="#222">POST /forgot-password · /reset-password</text>
+<text x="46" y="237" font-size="10" fill="#222">GET /reset-password/check · /me · /session</text>
+<line x1="40" y1="243" x2="380" y2="243" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="256" font-size="10" fill="#222">uses: AccountService, SessionService</text>
+<rect x="400" y="150" width="320" height="114" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="400" y="150" width="320" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="560.0" y="165" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="560.0" y="178" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">catalogRouter  /</text>
+<line x1="400" y1="185" x2="720" y2="185" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="406" y="198" font-size="10" fill="#222">GET /store · /categories · /categories/:id</text>
+<text x="406" y="211" font-size="10" fill="#222">GET /products · /products/:id</text>
+<text x="406" y="224" font-size="10" fill="#222">GET /products/featured · /products/skin-care</text>
+<line x1="400" y1="230" x2="720" y2="230" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="406" y="243" font-size="10" fill="#222">guard: none (public)</text>
+<text x="406" y="256" font-size="10" fill="#222">uses: CatalogService</text>
+<rect x="740" y="150" width="380" height="140" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="740" y="150" width="380" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="930.0" y="165" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="930.0" y="178" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">customerRouter  /  {requireCustomer}</text>
+<line x1="740" y1="185" x2="1120" y2="185" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="746" y="198" font-size="10" fill="#222">GET|POST /cart, /cart/items; PATCH|DELETE /cart/items/:id</text>
+<text x="746" y="211" font-size="10" fill="#222">POST|GET /orders; GET /orders/:id</text>
+<text x="746" y="224" font-size="10" fill="#222">POST /orders/:id/cancel; GET /orders/:id/prescription</text>
+<text x="746" y="237" font-size="10" fill="#222">GET|PATCH /account/profile; POST /account/password</text>
+<text x="746" y="250" font-size="10" fill="#222">/account/addresses (CRUD, default); /account/remove</text>
+<line x1="740" y1="256" x2="1120" y2="256" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="746" y="269" font-size="10" fill="#222">uses: CartService, OrderService, OrderQueries,</text>
+<text x="746" y="282" font-size="10" fill="#222">  OrderLifecycle, AccountService, prescription</text>
+<rect x="1140" y="150" width="350" height="140" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1140" y="150" width="350" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1315.0" y="165" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="1315.0" y="178" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">staffRouter  /staff  {requireStaff}</text>
+<line x1="1140" y1="185" x2="1490" y2="185" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1146" y="198" font-size="10" fill="#222">GET /dashboard</text>
+<text x="1146" y="211" font-size="10" fill="#222">GET /orders · /orders/:id; POST .../status · .../cancel</text>
+<text x="1146" y="224" font-size="10" fill="#222">GET /prescriptions · /prescriptions/:id/file</text>
+<text x="1146" y="237" font-size="10" fill="#222">POST /orders/:id/prescription/approve · /reject</text>
+<text x="1146" y="250" font-size="10" fill="#222">GET /inventory; POST /inventory/:id/restock</text>
+<line x1="1140" y1="256" x2="1490" y2="256" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1146" y="269" font-size="10" fill="#222">uses: DashboardService, OrderQueries,</text>
+<text x="1146" y="282" font-size="10" fill="#222">  OrderLifecycle, InventoryService, prescription</text>
+<rect x="1510" y="150" width="350" height="127" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1510" y="150" width="350" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1685.0" y="165" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="1685.0" y="178" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">adminRouter  /admin  {requireAdmin}</text>
+<line x1="1510" y1="185" x2="1860" y2="185" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1516" y="198" font-size="10" fill="#222">/products: GET, POST, PUT /:id, /:id/hide|restore</text>
+<text x="1516" y="211" font-size="10" fill="#222">/categories: GET, POST, PUT /:id, DELETE /:id</text>
+<text x="1516" y="224" font-size="10" fill="#222">/users: GET, GET /:id, POST, /:id/activate|deactivate</text>
+<text x="1516" y="237" font-size="10" fill="#222">GET|PUT /settings; GET /audit</text>
+<line x1="1510" y1="243" x2="1860" y2="243" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1516" y="256" font-size="10" fill="#222">uses: ProductAdminService, UserAdminService,</text>
+<text x="1516" y="269" font-size="10" fill="#222">  CatalogService, recentAudit</text>
+<rect x="40" y="356" width="290" height="173" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="356" width="290" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="185.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-01»</text>
+<text x="185.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">AccountService</text>
+<line x1="40" y1="391" x2="330" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="404" font-size="10" fill="#222">+createUser(input)</text>
+<text x="46" y="417" font-size="10" fill="#222">+register(body)  +verifyEmail(token)</text>
+<text x="46" y="430" font-size="10" fill="#222">+resendVerification(email)</text>
+<text x="46" y="443" font-size="10" fill="#222">+authenticate(email, password): User</text>
+<text x="46" y="456" font-size="10" fill="#222">+requestPasswordReset(email)</text>
+<text x="46" y="469" font-size="10" fill="#222">+resetPassword(token, pw, confirm)</text>
+<text x="46" y="482" font-size="10" fill="#222">+profile(id)  +updateProfile(id, body)</text>
+<text x="46" y="495" font-size="10" fill="#222">+changePassword(id, body)</text>
+<text x="46" y="508" font-size="10" fill="#222">+addresses / add / update / delete</text>
+<text x="46" y="521" font-size="10" fill="#222">+removeAccount(id, password)</text>
+<rect x="350" y="356" width="250" height="108" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="350" y="356" width="250" height="35" rx="3" fill="#f6e3ea" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="475.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-01 · NEW»</text>
+<text x="475.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">SessionService</text>
+<line x1="350" y1="391" x2="600" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="356" y="404" font-size="10" fill="#222">+issue(user): IssuedSession</text>
+<text x="356" y="417" font-size="10" fill="#222">+rotate(raw): IssuedSession</text>
+<text x="356" y="430" font-size="10" fill="#222">+revoke(raw)</text>
+<text x="356" y="443" font-size="10" fill="#222">+revokeFamily(familyId)</text>
+<text x="356" y="456" font-size="10" fill="#222">+revokeAllForUser(userId)</text>
+<rect x="620" y="356" width="250" height="95" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="620" y="356" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="745.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-02»</text>
+<text x="745.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">CatalogService</text>
+<line x1="620" y1="391" x2="870" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="626" y="404" font-size="10" fill="#222">+categories()  +category(id)</text>
+<text x="626" y="417" font-size="10" fill="#222">+search(filters)  +featured(n)</text>
+<text x="626" y="430" font-size="10" fill="#222">+skinCare()  +product(id)</text>
+<text x="626" y="443" font-size="10" fill="#222">+deliveryTerms()  +stats()</text>
+<rect x="890" y="356" width="250" height="121" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="890" y="356" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1015.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-03»</text>
+<text x="1015.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">CartService</text>
+<line x1="890" y1="391" x2="1140" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="896" y="404" font-size="10" fill="#222">+lines(userId): CartLine[]</text>
+<text x="896" y="417" font-size="10" fill="#222">+bill(lines): Bill</text>
+<text x="896" y="430" font-size="10" fill="#222">+addItem(userId, productId, qty)</text>
+<text x="896" y="443" font-size="10" fill="#222">+setQuantity(…)  +remove(…)</text>
+<text x="896" y="456" font-size="10" fill="#222">+count(userId)  +view(userId)</text>
+<text x="896" y="469" font-size="10" fill="#222">+maxQty()</text>
+<rect x="1160" y="356" width="230" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1160" y="356" width="230" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1275.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-04»</text>
+<text x="1275.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">OrderService</text>
+<line x1="1160" y1="391" x2="1390" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1166" y="404" font-size="10" fill="#222">+placeOrder(userId, body, file?)</text>
+<text x="1166" y="417" font-size="10" fill="#222">  one transaction: stock, order,</text>
+<text x="1166" y="430" font-size="10" fill="#222">  payment, prescription, cart</text>
+<rect x="1410" y="356" width="210" height="121" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1410" y="356" width="210" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1515.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-05»</text>
+<text x="1515.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">OrderQueries</text>
+<line x1="1410" y1="391" x2="1620" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1416" y="404" font-size="10" fill="#222">+forCustomer(id, page)</text>
+<text x="1416" y="417" font-size="10" fill="#222">+customerSummary(id)</text>
+<text x="1416" y="430" font-size="10" fill="#222">+search(filters)</text>
+<text x="1416" y="443" font-size="10" fill="#222">+detail(orderId, userId?)</text>
+<text x="1416" y="456" font-size="10" fill="#222">+pendingPrescriptions()</text>
+<text x="1416" y="469" font-size="10" fill="#222">+prescription(id)</text>
+<rect x="1640" y="356" width="220" height="69" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1640" y="356" width="220" height="35" rx="3" fill="#f6e3ea" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1750.0" y="371" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · NEW»</text>
+<text x="1750.0" y="384" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">DashboardService</text>
+<line x1="1640" y1="391" x2="1860" y2="391" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1646" y="404" font-size="10" fill="#222">+summary(days = 30)</text>
+<text x="1646" y="417" font-size="10" fill="#222">  totals and chart series</text>
+<rect x="40" y="574" width="290" height="108" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="574" width="290" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="185.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-05/06»</text>
+<text x="185.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">OrderLifecycle  (state machine SM-01)</text>
+<line x1="40" y1="609" x2="330" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="622" font-size="10" fill="#222">+approvePrescription(orderId, staffId)</text>
+<text x="46" y="635" font-size="10" fill="#222">+rejectPrescription(orderId, staffId, why)</text>
+<text x="46" y="648" font-size="10" fill="#222">+advance(orderId, staffId, target, note?)</text>
+<text x="46" y="661" font-size="10" fill="#222">+staffCancel(orderId, staffId, why)</text>
+<text x="46" y="674" font-size="10" fill="#222">+customerCancel(orderId, userId, why?)</text>
+<rect x="350" y="574" width="250" height="108" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="350" y="574" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="475.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-07»</text>
+<text x="475.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">InventoryService</text>
+<line x1="350" y1="609" x2="600" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="356" y="622" font-size="10" fill="#222">-observers: IStockObserver[]</text>
+<text x="356" y="635" font-size="10" fill="#222">+reduceStock(uow, items, by)</text>
+<text x="356" y="648" font-size="10" fill="#222">+restoreStock(uow, items, by)</text>
+<text x="356" y="661" font-size="10" fill="#222">+restock(productId, qty, staffId)</text>
+<text x="356" y="674" font-size="10" fill="#222">+overview(opts)</text>
+<rect x="620" y="574" width="250" height="69" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="620" y="574" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="745.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · Observer»</text>
+<text x="745.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">StockAlertService</text>
+<line x1="620" y1="609" x2="870" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="626" y="622" font-size="10" fill="#222">+onStockChanged(uow, productId)</text>
+<text x="626" y="635" font-size="10" fill="#222">checkLowStock(uow, productId)</text>
+<rect x="890" y="574" width="250" height="121" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="890" y="574" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1015.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-07»</text>
+<text x="1015.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">ProductAdminService</text>
+<line x1="890" y1="609" x2="1140" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="896" y="622" font-size="10" fill="#222">+validate(body, creating)</text>
+<text x="896" y="635" font-size="10" fill="#222">+create(body, file, adminId)</text>
+<text x="896" y="648" font-size="10" fill="#222">+update(id, body, file, adminId)</text>
+<text x="896" y="661" font-size="10" fill="#222">+setActive(id, active, adminId)</text>
+<text x="896" y="674" font-size="10" fill="#222">+list(opts)  +get(id)</text>
+<text x="896" y="687" font-size="10" fill="#222">+add/rename/deleteCategory(…)</text>
+<rect x="1160" y="574" width="230" height="108" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1160" y="574" width="230" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1275.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service · MOD-01/09»</text>
+<text x="1275.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">UserAdminService</text>
+<line x1="1160" y1="609" x2="1390" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1166" y="622" font-size="10" fill="#222">+list(opts)  +details(id)</text>
+<text x="1166" y="635" font-size="10" fill="#222">+setActive(id, active, adminId)</text>
+<text x="1166" y="648" font-size="10" fill="#222">+createStaff(body, adminId)</text>
+<text x="1166" y="661" font-size="10" fill="#222">+settings()</text>
+<text x="1166" y="674" font-size="10" fill="#222">+updateSettings(body, adminId)</text>
+<rect x="1410" y="574" width="450" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1410" y="574" width="450" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1635.0" y="589" text-anchor="middle" font-size="9.5" fill="#3b4d73">«module · MOD-06/08/09»</text>
+<text x="1635.0" y="602" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">Function modules</text>
+<line x1="1410" y1="609" x2="1860" y2="609" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1416" y="622" font-size="10" fill="#222">prescription.service: readUpload(file), storePrescription(upload), loadPrescription(ref)</text>
+<text x="1416" y="635" font-size="10" fill="#222">notification.service: sendEmail(template, to, subject, data), deliver(job)</text>
+<text x="1416" y="648" font-size="10" fill="#222">audit.service: recordAudit(tx, …), recentAudit(page, size, entity?)</text>
+<rect x="40" y="770" width="260" height="108" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="770" width="260" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="170.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«repository»</text>
+<text x="170.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">ProductRepository</text>
+<line x1="40" y1="805" x2="300" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="818" font-size="10" fill="#222">-db: Tx</text>
+<text x="46" y="831" font-size="10" fill="#222">+categories()  +category(id)</text>
+<text x="46" y="844" font-size="10" fill="#222">+searchSellable(filters, today)</text>
+<text x="46" y="857" font-size="10" fill="#222">+featured(today, n)  +skinCareLine()</text>
+<text x="46" y="870" font-size="10" fill="#222">+findSellable(id, today)  +findById(id)</text>
+<rect x="40" y="900" width="260" height="95" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="40" y="900" width="260" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="170.0" y="915" text-anchor="middle" font-size="9.5" fill="#3b4d73">«repository»</text>
+<text x="170.0" y="928" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">UserRepository</text>
+<line x1="40" y1="935" x2="300" y2="935" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="46" y="948" font-size="10" fill="#222">+byEmail(email)  +byId(id)</text>
+<text x="46" y="961" font-size="10" fill="#222">+insert(data)  +update(id, data)</text>
+<text x="46" y="974" font-size="10" fill="#222">+addToken(…)  +findToken(hash, type)</text>
+<text x="46" y="987" font-size="10" fill="#222">+expireTokens(userId, type, now)</text>
+<rect x="320" y="770" width="230" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="320" y="770" width="230" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="435.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«repository»</text>
+<text x="435.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">SettingsRepository</text>
+<line x1="320" y1="805" x2="550" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="326" y="818" font-size="10" fill="#222">+get(key)  +getInt(key)</text>
+<text x="326" y="831" font-size="10" fill="#222">+getPiastres(key)</text>
+<text x="326" y="844" font-size="10" fill="#222">+all()  +set(key, value)</text>
+<rect x="320" y="870" width="230" height="95" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="320" y="870" width="230" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="435.0" y="885" text-anchor="middle" font-size="9.5" fill="#3b4d73">«infrastructure»</text>
+<text x="435.0" y="898" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">db.ts  (Unit of Work)</text>
+<line x1="320" y1="905" x2="550" y2="905" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="326" y="918" font-size="10" fill="#222">db(): PrismaClient</text>
+<text x="326" y="931" font-size="10" fill="#222">transaction(fn(uow)): commit, then</text>
+<text x="326" y="944" font-size="10" fill="#222">  run uow.afterCommit actions</text>
+<text x="326" y="957" font-size="10" fill="#222">Uow { tx, afterCommit(fn) }</text>
+<rect x="870" y="770" width="250" height="121" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="870" y="770" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="995.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«domain»</text>
+<text x="995.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">domain/rules.ts</text>
+<line x1="870" y1="805" x2="1120" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="876" y="818" font-size="10" fill="#222">bill(lines, fee, threshold): Bill</text>
+<text x="876" y="831" font-size="10" fill="#222">allowedNext(status)  canCancel(status)</text>
+<text x="876" y="844" font-size="10" fill="#222">initialStatus(containsRx)</text>
+<text x="876" y="857" font-size="10" fill="#222">luhnOk(number)  passwordProblems(pw)</text>
+<text x="876" y="870" font-size="10" fill="#222">availability(qty, reorderLevel)</text>
+<text x="876" y="883" font-size="10" fill="#222">formatOrderNumber(year, seq)</text>
+<rect x="570" y="850" width="250" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="570" y="850" width="250" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="695.0" y="865" text-anchor="middle" font-size="9.5" fill="#3b4d73">«Observer»</text>
+<text x="695.0" y="878" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">events.ts  TypedBus</text>
+<line x1="570" y1="885" x2="820" y2="885" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="576" y="898" font-size="10" fill="#222">order:status · order:created</text>
+<text x="576" y="911" font-size="10" fill="#222">prescription:pending · stock:low</text>
+<text x="576" y="924" font-size="10" fill="#222">emit() after commit; on() in socket.ts</text>
+<rect x="570" y="770" width="250" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="570" y="770" width="250" height="35" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="695.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«interface»</text>
+<text x="695.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a" font-style="italic">IStockObserver</text>
+<line x1="570" y1="805" x2="820" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="576" y="818" font-size="10" fill="#222">+onStockChanged(uow, productId)</text>
+<rect x="870" y="905" width="250" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="870" y="905" width="250" height="35" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="995.0" y="920" text-anchor="middle" font-size="9.5" fill="#3b4d73">«interface»</text>
+<text x="995.0" y="933" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a" font-style="italic">IPaymentGateway</text>
+<line x1="870" y1="940" x2="1120" y2="940" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="876" y="953" font-size="10" fill="#222">+isTestMode: boolean</text>
+<text x="876" y="966" font-size="10" fill="#222">+authorize(amount, card, ref)</text>
+<text x="876" y="979" font-size="10" fill="#222">+refund(transactionRef, amount?)</text>
+<rect x="870" y="1005" width="250" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="870" y="1005" width="250" height="35" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="995.0" y="1020" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="995.0" y="1033" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">SimulatedGateway</text>
+<line x1="870" y1="1040" x2="1120" y2="1040" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="876" y="1053" font-size="10" fill="#222">test-mode card authorisation</text>
+<rect x="1140" y="770" width="240" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1140" y="770" width="240" height="35" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1260.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«interface»</text>
+<text x="1260.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a" font-style="italic">INotificationService</text>
+<line x1="1140" y1="805" x2="1380" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1146" y="818" font-size="10" fill="#222">+send(email): boolean</text>
+<rect x="1140" y="880" width="115" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1140" y="880" width="115" height="35" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1197.5" y="895" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="1197.5" y="908" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">OutboxNotifier</text>
+<line x1="1140" y1="915" x2="1255" y2="915" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1146" y="928" font-size="10" fill="#222">var/outbox files</text>
+<rect x="1265" y="880" width="115" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1265" y="880" width="115" height="35" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1322.5" y="895" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="1322.5" y="908" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">SmtpNotifier</text>
+<line x1="1265" y1="915" x2="1380" y2="915" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1271" y="928" font-size="10" fill="#222">nodemailer</text>
+<rect x="1400" y="770" width="240" height="69" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1400" y="770" width="240" height="35" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1520.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«interface»</text>
+<text x="1520.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a" font-style="italic">IFileStorage</text>
+<line x1="1400" y1="805" x2="1640" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1406" y="818" font-size="10" fill="#222">+save(bucket, data, ext): StoredFile</text>
+<text x="1406" y="831" font-size="10" fill="#222">+load(bucket, ref): Buffer</text>
+<rect x="1400" y="890" width="115" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1400" y="890" width="115" height="35" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1457.5" y="905" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="1457.5" y="918" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">LocalFileStorage</text>
+<line x1="1400" y1="925" x2="1515" y2="925" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1406" y="938" font-size="10" fill="#222">var/ folder</text>
+<rect x="1525" y="890" width="115" height="56" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1525" y="890" width="115" height="35" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1582.5" y="905" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="1582.5" y="918" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">CloudinaryStorage</text>
+<line x1="1525" y1="925" x2="1640" y2="925" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1531" y="938" font-size="10" fill="#222">private for Rx</text>
+<rect x="1660" y="770" width="200" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1660" y="770" width="200" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1760.0" y="785" text-anchor="middle" font-size="9.5" fill="#3b4d73">«realtime»</text>
+<text x="1760.0" y="798" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">realtime/socket.ts</text>
+<line x1="1660" y1="805" x2="1860" y2="805" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1666" y="818" font-size="10" fill="#222">cookie-authenticated handshake</text>
+<text x="1666" y="831" font-size="10" fill="#222">rooms user:&lt;id&gt;, staff</text>
+<text x="1666" y="844" font-size="10" fill="#222">forwards events to browsers</text>
+<rect x="1660" y="880" width="200" height="82" rx="3" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="1660" y="880" width="200" height="35" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1760.0" y="895" text-anchor="middle" font-size="9.5" fill="#3b4d73">«jobs»</text>
+<text x="1760.0" y="908" text-anchor="middle" font-weight="bold" font-size="11.5" fill="#14203a">jobs/queue.ts  (pg-boss)</text>
+<line x1="1660" y1="915" x2="1860" y2="915" stroke="#1f2d4d" stroke-width="0.8"/>
+<text x="1666" y="928" font-size="10" fill="#222">send-email (3 retries)</text>
+<text x="1666" y="941" font-size="10" fill="#222">expiry-sweep · low-stock-sweep</text>
+<text x="1666" y="954" font-size="10" fill="#222">daily-report</text>
+<path d="M40,1010 h500 l10,10 v39 h-510 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="46" y="1025" font-size="10" fill="#4a4020">Arrows show the patterns: Observer (IStockObserver, event bus), Adapter (the</text>
+<text x="46" y="1038" font-size="10" fill="#4a4020">three interfaces and their implementations). Service → repository, rules and</text>
+<text x="46" y="1051" font-size="10" fill="#4a4020">adapter calls follow the imports of each file; see docs/TRACEABILITY.md.</text>
+</svg>

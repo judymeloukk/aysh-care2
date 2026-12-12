@@ -8,19 +8,42 @@ function required(name: string, fallbackForDev?: string): string {
   throw new Error(`Missing environment variable ${name}`);
 }
 
+/**
+ * Neon connection strings end with `sslmode=require&channel_binding=require`. node-postgres ignores
+ * `channel_binding` in a URL and warns that it treats `sslmode=require` as `verify-full`, so the parameter is dropped
+ * and `verify-full` is spelled out: the same encrypted, certificate-checked connection, stated explicitly.
+ */
+function pgUrl(raw: string): string {
+  try {
+    const url = new URL(raw);
+    url.searchParams.delete("channel_binding");
+    if (url.searchParams.get("sslmode") === "require") url.searchParams.set("sslmode", "verify-full");
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+
 const isTest = process.env.NODE_ENV === "test";
+// Railway sets RAILWAY_PUBLIC_DOMAIN (<service>.up.railway.app) once the service has a public domain, so the public
+// URL and the allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when set.
+const publicUrl =
+  process.env.BASE_URL ||
+  (process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "") ||
+  "http://localhost:3000";
 
 export const config = {
   env: process.env.NODE_ENV ?? "development",
   isProd: process.env.NODE_ENV === "production",
   isTest,
   port: Number(process.env.PORT ?? 3000),
-  baseUrl: process.env.BASE_URL ?? "http://localhost:3000",
-  databaseUrl: isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"),
-  directUrl: process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
+  baseUrl: publicUrl,
+  // Runtime queries use the pooled URL; the job queue (and migrations, see prisma.config.ts) use the direct one.
+  databaseUrl: pgUrl(isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL")),
+  directUrl: pgUrl(process.env.DIRECT_URL || (isTest ? required("TEST_DATABASE_URL") : required("DATABASE_URL"))),
   jwtSecret: required("JWT_SECRET", "dev-only-secret-change-me-dev-only-secret-change-me"),
   fileKey: required("FILE_ENCRYPTION_KEY", "ZGV2LW9ubHkta2V5LWRldi1vbmx5LWtleS0xMjM0NTY="),
-  corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()).filter(Boolean),
+  corsOrigins: (process.env.CORS_ORIGINS || publicUrl).split(",").map((s) => s.trim()).filter(Boolean),
   storageDriver: (process.env.STORAGE_DRIVER ?? "local") as "local" | "cloudinary",
   cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",
   notifier: (process.env.NOTIFIER ?? "outbox") as "outbox" | "smtp",
@@ -33,6 +56,9 @@ export const config = {
   },
   adminEmail: process.env.ADMIN_EMAIL ?? "admin@ayshcare.local",
   timezone: "Africa/Cairo",
+  // Minutes without visitors before the job queue stops and the database pool closes so the host can sleep the
+  // service (server/idle.ts). 0 = always on.
+  idleSleepMinutes: Number(process.env.IDLE_SLEEP_MINUTES ?? 0) || 0,
   // Security values from the SRS.
   accessTokenMinutes: 15,
   idleTimeoutMinutes: 30, // FR-013: refresh token slides; unused for 30 minutes = logged out

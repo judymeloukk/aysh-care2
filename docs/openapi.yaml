@@ -1,0 +1,697 @@
+openapi: 3.1.0
+info:
+  title: Aysh Care API
+  version: 1.0.0
+  description: |
+    REST API of the Aysh Care online pharmacy (web capstone; SE Phase 2 IMPL-01). All routes live under `/api/v1`.
+
+    **Authentication.** `POST /auth/login` sets two HttpOnly cookies: `ac_at` (access token, 15 minutes) and `ac_rt`
+    (refresh token, rotated on every use). Browsers send them automatically; `POST /auth/refresh` renews the pair.
+
+    **CSRF.** Every state-changing request must carry an `Origin` (or `Referer`) header from an allowed origin.
+
+    **Errors.** Every error has the shape `{ "error": { "code", "message", "details"? } }`; `details` maps a form field
+    to its message (status 422).
+
+    **Roles.** CUSTOMER, PHARMACIST, ADMIN. `/staff/*` needs PHARMACIST or ADMIN; `/admin/*` needs ADMIN.
+
+    **Live updates.** Socket.IO on `/socket.io` (same cookies). Events: `order:created`, `order:status`,
+    `prescription:pending`, `stock:low` (staff room) and `order:status` (the customer's own room).
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Local development
+tags:
+  - name: Auth
+  - name: Catalogue
+  - name: Customer
+  - name: Staff
+  - name: Admin
+  - name: System
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ac_at
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100 }
+  responses:
+    NoContent: { description: Done }
+    Unauthenticated:
+      description: Not logged in or the session expired
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Logged in, but the role may not do this (or the account is not verified / deactivated / locked)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Not found (also returned for other customers' records)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Conflict:
+      description: Not allowed in the current state (stock, status workflow, quantity limit)
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: Validation failed; `details` maps fields to messages
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, examples: [VALIDATION_FAILED, QUANTITY_EXCEEDED, OUT_OF_STOCK, PAYMENT_DECLINED] }
+            message: { type: string }
+            details: { type: object, additionalProperties: { type: string } }
+    Money:
+      type: string
+      description: Amount in EGP as a decimal string
+      examples: ["135.00"]
+    Role: { type: string, enum: [CUSTOMER, PHARMACIST, ADMIN] }
+    OrderStatus: { type: string, enum: [PENDING, AWAITING_RX, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
+    PaymentMethod: { type: string, enum: [CARD, CASH_ON_DELIVERY] }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        fullName: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: "#/components/schemas/Role" }
+    Category:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: [string, "null"] }
+        productCount: { type: integer }
+    Product:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        categoryId: { type: integer }
+        category: { type: string }
+        manufacturer: { type: [string, "null"] }
+        dosageForm: { type: [string, "null"] }
+        description: { type: [string, "null"] }
+        price: { $ref: "#/components/schemas/Money" }
+        imageUrl: { type: [string, "null"] }
+        requiresPrescription: { type: boolean }
+        inStock: { type: boolean }
+        availability: { type: object, properties: { label: { type: string }, level: { type: string, enum: [in, low, out] } } }
+    Paged:
+      type: object
+      properties:
+        items: { type: array, items: {} }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        totalPages: { type: integer }
+    Bill:
+      type: object
+      properties:
+        subtotal: { $ref: "#/components/schemas/Money" }
+        deliveryFee: { $ref: "#/components/schemas/Money" }
+        total: { $ref: "#/components/schemas/Money" }
+        freeDelivery: { type: boolean }
+        freeFrom: { $ref: "#/components/schemas/Money" }
+    Cart:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: integer }
+              name: { type: string }
+              price: { $ref: "#/components/schemas/Money" }
+              quantity: { type: integer }
+              lineTotal: { $ref: "#/components/schemas/Money" }
+              requiresPrescription: { type: boolean }
+        bill: { $ref: "#/components/schemas/Bill" }
+        containsRx: { type: boolean }
+    Address:
+      type: object
+      properties:
+        id: { type: integer }
+        street: { type: string }
+        city: { type: string }
+        phone: { type: [string, "null"] }
+        isDefault: { type: boolean }
+    OrderSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        orderNumber: { type: string, examples: [OMS-2026-000084] }
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        total: { $ref: "#/components/schemas/Money" }
+    OrderDetail:
+      type: object
+      description: Full order with items (prices frozen at checkout), bill, address, payment, prescription and status history.
+      properties:
+        id: { type: integer }
+        orderNumber: { type: string }
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        nextStatus: { oneOf: [{ $ref: "#/components/schemas/OrderStatus" }, { type: "null" }] }
+        canCancel: { type: boolean }
+        items: { type: array, items: { type: object } }
+        payment: { type: object, properties: { method: { $ref: "#/components/schemas/PaymentMethod" }, status: { type: string, enum: [PENDING, PAID, FAILED, REFUNDED] } } }
+        prescription: { type: [object, "null"], properties: { status: { type: string, enum: [PENDING, APPROVED, REJECTED] } } }
+        history: { type: array, items: { type: object, properties: { status: { type: string }, at: { type: string, format: date-time }, note: { type: [string, "null"] } } } }
+    ProductForm:
+      type: object
+      required: [name, categoryId, price, expiryDate]
+      properties:
+        name: { type: string, maxLength: 150 }
+        categoryId: { type: integer }
+        manufacturer: { type: string }
+        dosageForm: { type: string }
+        description: { type: string }
+        price: { type: string }
+        requiresPrescription: { type: string, enum: ["true", "false"] }
+        reorderLevel: { type: integer }
+        initialStock: { type: integer, description: Create only }
+        expiryDate: { type: string, format: date, description: Must be in the future }
+        image: { type: string, format: binary, description: "JPG, PNG or WebP" }
+
+security:
+  - cookieAuth: []
+
+paths:
+  # ---------------- Auth (MOD-01) ----------------
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a customer (FR-001..FR-004); sends a verification e-mail
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password, confirmPassword]
+              properties:
+                fullName: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                password: { type: string, minLength: 8 }
+                confirmPassword: { type: string }
+      responses:
+        "201": { description: Registered; the account waits for verification }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/verify:
+    post:
+      tags: [Auth]
+      summary: Verify the e-mail address with the token from the e-mail (FR-005)
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }
+      responses:
+        "200": { description: Verified }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Send the verification e-mail again (same answer whether or not the address exists)
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }
+      responses: { "200": { description: Accepted } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in (FR-008); 5 failures lock the account for 15 minutes (FR-010)
+      security: []
+      requestBody:
+        content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } } } }
+      responses:
+        "200":
+          description: Logged in; sets the session cookies
+          content: { application/json: { schema: { type: object, properties: { user: { $ref: "#/components/schemas/User" }, redirectTo: { type: string } } } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token and issue a new access token
+      security: []
+      responses:
+        "200": { description: Renewed }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /auth/session:
+    get:
+      tags: [Auth]
+      summary: Current user or null, renewing from the refresh cookie when needed (never 401)
+      security: []
+      responses:
+        "200": { description: Session, content: { application/json: { schema: { type: object, properties: { user: { oneOf: [{ $ref: "#/components/schemas/User" }, { type: "null" }] } } } } } }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        "200": { description: User, content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out and revoke the refresh token (FR-013)
+      responses: { "204": { $ref: "#/components/responses/NoContent" } }
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: E-mail a password-reset link valid for 30 minutes (FR-011)
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }
+      responses: { "200": { description: Accepted (same answer for unknown addresses) } }
+  /auth/reset-password/check:
+    get:
+      tags: [Auth]
+      summary: Check whether a reset token is still valid
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses: { "200": { description: "{ valid: boolean }" } }
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Set a new password with a reset token; ends all sessions
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string }, password: { type: string }, confirmPassword: { type: string } } } } } }
+      responses:
+        "200": { description: Password changed }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  # ---------------- Catalogue (MOD-02) ----------------
+  /store:
+    get:
+      tags: [Catalogue]
+      summary: Public store settings (delivery fee, free-delivery threshold, quantity limit)
+      security: []
+      responses: { "200": { description: Store settings } }
+  /categories:
+    get:
+      tags: [Catalogue]
+      summary: Categories with product counts (FR-018)
+      security: []
+      responses: { "200": { description: Categories, content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Category" } } } } } } } }
+  /categories/{id}:
+    get:
+      tags: [Catalogue]
+      summary: One category
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Category }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /products:
+    get:
+      tags: [Catalogue]
+      summary: Search and filter products (FR-021..FR-024); hidden and expired products are left out (FR-020)
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: "Name, manufacturer or description" }
+        - { name: category, in: query, schema: { type: integer } }
+        - { name: rx, in: query, schema: { type: string, enum: ["0", "1"] } }
+        - { name: inStock, in: query, schema: { type: string, enum: ["1"] } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: sort, in: query, schema: { type: string, enum: [name, price_asc, price_desc, newest], default: name } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses:
+        "200":
+          description: A page of products; `suggestions` is filled when nothing matches (FR-024)
+          content: { application/json: { schema: { allOf: [{ $ref: "#/components/schemas/Paged" }, { type: object, properties: { items: { type: array, items: { $ref: "#/components/schemas/Product" } }, suggestions: { type: array, items: { $ref: "#/components/schemas/Product" } } } }] } } }
+  /products/featured:
+    get:
+      tags: [Catalogue]
+      summary: Products for the home page
+      security: []
+      responses: { "200": { description: Products } }
+  /products/{id}:
+    get:
+      tags: [Catalogue]
+      summary: Product details (FR-019)
+      security: []
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Product, content: { application/json: { schema: { $ref: "#/components/schemas/Product" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------- Customer: account, cart, orders (MOD-01, MOD-03..MOD-06) ----------------
+  /account/summary:
+    get: { tags: [Customer], summary: Counts for the account page, responses: { "200": { description: Summary } } }
+  /account/profile:
+    get: { tags: [Customer], summary: Profile, responses: { "200": { description: Profile } } }
+    patch:
+      tags: [Customer]
+      summary: Update name and phone (FR-006)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { fullName: { type: string }, phone: { type: string } } } } } }
+      responses:
+        "200": { description: Updated profile }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /account/password:
+    post:
+      tags: [Customer]
+      summary: Change the password (needs the current one)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { currentPassword: { type: string }, password: { type: string }, confirmPassword: { type: string } } } } } }
+      responses:
+        "200": { description: Changed }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /account/remove:
+    post:
+      tags: [Customer]
+      summary: Remove personal data and close the account; order records stay anonymised (NFR-022)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { password: { type: string } } } } } }
+      responses:
+        "200": { description: Removed }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /account/addresses:
+    get: { tags: [Customer], summary: Delivery addresses (FR-007), responses: { "200": { description: Addresses } } }
+    post:
+      tags: [Customer]
+      summary: Add an address
+      requestBody: { content: { application/json: { schema: { type: object, required: [street, city], properties: { street: { type: string }, city: { type: string }, phone: { type: string } } } } } }
+      responses:
+        "201": { description: Address, content: { application/json: { schema: { $ref: "#/components/schemas/Address" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /account/addresses/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    patch: { tags: [Customer], summary: Edit an address, responses: { "200": { description: Address }, "404": { $ref: "#/components/responses/NotFound" } } }
+    delete: { tags: [Customer], summary: Delete an address, responses: { "204": { $ref: "#/components/responses/NoContent" }, "404": { $ref: "#/components/responses/NotFound" } } }
+  /account/addresses/{id}/default:
+    post:
+      tags: [Customer]
+      summary: Make an address the default
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: All addresses } }
+  /cart:
+    get:
+      tags: [Customer]
+      summary: The cart with its bill (FR-031..FR-033); kept on the server between visits (FR-029)
+      responses:
+        "200": { description: Cart, content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /cart/items:
+    post:
+      tags: [Customer]
+      summary: Add a product; the same product adds to its line (FR-025, FR-026)
+      requestBody: { content: { application/json: { schema: { type: object, required: [productId], properties: { productId: { type: integer }, quantity: { type: integer, default: 1 } } } } } }
+      responses:
+        "200": { description: Cart, content: { application/json: { schema: { $ref: "#/components/schemas/Cart" } } } }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /cart/items/{productId}:
+    parameters: [{ name: productId, in: path, required: true, schema: { type: integer } }]
+    patch:
+      tags: [Customer]
+      summary: Change the quantity (1..max per product, within stock; FR-027, BR-4)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { quantity: { type: integer } } } } } }
+      responses:
+        "200": { description: Cart }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete: { tags: [Customer], summary: Remove a line (FR-028), responses: { "200": { description: Cart } } }
+  /orders:
+    get:
+      tags: [Customer]
+      summary: The customer's orders (FR-060)
+      parameters: [{ $ref: "#/components/parameters/Page" }]
+      responses: { "200": { description: Page of orders } }
+    post:
+      tags: [Customer]
+      summary: Check out (UC-06, SD-06, SD-07). Revalidates stock and prices, reserves stock in one transaction, takes payment.
+      description: |
+        Orders with a prescription-only product need a `prescription` file (JPG, PNG or PDF, max 5 MB) and start as
+        AWAITING_RX (BR-1). Card details go to the payment gateway only; nothing but the last four digits is stored.
+        Test cards: 4242 4242 4242 4242 is approved, 4000 0000 0000 0002 is declined.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [paymentMethod, addressId]
+              properties:
+                paymentMethod: { $ref: "#/components/schemas/PaymentMethod" }
+                addressId: { type: integer }
+                notes: { type: string }
+                cardName: { type: string }
+                cardNumber: { type: string }
+                cardExpiry: { type: string, examples: ["12/30"] }
+                cardCvc: { type: string }
+                prescription: { type: string, format: binary }
+      responses:
+        "201": { description: Order placed, content: { application/json: { schema: { $ref: "#/components/schemas/OrderSummary" } } } }
+        "402": { description: Card declined; no order was created }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /orders/{id}:
+    get:
+      tags: [Customer]
+      summary: One of the customer's orders, with tracking history (FR-061)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: Order, content: { application/json: { schema: { $ref: "#/components/schemas/OrderDetail" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /orders/{id}/cancel:
+    post:
+      tags: [Customer]
+      summary: Cancel before shipping (FR-063); stock returns and card payments are refunded
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string } } } } } }
+      responses:
+        "200": { description: Order }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /orders/{id}/prescription:
+    get:
+      tags: [Customer]
+      summary: The customer's own prescription file, decrypted (NFR-012)
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses:
+        "200": { description: The file, content: { image/*: {}, application/pdf: {} } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------- Staff: pharmacist and admin (MOD-05..MOD-07) ----------------
+  /staff/dashboard:
+    get:
+      tags: [Staff]
+      summary: Dashboard figures and chart series (orders and revenue per day, by status, top products, alerts)
+      parameters: [{ name: days, in: query, schema: { type: integer, enum: [7, 30, 90] } }]
+      responses:
+        "200": { description: Dashboard }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /staff/orders:
+    get:
+      tags: [Staff]
+      summary: All orders with filters (FR-057)
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: "Order number, name, e-mail or phone" }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/OrderStatus" } }
+        - { name: payment, in: query, schema: { $ref: "#/components/schemas/PaymentMethod" } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { $ref: "#/components/parameters/Page" }
+      responses: { "200": { description: Page of orders } }
+  /staff/orders/{id}:
+    get:
+      tags: [Staff]
+      summary: Any order with customer, payment, prescription and history
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Order, content: { application/json: { schema: { $ref: "#/components/schemas/OrderDetail" } } } } }
+  /staff/orders/{id}/status:
+    post:
+      tags: [Staff]
+      summary: Move to the next status only (SM-01, FR-059); AWAITING_RX leaves only through prescription review
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [status], properties: { status: { $ref: "#/components/schemas/OrderStatus" }, note: { type: string } } } } } }
+      responses:
+        "200": { description: Order }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /staff/orders/{id}/cancel:
+    post:
+      tags: [Staff]
+      summary: Cancel with a reason; stock returns and card payments are refunded
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses: { "200": { description: Order }, "409": { $ref: "#/components/responses/Conflict" } }
+  /staff/orders/{id}/prescription/approve:
+    post:
+      tags: [Staff]
+      summary: Approve the prescription (UC-09, SD-08); the order becomes CONFIRMED
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Order }, "409": { $ref: "#/components/responses/Conflict" } }
+  /staff/orders/{id}/prescription/reject:
+    post:
+      tags: [Staff]
+      summary: Reject with a reason; the order is cancelled, stock returns and card payments are refunded
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+      responses: { "200": { description: Order }, "422": { $ref: "#/components/responses/Invalid" } }
+  /staff/prescriptions:
+    get: { tags: [Staff], summary: Prescriptions waiting for review, oldest first, responses: { "200": { description: Queue } } }
+  /staff/prescriptions/{id}/file:
+    get:
+      tags: [Staff]
+      summary: A prescription file, decrypted for the reviewer
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: The file } }
+  /staff/inventory:
+    get:
+      tags: [Staff]
+      summary: Stock levels, reorder levels and expiry dates (FR-069, FR-070)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: low, in: query, schema: { type: string, enum: ["1"] } }
+        - { $ref: "#/components/parameters/Page" }
+      responses: { "200": { description: Page of inventory rows } }
+  /staff/inventory/{productId}/restock:
+    post:
+      tags: [Staff]
+      summary: Add units to stock; recorded in the audit log and closes low-stock alerts (FR-071)
+      parameters: [{ name: productId, in: path, required: true, schema: { type: integer } }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [quantity], properties: { quantity: { type: integer, minimum: 1 } } } } } }
+      responses: { "200": { description: Inventory row }, "422": { $ref: "#/components/responses/Invalid" } }
+
+  # ---------------- Admin (MOD-01, MOD-07, MOD-08) ----------------
+  /admin/products:
+    get:
+      tags: [Admin]
+      summary: All products including hidden ones
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: integer } }
+        - { name: status, in: query, schema: { type: string, enum: [active, hidden] } }
+        - { $ref: "#/components/parameters/Page" }
+      responses: { "200": { description: Page of products } }
+    post:
+      tags: [Admin]
+      summary: Add a product with its first stock and optional picture (UC-11, FR-064)
+      requestBody: { content: { multipart/form-data: { schema: { $ref: "#/components/schemas/ProductForm" } } } }
+      responses: { "201": { description: Product }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/products/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    get: { tags: [Admin], summary: One product with inventory, responses: { "200": { description: Product } } }
+    put:
+      tags: [Admin]
+      summary: Edit a product (FR-065); stock changes go through restock
+      requestBody: { content: { multipart/form-data: { schema: { $ref: "#/components/schemas/ProductForm" } } } }
+      responses: { "200": { description: Product }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/products/{id}/hide:
+    post:
+      tags: [Admin]
+      summary: Hide from the shop (soft delete, FR-066); order history keeps the product
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Product } }
+  /admin/products/{id}/restore:
+    post:
+      tags: [Admin]
+      summary: Put a hidden product back in the shop
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: Product } }
+  /admin/categories:
+    post:
+      tags: [Admin]
+      summary: Add a category (FR-068)
+      requestBody: { content: { application/json: { schema: { type: object, required: [name], properties: { name: { type: string }, description: { type: string } } } } } }
+      responses: { "201": { description: Category }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/categories/{id}:
+    parameters: [{ $ref: "#/components/parameters/Id" }]
+    put:
+      tags: [Admin]
+      summary: Rename a category
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, description: { type: string } } } } } }
+      responses: { "200": { description: "{ ok: true }" }, "422": { $ref: "#/components/responses/Invalid" } }
+    delete:
+      tags: [Admin]
+      summary: Delete an empty category (refused while it has products)
+      responses: { "204": { $ref: "#/components/responses/NoContent" }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: Users with search and filters (FR-015)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: role, in: query, schema: { $ref: "#/components/schemas/Role" } }
+        - { name: status, in: query, schema: { type: string, enum: [active, inactive] } }
+        - { $ref: "#/components/parameters/Page" }
+      responses: { "200": { description: Page of users } }
+    post:
+      tags: [Admin]
+      summary: Create a pharmacist or admin account (FR-017)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, role, password]
+              properties:
+                fullName: { type: string }
+                email: { type: string }
+                phone: { type: string }
+                role: { type: string, enum: [PHARMACIST, ADMIN] }
+                password: { type: string }
+      responses: { "201": { description: User }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/users/{id}:
+    get:
+      tags: [Admin]
+      summary: A user with addresses and orders
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: User } }
+  /admin/users/{id}/activate:
+    post:
+      tags: [Admin]
+      summary: Activate an account
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: User } }
+  /admin/users/{id}/deactivate:
+    post:
+      tags: [Admin]
+      summary: Deactivate an account and end its sessions (FR-016); admins cannot deactivate themselves
+      parameters: [{ $ref: "#/components/parameters/Id" }]
+      responses: { "200": { description: User }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/settings:
+    get: { tags: [Admin], summary: Store settings (FR-082), responses: { "200": { description: "{ items: [{ key, value, label, kind }] }" } } }
+    put:
+      tags: [Admin]
+      summary: Change store settings; new carts and orders use them at once
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                delivery_fee: { type: string }
+                free_delivery_threshold: { type: string }
+                default_reorder_level: { type: string }
+                max_qty_per_product: { type: string }
+      responses: { "200": { description: Settings }, "422": { $ref: "#/components/responses/Invalid" } }
+  /admin/audit:
+    get:
+      tags: [Admin]
+      summary: Audit log of staff changes (FR-074)
+      parameters:
+        - { name: entity, in: query, schema: { type: string, enum: [PRODUCT, CATEGORY, INVENTORY, USER, SETTINGS] } }
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/PageSize" }
+      responses: { "200": { description: Page of audit entries } }
+
+  # ---------------- System ----------------
+  /health:
+    get:
+      tags: [System]
+      summary: Health of the process, database and job queue (used by Render)
+      security: []
+      responses: { "200": { description: Healthy }, "503": { description: A dependency is down } }

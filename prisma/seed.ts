@@ -1,7 +1,8 @@
 /**
- * Demo data (npm run db:seed). Ported from the Flask seed.py: the same 9 categories and 31 medicines commonly sold
- * in Egypt. Brand names belong to their owners and are used only to make the demo realistic; descriptions are
- * short neutral texts written for this project, not medical advice. Prices and stock are DEMO values.
+ * Demo data (npm run db:seed). Ported from the Flask seed.py: the same 9 categories and 26 of its medicines commonly sold
+ * in Egypt, plus a six-product medicube skin care line that is sold only from the /skin-care page. Brand names belong to
+ * their owners and are used only to make the demo realistic; descriptions are short neutral texts written for this
+ * project, not medical advice. Prices and stock are DEMO values.
  *
  * Also creates one demo account per role (web capstone: "test credentials for all three user roles") and, for the
  * dashboard charts, SAMPLE orders spread over the last 30 days for the demo customers. All of it is sample data.
@@ -33,10 +34,13 @@ const CATEGORIES: Array<[string, string, string]> = [
   ["Vitamins & Supplements", "Daily vitamins, minerals and calcium.", IMG("vitamins.jpg")],
   ["Skin Care", "Creams and ointments for skin and wound care.", IMG("skin.jpg")],
   ["Baby & Mother", "Gentle care for babies and young children.", IMG("baby.jpg")],
+  // Sold only from the /skin-care page; the API keeps this category out of the medicine catalogue (SKIN_CARE_LINE).
+  ["Skin Care Collection", "Medicube creams, serums, cleansers and masks.", "/images/products/skin-care/collagen-jelly-cream.webp"],
 ];
 
 const LEAFLET = "Read the leaflet before use and follow your doctor's or pharmacist's advice.";
 const RX = "Prescription only: upload your prescription at checkout; our pharmacist checks it before dispatch.";
+const SKIN_CARE = "Read the label before use and patch-test on a small area first.";
 
 // [category, name, manufacturer, dosage form, price, stock, reorder level, Rx, months to expiry, description]
 type Row = [string, string, string, string, string, number, number, boolean, number, string];
@@ -48,8 +52,6 @@ const PRODUCTS: Row[] = [
   ["Pain & Fever", "Voltaren Emulgel 1%", "Haleon", "Gel", "89.00", 8, 10, false, 24, "Diclofenac gel applied to the skin over painful muscles and joints. " + LEAFLET],
   ["Cold & Flu", "Congestal", "SEDICO", "Tablet", "36.00", 110, 20, false, 18, "Paracetamol, pseudoephedrine and chlorpheniramine for cold and flu symptoms. May cause drowsiness. " + LEAFLET],
   ["Cold & Flu", "Otrivin 0.1% Nasal Spray", "Haleon", "Nasal spray", "52.00", 45, 10, false, 24, "Xylometazoline nasal spray for a blocked nose. Do not use for more than 7 days. " + LEAFLET],
-  ["Cold & Flu", "Strepsils Honey & Lemon", "Reckitt", "Lozenge", "48.00", 80, 15, false, 24, "Throat lozenges with amylmetacresol and dichlorobenzyl alcohol for a sore throat. " + LEAFLET],
-  ["Allergy", "Zyrtec 10 mg", "UCB", "Tablet", "74.00", 60, 10, false, 24, "Cetirizine 10 mg tablets for hay fever and allergic skin reactions. " + LEAFLET],
   ["Allergy", "Claritine 10 mg", "Bayer", "Tablet", "79.00", 40, 10, false, 24, "Loratadine 10 mg tablets, a non-drowsy antihistamine. " + LEAFLET],
   ["Allergy", "Telfast 120 mg", "Sanofi", "Tablet", "98.00", 0, 10, false, 24, "Fexofenadine 120 mg tablets for seasonal allergy symptoms. " + LEAFLET],
   ["Stomach & Digestion", "Antinal 200 mg", "Amoun", "Capsule", "33.00", 95, 20, false, 24, "Nifuroxazide 200 mg capsules, an intestinal anti-infective for diarrhoea. Drink plenty of fluids. " + LEAFLET],
@@ -57,31 +59,68 @@ const PRODUCTS: Row[] = [
   ["Stomach & Digestion", "Buscopan 10 mg", "Sanofi", "Tablet", "44.00", 65, 15, false, 24, "Hyoscine butylbromide 10 mg tablets for stomach cramps and colic. " + LEAFLET],
   ["Stomach & Digestion", "Nexium 40 mg", "AstraZeneca", "Tablet", "210.00", 30, 8, true, 24, "Esomeprazole 40 mg gastro-resistant tablets that reduce stomach acid. " + RX],
   ["Antibiotics", "Augmentin 1 g", "GSK", "Tablet", "135.00", 40, 10, true, 24, "Amoxicillin with clavulanic acid, a broad-spectrum antibiotic. Complete the full course. " + RX],
-  ["Antibiotics", "Zithromax 500 mg", "Pfizer", "Tablet", "165.00", 25, 8, true, 24, "Azithromycin 500 mg tablets, a macrolide antibiotic. " + RX],
   ["Antibiotics", "Flagyl 500 mg", "Sanofi", "Tablet", "28.00", 50, 10, true, 24, "Metronidazole 500 mg tablets for certain bacterial and parasitic infections. Avoid alcohol. " + RX],
   ["Antibiotics", "Ciprobay 500 mg", "Bayer", "Tablet", "120.00", 6, 8, true, 24, "Ciprofloxacin 500 mg tablets, a fluoroquinolone antibiotic. " + RX],
   ["Chronic Care", "Glucophage 500 mg", "Merck", "Tablet", "38.00", 120, 20, true, 24, "Metformin 500 mg tablets for type 2 diabetes. Take with meals. " + RX],
   ["Chronic Care", "Concor 5 mg", "Merck", "Tablet", "72.00", 70, 15, true, 24, "Bisoprolol 5 mg tablets for high blood pressure and heart conditions. " + RX],
-  ["Chronic Care", "Lipitor 20 mg", "Pfizer", "Tablet", "245.00", 30, 8, true, 24, "Atorvastatin 20 mg tablets that lower cholesterol. " + RX],
   ["Vitamins & Supplements", "Centrum Adults", "Haleon", "Tablet", "320.00", 40, 10, false, 24, "Daily multivitamin and multimineral tablets. Food supplements do not replace a varied diet. " + LEAFLET],
   ["Vitamins & Supplements", "Redoxon Vitamin C 1000 mg", "Bayer", "Effervescent tablet", "95.00", 75, 15, false, 18, "Vitamin C 1000 mg effervescent tablets dissolved in water. " + LEAFLET],
-  ["Vitamins & Supplements", "Caltrate 600 + D3", "Haleon", "Tablet", "185.00", 45, 10, false, 24, "Calcium 600 mg with vitamin D3 for bone health. " + LEAFLET],
   ["Skin Care", "Bepanthen Ointment 5%", "Bayer", "Ointment", "68.00", 60, 10, false, 24, "Dexpanthenol ointment for dry, chapped skin and nappy care. " + LEAFLET],
   ["Skin Care", "Daktarin Cream 2%", "Janssen", "Cream", "47.00", 40, 10, false, 24, "Miconazole 2% cream for fungal skin infections. " + LEAFLET],
   ["Skin Care", "Fucidin Cream 2%", "LEO Pharma", "Cream", "78.00", 30, 8, true, 24, "Fusidic acid 2% cream, an antibiotic for skin infections. " + RX],
   ["Baby & Mother", "Sudocrem 125 g", "Teva", "Cream", "175.00", 35, 8, false, 24, "Zinc oxide cream for nappy rash and minor skin irritation. " + LEAFLET],
   ["Baby & Mother", "Daktarin Oral Gel", "Janssen", "Oral gel", "55.00", 25, 8, false, 18, "Miconazole oral gel for oral thrush. Ask the pharmacist before using it for infants. " + LEAFLET],
   ["Baby & Mother", "Johnson's Baby Shampoo 300 ml", "Kenvue", "Shampoo", "140.00", 50, 10, false, 36, "Mild, no-more-tears baby shampoo."],
+  ["Skin Care", "Star Pimple Patches", "Aysh Care", "Patch", "95.00", 80, 15, false, 36, "Star-shaped patches that cover pimples and help you stop touching them. Apply to clean, dry skin. Not for broken skin."],
+  ["Skin Care Collection", "Medicube Collagen Jelly Cream", "medicube", "Cream", "1650.00", 30, 5, false, 30, "Bouncy jelly cream with collagen, soluble collagen and hydrolysed collagen. 110 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Red Succinic Acid Serum", "medicube", "Serum", "1250.00", 25, 5, false, 30, "Serum with succinic acid (10,000 ppm) and niacinamide (50,000 ppm). 30 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Hyaluronic Ceramide Jelly Cream", "medicube", "Cream", "1350.00", 30, 5, false, 30, "Jelly cream with 10 types of hyaluronic acid, ceramide and 2% niacinamide. 50 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Collagen Night Wrapping Mask", "medicube", "Mask", "1450.00", 20, 5, false, 30, "Overnight mask with collagen extract, niacinamide and ceramide NP that fills the skin with moisture while you sleep. 75 ml. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube Zero Foam Cleanser", "medicube", "Cleanser", "750.00", 40, 5, false, 30, "Foam cleanser with melissa extract against pollution and camellia flower extract to clean pores deeply. 120 g. " + SKIN_CARE],
+  ["Skin Care Collection", "Medicube EGF NAD Firming Serum", "medicube", "Serum", "1500.00", 20, 5, false, 30, "Firming serum with EGF, NAD and collagen extract. 30 ml. " + SKIN_CARE],
 ];
 
-/** Generic product pictures by dosage form (licensed stock photos, see public/images/CREDITS.md). */
-function productImage(form: string): string {
-  const f = form.toLowerCase();
-  if (f.includes("capsule")) return IMG("form-capsule.jpg");
-  if (f.includes("cream") || f.includes("ointment") || f.includes("gel")) return IMG("form-cream.jpg");
-  if (f.includes("spray") || f.includes("liquid") || f.includes("suspension") || f.includes("shampoo")) return IMG("form-liquid.jpg");
-  if (f.includes("lozenge") || f.includes("effervescent")) return IMG("form-effervescent.jpg");
-  return IMG("form-tablet.jpg");
+/** One pack photo per product (supplied by the team, see public/images/CREDITS.md), as 960x720 WebP. */
+const PHOTOS: Record<string, string> = {
+  "Panadol 500 mg": "panadol-500",
+  "Panadol Extra": "panadol-extra",
+  "Brufen 400 mg": "brufen-400",
+  "Cataflam 50 mg": "cataflam-50",
+  "Voltaren Emulgel 1%": "voltaren-emulgel",
+  Congestal: "congestal",
+  "Otrivin 0.1% Nasal Spray": "otrivin-nasal-spray",
+  "Claritine 10 mg": "claritine-10",
+  "Telfast 120 mg": "telfast-120",
+  "Antinal 200 mg": "antinal-200",
+  "Gaviscon Peppermint Liquid": "gaviscon-peppermint",
+  "Buscopan 10 mg": "buscopan-10",
+  "Nexium 40 mg": "nexium-40",
+  "Augmentin 1 g": "augmentin-1g",
+  "Flagyl 500 mg": "flagyl-500",
+  "Ciprobay 500 mg": "ciprobay-500",
+  "Glucophage 500 mg": "glucophage-500",
+  "Concor 5 mg": "concor-5",
+  "Centrum Adults": "centrum-adults",
+  "Redoxon Vitamin C 1000 mg": "redoxon-vitamin-c",
+  "Bepanthen Ointment 5%": "bepanthen-ointment",
+  "Daktarin Cream 2%": "daktarin-cream",
+  "Fucidin Cream 2%": "fucidin-cream",
+  "Sudocrem 125 g": "sudocrem-125",
+  "Daktarin Oral Gel": "daktarin-oral-gel",
+  "Johnson's Baby Shampoo 300 ml": "johnsons-baby-shampoo",
+  "Star Pimple Patches": "star-pimple-patches",
+  "Medicube Collagen Jelly Cream": "skin-care/collagen-jelly-cream",
+  "Medicube Red Succinic Acid Serum": "skin-care/red-succinic-acid-serum",
+  "Medicube Hyaluronic Ceramide Jelly Cream": "skin-care/hyaluronic-ceramide-jelly-cream",
+  "Medicube Collagen Night Wrapping Mask": "skin-care/collagen-night-wrapping-mask",
+  "Medicube Zero Foam Cleanser": "skin-care/zero-foam-cleanser",
+  "Medicube EGF NAD Firming Serum": "skin-care/egf-nad-firming-serum",
+};
+
+function productImage(name: string): string {
+  const file = PHOTOS[name];
+  if (!file) throw new Error(`No photo for product "${name}": add it to PHOTOS in prisma/seed.ts.`);
+  return `/images/products/${file}.webp`;
 }
 
 async function seedSampleOrders(customerIds: number[], staffId: number) {
@@ -159,7 +198,7 @@ async function main() {
       { categoryId: catIds[cat], name, manufacturer: maker, description, dosageForm: form, price, initialStock: stock, reorderLevel: reorder, requiresPrescription: rx, expiryDate: expiry },
       undefined,
       null,
-      productImage(form),
+      productImage(name),
     );
   }
   const orders = await seedSampleOrders([ids.CUSTOMER, ...extraCustomers], ids.PHARMACIST);

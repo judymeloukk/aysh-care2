@@ -64,9 +64,13 @@
 }
 .hero__slides img {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transform: scale(1.05);
+  transition:
+    opacity 0.8s ease,
+    transform 4s var(--ease-out);
   &[data-active="true"] {
     opacity: 1;
+    transform: scale(1);
   }
 }
 .hero__stats {
@@ -202,7 +206,7 @@
   -webkit-mask-composite: source-in;
   img {
     object-fit: cover;
-    object-position: center 35%;
+    object-position: center 38%;
   }
 }
 .sky__caption {
@@ -222,6 +226,9 @@
   .sky__photo {
     aspect-ratio: 4 / 5;
     margin-top: 0;
+    img {
+      object-position: 28% center;
+    }
   }
   .sky__caption {
     white-space: normal;
@@ -361,6 +368,9 @@
   overflow: hidden;
   img {
     object-fit: cover;
+  }
+  .place__photo--packing {
+    object-position: 88% center; // the pharmacist and the bag sit on the right
   }
 }
 .place__body {
@@ -543,5 +553,31 @@
   overflow: hidden;
   img {
     object-fit: cover;
+  }
+}
+
+// ---- Photo hover: a slow, slight zoom inside the rounded frame (pointer devices that allow motion only) ----
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero__tile > img,
+  .place__img img,
+  .bento__hold img,
+  .bento__spill img,
+  .steps__photo img,
+  .cta__img img {
+    transition: transform 0.9s var(--ease-out);
+  }
+  .hero__tile:hover > img,
+  .place:hover .place__img img,
+  .bento__card:hover .bento__hold img,
+  .bento__card:hover .bento__spill img,
+  .steps__photo:hover img,
+  .cta__card:hover .cta__img img {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__slides img {
+    transform: none;
+    transition: none;
   }
 }

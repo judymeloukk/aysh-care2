@@ -1,15 +1,11 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { ArrowRight } from "./icons";
+import { BrandMark } from "./brand-mark";
 
-/** Aysh Care mark: a capsule crossing a round tablet, drawn for this project. */
+/** Aysh Care mark: the team logo's symbol (see brand-mark.tsx), decorative wherever it sits next to the name. */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
-      <circle cx="11" cy="20" r="8" fill="currentColor" opacity="0.55" />
-      <rect x="12.5" y="2.5" width="9" height="22" rx="4.5" transform="rotate(38 17 13.5)" fill="currentColor" />
-    </svg>
-  );
+  return <BrandMark className={className} />;
 }
 
 export function Logo({ href = "/", label = "Aysh Care" }: { href?: string; label?: string }) {

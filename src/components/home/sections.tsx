@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AddMe, LogoMark, PillLink, Tag } from "@/components/ui/brand";
+import { STORE_FACTS } from "@/lib/store-facts";
+import { LogoMark, PillLink, Tag } from "@/components/ui/brand";
 import { Card, Check, Clock, File, Lock, ShieldCheck, Sparkle, Truck } from "@/components/ui/icons";
 import { egp } from "@/lib/format";
 import type { Category, StoreInfo } from "@/lib/types";
@@ -8,7 +9,7 @@ import type { Category, StoreInfo } from "@/lib/types";
 /* ---------- 3. Category marquee ---------- */
 export function CategoryStrip({ categories }: { categories: Category[] }) {
   const card = (c: Category, hidden: boolean) => (
-    <Link key={`${c.id}-${hidden}`} href={`/shop?category=${c.id}`} className="cat-card" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
+    <Link key={`${c.id}-${hidden}`} href={`/medicine?category=${c.id}`} className="cat-card" tabIndex={hidden ? -1 : undefined} aria-hidden={hidden || undefined}>
       <span className="cat-card__img">
         {c.imageUrl && <Image src={c.imageUrl} alt="" fill sizes="80px" />}
       </span>
@@ -32,7 +33,7 @@ export function CategoryStrip({ categories }: { categories: Category[] }) {
       </div>
       <p className="t-caption t-muted mb-0" data-reveal>
         {categories.length} categories, from pain relief to baby care.{" "}
-        <Link href="/shop" className="link-u">
+        <Link href="/medicine" className="link-u">
           See everything we stock
         </Link>
       </p>
@@ -55,7 +56,7 @@ export function SkySection() {
         </h2>
       </div>
       <div className="sky__photo" data-sky-photo>
-        <Image src="/images/home/sky.jpg" alt="Two friends hugging and laughing in a sunny field" fill sizes="(max-width: 1100px) 100vw, 1100px" />
+        <Image src="/images/home/doorstep-delivery.webp" alt="A smiling woman at her front door receiving a pharmacy bag from a courier" fill sizes="(max-width: 1100px) 100vw, 1100px" />
       </div>
       <p className="sky__caption">Order in minutes, then follow every step live</p>
     </section>
@@ -78,7 +79,7 @@ export function Bento({ store }: { store: StoreInfo }) {
           <h3 className="t-card">Stock you can see</h3>
           <p>Every product shows live stock, so you know before you order. Up to {store.delivery.maxQtyPerProduct} of each item per order.</p>
           <div className="bento__hold">
-            <Image src="/images/home/bento-vial.jpg" alt="A gloved hand holding a small medicine bottle" fill sizes="(max-width: 991px) 100vw, 400px" />
+            <Image src="/images/home/stockroom.webp" alt="Pharmacy shelves stocked with boxes of medicine" fill sizes="(max-width: 991px) 100vw, 400px" />
           </div>
         </article>
         <article className="bento__card bento__card--mist" data-reveal data-chat>
@@ -130,7 +131,7 @@ export function Places({ store }: { store: StoreInfo }) {
                 <ShieldCheck /> Prescription items wait for a pharmacist&apos;s approval
               </li>
               <li>
-                <Clock /> Delivery hours: <AddMe>delivery hours</AddMe>
+                <Clock /> Delivery hours: {STORE_FACTS.deliveryHours}
               </li>
             </ul>
             <div className="place__actions">
@@ -142,7 +143,7 @@ export function Places({ store }: { store: StoreInfo }) {
         </article>
         <article className="place" data-reveal>
           <div className="place__img">
-            <Image src="/images/home/tile-jar.jpg" alt="An amber medicine bottle on a counter" fill sizes="(max-width: 991px) 100vw, 380px" />
+            <Image src="/images/home/counter-packing.webp" alt="A pharmacist packing a customer's order into a paper bag" fill sizes="(max-width: 991px) 100vw, 380px" className="place__photo--packing" />
           </div>
           <div className="place__body">
             <h3 className="t-card">{egp(d.fee)} delivery</h3>
@@ -151,11 +152,11 @@ export function Places({ store }: { store: StoreInfo }) {
                 <Truck /> Free on orders from {egp(d.freeFrom)}
               </li>
               <li>
-                <Check /> Areas we cover: <AddMe>delivery areas</AddMe>
+                <Check /> Areas we cover: {STORE_FACTS.deliveryAreas}
               </li>
             </ul>
             <div className="place__actions">
-              <PillLink href="/shop" size="sm">
+              <PillLink href="/medicine" size="sm">
                 Start shopping
               </PillLink>
             </div>
@@ -163,7 +164,7 @@ export function Places({ store }: { store: StoreInfo }) {
         </article>
         <article className="place" data-reveal>
           <div className="place__img">
-            <Image src="/images/home/hero-1.jpg" alt="A pharmacist picking a box from the shelves" fill sizes="(max-width: 991px) 100vw, 380px" />
+            <Image src="/images/home/checkout-scan.webp" alt="A medicine box being scanned at the pharmacy till" fill sizes="(max-width: 991px) 100vw, 380px" />
           </div>
           <div className="place__body">
             <h3 className="t-card">Pay your way</h3>
@@ -291,9 +292,9 @@ export function DeliveryCta() {
         </h2>
         <p>Medicines and daily care, brought to your door.</p>
         <div className="cta__img">
-          <Image src="/images/catalog/form-capsule.jpg" alt="" fill sizes="300px" />
+          <Image src="/images/home/blister-packs.webp" alt="" fill sizes="300px" />
         </div>
-        <PillLink href="/shop" className="w-100 justify-content-between">
+        <PillLink href="/medicine" className="w-100 justify-content-between">
           Start shopping
         </PillLink>
       </div>

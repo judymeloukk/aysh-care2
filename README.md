@@ -9,8 +9,15 @@ TypeScript app, REST API, three roles, real-time features, cloud deployment) and
 Flask version. The module names (MOD-01 to MOD-09), services, repositories and database tables stay the same, so
 the existing diagrams still map onto the code.
 
-> **Status (December 2026):** the backend and the home page are complete. The shop, product, cart, checkout, order
-> tracking, account, staff and admin pages are in progress. Automated tests, CI/CD and the live deployment come next.
+> **Status (December 2026):** feature-complete. Storefront, customer account, live order tracking, the pharmacist
+> desk and the admin area all run on the REST API; 65 automated tests (49 Vitest, 16 Playwright end-to-end) pass and CI runs them on every push. The live
+> deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
+>
+> **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
+> 10–30 seconds while the server wakes up.
+>
+> Store contact details on the site (phone, WhatsApp, e-mail, delivery hours and areas, licence number) are
+> **sample values** in [`src/lib/store-facts.ts`](src/lib/store-facts.ts). Replace them before launch.
 
 ## Features
 
@@ -45,7 +52,9 @@ Roles are enforced on the server for every API route, not only hidden in the int
 - **Security:** bcrypt password hashing, JWT access cookie (15 min) with rotating refresh tokens and reuse
   detection, httpOnly cookies, helmet, CORS allowlist, Origin check against CSRF, rate limiting, input validation,
   parameterised queries
-- **Planned hosting:** Render (web service), Neon (managed PostgreSQL), Cloudinary (files)
+- **Charts:** Recharts on the staff dashboard (each chart also has a table view)
+- **Testing:** Vitest, Supertest, Testing Library, Playwright with axe-core; GitHub Actions CI
+- **Hosting:** Railway (Docker container), Neon (managed PostgreSQL), Cloudinary (files)
 
 ## Architecture
 
@@ -131,7 +140,9 @@ In development, e-mails are not sent: they are written as `.eml` files to `var/o
 | `npm run db:seed` | Load demo data (only into an empty catalogue) |
 | `npm run db:reset` | Drop and recreate the database (destroys local data) |
 | `npm run typecheck` | TypeScript check |
-| `npm test` | Automated tests (being added) |
+| `npm test` | All automated tests (unit, API against `aysh_test`, UI) |
+| `npm run test:e2e` | Playwright end-to-end and accessibility tests against the running local app |
+| `npm run lint` | ESLint |
 
 ### Environment variables
 
@@ -145,6 +156,118 @@ All variables are documented in [`.env.example`](.env.example). The real `.env` 
 | `CORS_ORIGINS` | Allowed browser origins |
 | `STORAGE_DRIVER`, `CLOUDINARY_URL` | `local` files or Cloudinary |
 | `NOTIFIER`, `SMTP_*`, `MAIL_FROM` | `outbox` files or real SMTP e-mail |
+| `IDLE_SLEEP_MINUTES` | Minutes without visitors before the app goes quiet so the host can sleep it (empty = always on) |
+
+## Testing
+
+```bash
+npm run db:start   # the tests use the aysh_test database from TEST_DATABASE_URL
+npm test
+```
+
+The test run applies the migrations to `aysh_test`, loads the demo seed if the catalogue is empty, and then runs
+49 Vitest tests named after the SE Phase-2 test cases (TC-01 … TC-62):
+
+| File | Tests | Covers |
+|---|---|---|
+| `tests/unit/rules.test.ts` | 12 | Bill and free delivery, order state machine (SM-01), password policy, card checks |
+| `tests/unit/idle.test.ts` | 2 | Pausing the job queue and database pool when the site is idle |
+| `tests/api/auth.test.ts` | 10 | Registration, verification, roles on every route, lockout, log-out, user deactivation, profile, addresses, data removal |
+| `tests/api/shop.test.ts` | 13 | Search and filters, hidden products, injection, cart limits, COD and card checkout, declined card, prescription upload / approve / reject with refund, privacy between customers, status workflow, cancellation, two buyers for the last unit, restock, audit, settings |
+| `tests/ui/components.test.tsx` | 6 | Bill display, accessible form errors, status labels, pagination |
+| `tests/ui/live-validation.test.tsx` | 6 | Live form validation: messages on blur and while typing, nothing sent while a field is wrong |
+
+**End-to-end tests (Playwright).** With the database and the app running (`npm run db:start`, `npm run dev`):
+
+```bash
+npm run test:e2e   # uses the installed Google Chrome locally; CI uses Playwright's Chromium
+```
+
+16 tests in `tests/e2e` (after logging in once per role): a customer checks out and sees the pharmacist's
+confirmation arrive live, a new customer registers with live validation and verifies the e-mail from the outbox,
+guests, customers and pharmacists are kept out of pages that are not theirs, an admin adds and deletes a category,
+hiding a product and deactivating an account ask for confirmation first, and the key pages of every role fit a
+375 px screen, log no console errors and pass an axe-core WCAG 2.1 AA scan.
+The configuration refuses any address or database that is not local, so the tests never touch the live site.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs type check, lint, the Vitest tests, a
+production build and then the Playwright tests against that build, on every push and pull request, with a PostgreSQL
+service container.
+
+## Deployment
+
+The app runs as one Docker container ([`Dockerfile`](Dockerfile)) on **Railway** (no credit card needed for the
+trial and the Free plan): one Node process serves the pages, the API, Socket.IO and the jobs. The database is
+**Neon** (managed PostgreSQL) and uploaded files go to **Cloudinary**.
+
+| Piece | Where |
+|---|---|
+| Container build | `Dockerfile`: `npm ci`, `npm run build`; at start `prisma migrate deploy`, the seed (fills an empty catalogue only), `npm start` on Railway's `PORT` |
+| Service settings | Set in the Railway dashboard (Railway no longer reads a config file for new services): branch `feature/storefront`, builder **Dockerfile**, health check `/api/health`, **Serverless** on, region US East, port 8080 |
+| CI/CD | Railway deploys every push to the connected branch, with **Wait for CI** on: the GitHub Actions checks ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) must pass first |
+| Public URL | <https://aysh-care2-production.up.railway.app> (the app reads it from Railway's `RAILWAY_PUBLIC_DOMAIN`) |
+
+Service variables (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the
+job queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local
+ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`, `IDLE_SLEEP_MINUTES=5`.
+
+To set it up again:
+
+1. Put `NEON_DATABASE_URL`, `NEON_DIRECT_URL` and `CLOUDINARY_URL` in `.env`.
+2. Run `node scripts/railway-env.mjs`. It creates the production secrets once (kept in `.env`) and writes
+   `.env.railway`, which is git-ignored.
+3. In Railway: **New Project → Deploy from GitHub repo** and pick this repository.
+4. In the service **Settings**: set the branch, choose the **Dockerfile** builder, set the health check path to
+   `/api/health`, turn on **Wait for CI** and **Serverless**, and under **Networking** generate a domain on port 8080.
+5. In **Variables → New Variable**, paste the whole of `.env.railway` (Railway splits it into the 8 variables). Do not
+   add Railway's "Suggested Variables": they are the local values from `.env.example` (localhost, `development`).
+6. Click **Deploy**.
+
+**Sleeping when idle.** With `IDLE_SLEEP_MINUTES=5` the app stops its job queue and closes its database connections
+after 5 minutes without visitors ([`server/idle.ts`](server/idle.ts)), so Railway's **App Sleeping** (service
+**Settings → Serverless**) can stop it and the Neon database can suspend too. The next visit wakes it in about
+10–30 seconds. Scheduled jobs (expiry sweep, low-stock sweep, daily report) run only while the site is awake; the
+expiry sweep also runs at every start.
+
+**Before the exam: keep the site awake.** A sleeping service can answer the first visit with Railway's "Application
+failed to respond" (502) while it wakes. So that this never happens during the defense:
+
+1. The day before the exam (22 December), open Railway → the service → **Settings → Deploy → Serverless**, switch
+   it **off**, then click **Redeploy** (the setting takes effect with the next deployment).
+2. Open the live URL and `/api/health` once. The site now stays up. Leave `IDLE_SLEEP_MINUTES` as it is: after 5 quiet
+   minutes the app still closes its database connections, so Neon can suspend; the next page then waits only for the
+   database to resume, not 10–30 seconds for the container.
+3. After the exam, switch **Serverless** back **on** and click **Redeploy**.
+
+Cost of two days awake: Railway bills $10 per GB of RAM and $20 per vCPU per month, by the minute. The production
+build measured on a laptop used about 130 MB at rest (816 MB at the peak of the 200-user load test), so two days at
+0.2–0.3 GB and 0.02–0.1 vCPU come to roughly $0.15–0.35 of credit. Even at the trial's ceiling (1 GB and 2 vCPU
+busy the whole time) it would be about $3.30. Check **Usage** in the Railway workspace first: the trial is $5 once,
+for 30 days.
+
+**After the Railway trial ends** (30 days or $5 of usage, whichever comes first) the service stops. To bring it back
+on the Free plan ($5 of usage credit a month, no card):
+
+1. In Railway open **Workspace → Plans** and click **Downgrade to Free**.
+2. Open the service, check that **Settings → Serverless (App Sleeping)** is on, and click **Redeploy**.
+3. Open the live URL once and check `/api/health`. The data lives in Neon, so nothing is lost.
+
+If the monthly credit is not enough to keep the site up while it is being graded, move it to another host (for
+example Azure for Students) with the same `Dockerfile` and variables.
+
+E-mails are written to the server's outbox until SMTP details are added (`NOTIFIER=smtp` and the
+`SMTP_*` variables), so the demo accounts are the way to log in on the live site. The health check is `/api/health`.
+
+## Documentation
+
+- [`docs/report/AyshCare_Technical_Report.pdf`](docs/report/AyshCare_Technical_Report.pdf): final technical report
+- [`docs/wireframes/AyshCare_Wireframes.pdf`](docs/wireframes/AyshCare_Wireframes.pdf): low-fidelity wireframes of the
+  main screens for all three roles
+- [`docs/diagrams/`](docs/diagrams/): architecture (ARCH-01) and database (ERD-01) diagrams as draw.io files and SVGs,
+  generated from one description by `python docs/diagrams/build.py`
+- [`docs/openapi.yaml`](docs/openapi.yaml): OpenAPI 3.1 description of all API routes
+- [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md): where each SE Phase-2 diagram (IMPL-01, class diagrams V1–V3,
+  ERD-01, SD-01 … SD-12, SM-01, patterns) and test case lives in this code
 
 ## API overview
 
@@ -153,7 +276,7 @@ All endpoints are under `/api/v1` and return JSON. Errors share one shape:
 
 | Group | Examples |
 |---|---|
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me` |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me`, `GET /auth/session` |
 | Catalogue | `GET /store`, `/categories`, `/products?q=&category=&inStock=&rx=&sort=&page=`, `/products/:id` |
 | Customer | `GET/POST/PATCH/DELETE /cart…`, `POST /orders` (multipart, optional prescription), `GET /orders`, `POST /orders/:id/cancel`, `/account…` |
 | Staff | `GET /staff/dashboard`, `/staff/orders`, `POST /staff/orders/:id/status`, `/staff/prescriptions`, `POST /staff/orders/:id/prescription/approve\|reject`, `/staff/inventory` |
@@ -175,11 +298,58 @@ server/
   realtime/        Socket.IO
 src/
   app/             Next.js pages and layouts
-  components/      site, home and UI components
+  components/      site, home, shop, desk (staff/admin) and UI components
   lib/             API clients, session hooks, formatting
   styles/          design tokens, Bootstrap theme, components, motion
 public/images/     photos (see CREDITS.md)
+tests/             unit, API, UI (Vitest) and end-to-end (Playwright) tests
+docs/              report, wireframes, diagrams, OpenAPI and traceability
 ```
+
+## Team & Contributions
+
+| Member | Student ID | GitHub |
+|---|---|---|
+| Judy Melouk | 692400103 | [@judymeloukk](https://github.com/judymeloukk) |
+| Susanah | 692400590 | _to be added_ |
+| Thomas Fikry | 692400168 | _to be added_ |
+
+### Who did what
+
+| Area | Task | Team member(s) |
+|---|---|---|
+| Planning & documents | Requirements / SRS | Susanah, Judy |
+| | Jira planning (issues, sprints) | Thomas |
+| | ERD & class diagram | Thomas, Susanah |
+| | Architecture & implementation diagrams (ARCH-01, IMPL-01) | Thomas, Judy |
+| | Traceability matrix | Susanah, Judy |
+| Design | UI/UX design & Figma | Judy |
+| | Wireframes | Judy, Susanah |
+| | Aysh Care logo & brand | Judy |
+| | Product photos & content (medicine + skin care) | Susanah, Judy |
+| Frontend | Home page | Judy |
+| | Medicine page (catalogue, search, filters) | Judy |
+| | Skin Care page (3D wheel) | Judy |
+| | Cart, checkout & card payment | Judy |
+| | Login / register | Judy |
+| | Prescriptions & Delivery pages | Judy |
+| | Animations (logo intro, loading screens, snow) | Judy |
+| | Responsive / mobile layout | Judy |
+| Backend | Express API | Thomas |
+| | Database (PostgreSQL, Prisma schema, seed) | Thomas |
+| | Authentication & user roles | Thomas |
+| | Security (rate limiting, CORS, headers, validation) | Thomas |
+| | Real-time updates (Socket.IO) | Thomas |
+| | Staff / pharmacist / admin dashboard | Thomas |
+| | Image uploads (Cloudinary) | Thomas |
+| Testing & delivery | Automated tests (unit + Playwright) | Thomas, Susanah |
+| | Manual testing & test report | Susanah |
+| | Deployment (Railway, Neon, Cloudinary) | Thomas, Judy |
+| | Poster | Judy, Susanah |
+| | Demo video | All members |
+| | Final report | All members |
+
+> **Note on the commit history:** some team members had laptop problems during the project, so most commits were pushed from one machine (Judy's). The table above shows each member's actual contribution.
 
 ## Credits
 

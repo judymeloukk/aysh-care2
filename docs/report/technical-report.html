@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aysh Care: final technical report</title>
+<!--
+  Final technical report (Web capstone M4 and §5 "final PDF architectural report"). Render with:
+    node scripts/html-to-pdf.mjs docs/report/technical-report.html docs/report/AyshCare_Technical_Report.pdf
+  Figures: ../diagrams/*.svg (python docs/diagrams/build.py) and img/*.jpg (screenshots of the live site).
+-->
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm;
+    @bottom-center { content: "Aysh Care · Final technical report · page " counter(page) " of " counter(pages); font: 8pt Arial, sans-serif; color: #667; } }
+  @page :first { @bottom-center { content: none; } }
+  * { box-sizing: border-box; }
+  body { font: 10pt/1.5 Georgia, "Times New Roman", serif; color: #1a1f2b; margin: 0; }
+  h1, h2, h3, .cap, table, .kicker, .meta { font-family: Arial, Helvetica, sans-serif; }
+  h1 { font-size: 26pt; color: #0b1b33; margin: 0 0 4mm; line-height: 1.15; }
+  h2 { font-size: 15pt; color: #0b1b33; border-bottom: 1.5px solid #0b1b33; padding-bottom: 1.5mm; margin: 8mm 0 3mm; break-after: avoid; }
+  h3 { font-size: 11pt; color: #22365e; margin: 5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; text-align: justify; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 8.6pt Consolas, "Courier New", monospace; background: #eef1f6; padding: 0 2px; border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.6pt; margin: 2mm 0 4mm; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 0.6pt solid #b8c0cf; padding: 1.3mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #e4eaf4; }
+  figure { margin: 3mm 0 5mm; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 0.6pt solid #c9d0dc; }
+  .cap { font-size: 8.5pt; color: #445; margin-top: 1.5mm; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+  .kicker { text-transform: uppercase; letter-spacing: 0.12em; font-size: 9pt; color: #3a5a9a; }
+  .meta { font-size: 10pt; }
+  .meta td { border: none; padding: 1mm 0; }
+  .meta td:first-child { width: 42mm; color: #556; }
+  .box { border: 1pt solid #3a5a9a; background: #f3f6fc; padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .box.todo { border-color: #b07d12; background: #fff8e6; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .toc { font-family: Arial, sans-serif; font-size: 10pt; columns: 2; }
+  .toc div { margin-bottom: 1mm; }
+  @page wide { size: A4 landscape; margin: 12mm; }
+  .landscape { page: wide; break-before: page; break-after: page; }
+  .landscape figure { margin: 0; }
+  .landscape img { max-height: 172mm; }
+  .num { text-align: right; }
+  .small { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <p class="kicker">Web Programming capstone · Software Engineering Phase 2</p>
+    <h1>Aysh Care<br>Final technical report</h1>
+    <p style="font-size:13pt;text-align:left">An online pharmacy where customers order everyday and prescription medicines, a pharmacist checks
+    every prescription before an order ships, and customers follow their order live.</p>
+  </div>
+  <img src="img/home.jpg" alt="Aysh Care home page" style="width:100%;border:0.6pt solid #c9d0dc">
+  <table class="meta">
+    <tr><td>Team</td><td>Judy Melouk (692400103) · Susanah (692400590) · Thomas Fikry (692400168)</td></tr>
+    <tr><td>Live site</td><td>https://aysh-care2-production.up.railway.app</td></tr>
+    <tr><td>Source code</td><td>https://github.com/judymeloukk/aysh-care2 (branch <code>feature/storefront</code>, pull request #2)</td></tr>
+    <tr><td>Version</td><td>December 2026</td></tr>
+  </table>
+</section>
+
+<h2>Contents</h2>
+<div class="toc">
+  <div>1. Summary</div><div>2. Problem and scope</div><div>3. Requirements</div><div>4. Architecture</div>
+  <div>5. Technology choices</div><div>6. Database design</div><div>7. API design</div><div>8. Advanced workflows</div>
+  <div>9. Security</div><div>10. Frontend, accessibility and responsiveness</div><div>11. Testing and quality</div>
+  <div>12. Deployment and DevOps</div><div>13. Challenges and decisions</div><div>14. Limitations and future work</div>
+  <div>15. Team contributions</div><div>16. Use of AI tools and third-party material</div><div>Appendix: where to find things</div>
+</div>
+
+<h2>1. Summary</h2>
+<p>Aysh Care is a full-stack web application for a small pharmacy. It has three roles: <b>customers</b> shop, check
+out (card or cash on delivery), upload prescriptions and track their orders; <b>pharmacists</b> review prescriptions,
+move orders through their statuses and manage stock; <b>admins</b> also manage products, categories, users,
+settings and the audit log. The system is written in TypeScript: a Next.js 16 frontend and an Express 5 REST API
+run in one Node.js process, with PostgreSQL through Prisma, Socket.IO for live updates and pg-boss for background
+jobs. It is deployed as a Docker container on Railway with a managed Neon PostgreSQL database and Cloudinary for
+files, behind HTTPS, and every push runs type checks, linting, 49 Vitest tests and 15 Playwright end-to-end tests
+in GitHub Actions before Railway deploys it.</p>
+<p>The same system serves the Software Engineering Phase 2 course. It is a rewrite of the team's earlier Flask
+prototype that keeps the module structure (MOD-01 to MOD-09), the services, repositories and tables of the SE design,
+so the SRS, UML diagrams and test cases map onto the code (see <code>docs/TRACEABILITY.md</code>).</p>
+
+<h2>2. Problem and scope</h2>
+<p>As the SRS (§1.4) describes, the pharmacy keeps its records by hand: stock, supplier, customer and bill details
+are on paper and in spreadsheets, stock is updated manually so medicines run out unnoticed, customers have to travel
+to the pharmacy to learn whether a medicine is available and what it costs, products cannot be compared in one place,
+and there is no home delivery. Aysh Care replaces this with one web platform:</p>
+<ul>
+  <li>a searchable catalogue with categories, filters, live availability and prescription badges;</li>
+  <li>a cart and checkout with the pharmacy's delivery rules (30 EGP, free from 500 EGP, at most 10 units of a product);</li>
+  <li>prescription upload at checkout, stored encrypted, approved or rejected by a pharmacist with a reason;</li>
+  <li>an order state machine (Pending → Confirmed → Out for delivery → Delivered, or Cancelled) with live updates;</li>
+  <li>a staff desk with a dashboard, order queue, prescription review, inventory with low-stock and expiry alerts;</li>
+  <li>an admin area for products, categories, users and staff accounts, settings and an audit log.</li>
+</ul>
+<p><b>Out of scope:</b> real card processing (a simulated gateway in test mode stands in for a provider), courier
+integration, and sending real e-mails from the live demo (messages are written to the server's outbox until SMTP
+details are configured).</p>
+
+<h2>3. Requirements</h2>
+<p>The requirements come from the SE Phase 2 SRS: functional requirements FR-001 to FR-082 grouped into nine
+modules, non-functional requirements NFR-001 to NFR-033 and business rules BR-1 to BR-6. The table maps each module
+to its main code.</p>
+<table>
+  <tr><th>Module</th><th>What it covers</th><th>Main code</th></tr>
+  <tr><td>MOD-01 Accounts</td><td>Register, verify e-mail, log in, lock-out, reset, profile, addresses</td><td><code>account.service.ts</code>, <code>session.service.ts</code></td></tr>
+  <tr><td>MOD-02 Catalogue</td><td>Search, filters, sorting, pagination, availability</td><td><code>catalog.service.ts</code>, <code>product.repository.ts</code></td></tr>
+  <tr><td>MOD-03 Cart and bill</td><td>Cart limits, delivery fee, free-delivery threshold</td><td><code>cart.service.ts</code>, <code>domain/rules.ts</code></td></tr>
+  <tr><td>MOD-04 Orders</td><td>Checkout, order numbers, status machine, cancellation</td><td><code>order.service.ts</code>, <code>order-lifecycle.service.ts</code></td></tr>
+  <tr><td>MOD-05 Payment</td><td>Card (simulated gateway) or cash on delivery, refunds</td><td><code>adapters/payment-gateway.ts</code></td></tr>
+  <tr><td>MOD-06 Prescriptions</td><td>Upload, encryption, review</td><td><code>prescription.service.ts</code>, <code>lib/crypto.ts</code></td></tr>
+  <tr><td>MOD-07 Inventory</td><td>Products, restocking, expiry, low-stock alerts</td><td><code>inventory.service.ts</code>, <code>stock-alert.service.ts</code></td></tr>
+  <tr><td>MOD-08 Notifications</td><td>E-mails through a job queue, daily report</td><td><code>notification.service.ts</code>, <code>jobs/queue.ts</code></td></tr>
+  <tr><td>MOD-09 Audit and settings</td><td>Audit log, editable delivery settings</td><td><code>audit.service.ts</code>, <code>settings.repository.ts</code></td></tr>
+</table>
+<p>Low-fidelity wireframes of the main screens for all three roles are in <code>docs/wireframes/AyshCare_Wireframes.pdf</code>.</p>
+
+<h2>4. Architecture</h2>
+<p>The system follows a <b>layered MVC</b> architecture inside a single Node.js process (Figure 1). The browser talks
+only to the REST API under <code>/api/v1</code> and to Socket.IO on the same origin; it never reaches the database.
+Next.js server components render pages and read the same API over a loopback connection, so business rules live in
+one place.</p>
+<ul>
+  <li><b>View:</b> Next.js pages and React components (<code>src/app</code>, <code>src/components</code>).</li>
+  <li><b>Controller:</b> five Express routers (<code>server/controllers</code>): they validate input, call one service and shape the JSON.</li>
+  <li><b>Model:</b> services with the business logic, the domain rules, and repositories over Prisma.</li>
+</ul>
+<p>Design patterns from the SE design are kept: <b>Repository</b> (database access behind repositories),
+<b>Adapter</b> (<code>IPaymentGateway</code>, <code>INotificationService</code>, <code>IFileStorage</code>, each with a
+development and a production implementation), <b>Observer</b> (an in-process event bus; the stock-alert service and
+the realtime layer subscribe), <b>Unit of Work</b> (a transaction whose events and e-mails run only after it commits)
+and a <b>state machine</b> for orders (SM-01).</p>
+<div class="landscape"><figure><img src="../diagrams/ARCH-01-SystemArchitecture.svg" alt="System architecture diagram"><div class="cap">Figure 1. ARCH-01 system architecture (<code>docs/diagrams/ARCH-01-SystemArchitecture.drawio</code>).</div></figure></div>
+
+<h2>5. Technology choices</h2>
+<table>
+  <tr><th>Layer</th><th>Choice</th><th>Why</th></tr>
+  <tr><td>Frontend</td><td>Next.js 16 (App Router), React 19, TypeScript, Bootstrap 5 with Sass, TanStack Query</td><td>Server rendering for the public catalogue (fast first load, shareable filter URLs); components and typed API data across the app.</td></tr>
+  <tr><td>Backend</td><td>Express 5, Node.js 24</td><td>A small, well-known REST framework; one language and one type system front to back.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL with Prisma 7</td><td>Relational data with transactions and CHECK constraints; typed queries and versioned migrations.</td></tr>
+  <tr><td>Realtime</td><td>Socket.IO 4</td><td>Rooms per customer and for staff, cookie authentication, automatic reconnection.</td></tr>
+  <tr><td>Jobs</td><td>pg-boss 12</td><td>A job queue stored in the same PostgreSQL database: retries and schedules without another service.</td></tr>
+  <tr><td>Files</td><td>Cloudinary (production), local folder (development)</td><td>Durable storage that survives container restarts; behind the <code>IFileStorage</code> adapter.</td></tr>
+  <tr><td>Charts</td><td>Recharts</td><td>Dashboard charts, each with a table view.</td></tr>
+  <tr><td>Testing</td><td>Vitest, Supertest, Testing Library, Playwright, axe-core</td><td>Unit, API, component and real-browser tests; accessibility scan.</td></tr>
+  <tr><td>Hosting</td><td>Docker on Railway, Neon, Cloudinary, GitHub Actions</td><td>Free tiers without a credit card; managed database and HTTPS.</td></tr>
+</table>
+
+<h2>6. Database design</h2>
+<p>The database has 17 tables (Figure 2), defined in <code>prisma/schema.prisma</code> and created by the migration in
+<code>prisma/migrations</code>. Beyond the core shop tables it keeps hashed one-time tokens, rotating refresh tokens,
+the order status history, an audit log and editable settings. Rules that the ORM cannot express are CHECK constraints
+in the migration: prices and payments above zero, stock never negative, cart quantities from 1 to 10, an order total
+equal to subtotal plus delivery fee, and a rejected prescription must have a note. Indexes support the frequent
+queries (orders by customer and date, by status and date; products by name and category; open alerts). The seed
+(<code>prisma/seed.ts</code>) fills an empty database with 9 categories, the demo catalogue, one account per role and
+sample orders for the dashboard; it refuses to run when products exist.</p>
+<div class="landscape"><figure><img src="../diagrams/ERD-01-EntityRelationshipDiagram.svg" alt="Entity-relationship diagram"><div class="cap">Figure 2. ERD-01, the 17 tables and their relationships (<code>docs/diagrams/ERD-01-EntityRelationshipDiagram.drawio</code>).</div></figure></div>
+
+<h2>7. API design</h2>
+<p>The REST API lives under <code>/api/v1</code> and is described in OpenAPI 3.1 (<code>docs/openapi.yaml</code>, 55
+paths). Resources are grouped by role: authentication, public catalogue, customer (cart, orders, prescriptions,
+account), staff (dashboard, orders, prescriptions, inventory) and admin (products, categories, users, settings,
+audit). Lists are paginated on the server (<code>page</code>, <code>pageSize</code>) and return
+<code>{ items, total, page, pageSize, totalPages }</code>. Every error has one shape,
+<code>{ "error": { "code", "message", "details" } }</code>, with field messages in <code>details</code> so forms can
+show them next to the right field. State-changing requests need the session cookie and a matching
+<code>Origin</code> header.</p>
+<table>
+  <tr><th>Group</th><th>Examples</th></tr>
+  <tr><td>Auth</td><td><code>POST /auth/register</code>, <code>/auth/verify</code>, <code>/auth/login</code>, <code>/auth/refresh</code>, <code>/auth/logout</code>, <code>GET /auth/session</code></td></tr>
+  <tr><td>Catalogue</td><td><code>GET /categories</code>, <code>/products?q=&amp;category=&amp;rx=&amp;sort=&amp;page=</code>, <code>/products/:id</code></td></tr>
+  <tr><td>Customer</td><td><code>GET/POST/PATCH/DELETE /cart…</code>, <code>POST /orders</code> (multipart with an optional prescription), <code>POST /orders/:id/cancel</code></td></tr>
+  <tr><td>Staff</td><td><code>GET /staff/dashboard</code>, <code>POST /staff/orders/:id/status</code>, <code>POST /staff/orders/:id/prescription/approve|reject</code></td></tr>
+  <tr><td>Admin</td><td><code>/admin/products</code>, <code>/admin/categories</code>, <code>/admin/users</code>, <code>/admin/settings</code>, <code>/admin/audit</code></td></tr>
+</table>
+
+<h2>8. Advanced workflows</h2>
+<h3>8.1 Real-time updates (Socket.IO)</h3>
+<p>Services publish domain events (<code>order.created</code>, <code>order.status</code>,
+<code>prescription.pending</code>, <code>stock.low</code>) on an in-process bus only after their transaction
+commits. The realtime layer authenticates each socket with the session cookie, joins it to <code>user:&lt;id&gt;</code>
+and, for staff, to <code>staff</code>, and forwards the events. A customer's order page updates by itself when a
+pharmacist moves the order; staff see new orders, prescriptions and low-stock alerts as notifications. The
+Playwright test <code>order-flow.spec.ts</code> checks this with two browsers.</p>
+<h3>8.2 Background jobs (pg-boss)</h3>
+<p>E-mails are queued as <code>send-email</code> jobs with retries, so a slow mail server never blocks a request.
+Scheduled jobs hide expired products (02:00), re-check low stock (02:10) and send the admin a daily report (07:00,
+Cairo time). On the free hosting plan the app pauses the queue and closes its database pool after five minutes
+without visitors (<code>server/idle.ts</code>) so the host can sleep it; the next visit wakes it.</p>
+<h3>8.3 Cloud file storage and encrypted prescriptions</h3>
+<p>Product and category photos are uploaded through the admin area to Cloudinary. Prescriptions (JPG, PNG or PDF up to
+5 MB, checked by their content, not their name) are encrypted with AES-256-GCM before they are stored and are only
+served, decrypted, to staff through the API.</p>
+<h3>8.4 Payments and the dashboard</h3>
+<p>Card payments go through <code>IPaymentGateway</code>; the simulated gateway authorises and refunds in test mode
+and never stores card numbers. Cancelling or rejecting a paid order refunds it. The staff dashboard (Figure 3) shows
+totals and four charts over 7, 30 or 90 days, each with a table view.</p>
+<div class="two">
+  <figure><img src="img/staff-dashboard.jpg" alt="Staff dashboard"><div class="cap">Figure 3. Pharmacist dashboard (live site).</div></figure>
+  <figure><img src="img/order-tracking.jpg" alt="Order tracking page"><div class="cap">Figure 4. Customer order tracking, updated live.</div></figure>
+</div>
+
+<h2>9. Security</h2>
+<table>
+  <tr><th>Threat</th><th>Measure</th></tr>
+  <tr><td>Stolen passwords</td><td>bcrypt with cost 12; password policy (at least 8 characters with a digit); lock-out for 15 minutes after 5 failed log-ins; messages never reveal whether an e-mail exists.</td></tr>
+  <tr><td>Session theft</td><td>JWT access token (15 minutes) and a refresh token in httpOnly, Secure cookies (SameSite Lax and Strict). Refresh tokens rotate on every use; reusing an old one revokes the whole family. Sessions end after 30 idle minutes or 7 days.</td></tr>
+  <tr><td>Broken access control</td><td><code>requireRole</code> on every staff and admin route; customers can only read their own orders and prescriptions (tested); pages also check the role.</td></tr>
+  <tr><td>CSRF</td><td>Origin check on state-changing requests, SameSite cookies, CORS allowlist.</td></tr>
+  <tr><td>Injection and XSS</td><td>Prisma parameterised queries; input validation on the server; React escapes all output; e-mails are plain text; helmet headers.</td></tr>
+  <tr><td>Abuse</td><td>Rate limits: 300 API requests a minute and 20 log-in attempts per 15 minutes per address.</td></tr>
+  <tr><td>Sensitive files</td><td>Content sniffing, size limits, AES-256-GCM encryption at rest, staff-only download.</td></tr>
+  <tr><td>Secrets</td><td>Only in environment variables (Railway); <code>.env</code> is git-ignored; production secrets differ from development ones; CI generates throwaway secrets for each run.</td></tr>
+  <tr><td>Transport</td><td>HTTPS on Railway; HTTP is redirected to HTTPS in production.</td></tr>
+</table>
+
+<h2>10. Frontend, accessibility and responsiveness</h2>
+<p>The storefront is server-rendered: catalogue filters are plain links and a GET form, so each filtered list has its
+own URL and works without JavaScript. Interactive screens (cart, checkout, the staff desk) use TanStack Query on the
+REST API. Shared components (<code>src/components/ui/kit.tsx</code>) give every form the same field, error and
+submit behaviour. Fields validate as the user types: each one checks itself when the user leaves it and while they
+correct it, using the same patterns and wording as the server (<code>src/lib/field-rules.ts</code>), and a form sends
+nothing while a field is wrong. Server messages stay next to their field until it is edited.</p>
+<p>For accessibility, all pages have a skip link, visible focus styles, labelled fields with errors linked by
+<code>aria-describedby</code>, live regions for status messages, table views for charts, and motion that respects
+<code>prefers-reduced-motion</code>. An axe-core scan (WCAG 2.1 A and AA rules) of the key pages of all roles runs in
+every CI build and fails on any serious or critical problem; the first scan found four issues (scrollable tables not
+reachable by keyboard, a link distinguished only by colour, two pager labels), which were fixed. Layouts were checked
+at 1440, 768 and 375 px; wide staff tables scroll inside their own box, and an e2e test fails if any key page scrolls
+sideways at 375 px or logs a console error.</p>
+<div class="two">
+  <figure><img src="img/medicine.jpg" alt="Medicine catalogue"><div class="cap">Figure 5. Catalogue with filters (desktop).</div></figure>
+  <figure><img src="img/m-medicine.jpg" alt="Catalogue on a phone" style="max-height:62mm"><div class="cap">Figure 6. The same page at 375 px.</div></figure>
+</div>
+
+<h2>11. Testing and quality</h2>
+<p>Testing has four levels. All automated tests run in CI against a real PostgreSQL 16 database.</p>
+<table>
+  <tr><th>Level</th><th>Tool</th><th>Files</th><th class="num">Tests</th></tr>
+  <tr><td>Unit: bill, state machine, password policy, card checks, idle sleep</td><td>Vitest</td><td><code>tests/unit/rules.test.ts</code>, <code>idle.test.ts</code></td><td class="num">14</td></tr>
+  <tr><td>API integration: auth, roles, lock-out, catalogue, cart, checkout, payments, prescriptions, status flow, stock race, audit, settings</td><td>Vitest + Supertest</td><td><code>tests/api/auth.test.ts</code>, <code>shop.test.ts</code></td><td class="num">23</td></tr>
+  <tr><td>Components: bill, accessible fields, status labels, pager, live validation</td><td>Vitest + Testing Library</td><td><code>tests/ui/*.test.tsx</code></td><td class="num">12</td></tr>
+  <tr><td>End to end in Chromium: checkout with live status update, register and verify, role access, admin categories, 375 px and console check, axe scan</td><td>Playwright + axe-core</td><td><code>tests/e2e/*.spec.ts</code></td><td class="num">15</td></tr>
+  <tr><td colspan="3"><b>Total automated tests</b> (plus 3 Playwright log-in setup steps)</td><td class="num"><b>64</b></td></tr>
+</table>
+<p>The API tests are named after the SE test cases (TC-01 … TC-62). The manual test cases were run on this build; the
+results are in <code>docs/testing/AyshCare_Manual_Test_Report.pdf</code>. Code quality is kept by TypeScript in strict
+mode, ESLint (Next.js rules, 0 errors), small focused modules and a consistent error model.</p>
+<p>The CI pipeline (<code>.github/workflows/ci.yml</code>) runs on every push and pull request: install, type check,
+lint, Vitest, production build, then the Playwright suite against the built app with freshly generated secrets.
+The Playwright configuration refuses any address or database that is not local, so the tests can never write to the
+live site.</p>
+
+<h2>12. Deployment and DevOps</h2>
+<p>The app is built into one Docker image (<code>Dockerfile</code>). On start it applies pending migrations, runs the
+seed (which only fills an empty database) and starts the server on Railway's port. Railway builds every push to the
+connected branch, but only after the GitHub Actions checks pass (<i>Wait for CI</i>), and switches traffic once the
+health check (<code>/api/health</code>, which also reports the database and job queue) answers. The database is Neon
+(managed PostgreSQL over TLS, pooled connections for the app and a direct one for migrations and the queue); files go
+to Cloudinary. Production secrets are Railway variables generated for production only.</p>
+<p>The live deployment was checked after each release with read-only scripts: every public, customer, pharmacist and
+admin page answers; log-in works for all three roles and a customer is refused the admin API; a photo uploaded
+through the admin API is served from Cloudinary; Socket.IO connects for logged-in users over WebSocket and refuses
+anonymous ones; and after five idle minutes the log shows the app going quiet, with the next visit waking it in a
+few seconds.</p>
+
+<h2>13. Challenges and decisions</h2>
+<ul>
+  <li><b>Hosting without a credit card.</b> The first choice (Render) asked for a card, so the app moved to Railway,
+  which runs the same Dockerfile. To stay within the free allowance the app now sleeps when idle.</li>
+  <li><b>One process for pages, API, sockets and jobs.</b> A single origin avoids CORS problems with cookies and keeps
+  the deployment to one service; the cost is that the web and job work scale together, which is fine at this size.</li>
+  <li><b>Rules in one place.</b> The browser's live validation imports the server's own patterns and password policy,
+  so the two can never disagree.</li>
+  <li><b>Overselling the last unit.</b> Stock is decremented inside the order transaction with a guarded update, and
+  a test runs two buyers for the last unit to prove only one succeeds.</li>
+  <li><b>Problems the tests found.</b> The e2e and accessibility tests found a table that widened the page on phones,
+  keyboard and contrast issues, and a footer link to a missing page that logged a 404 in production; all were fixed
+  and are now covered by tests.</li>
+</ul>
+
+<h2>14. Limitations and future work</h2>
+<ul>
+  <li>Payments use a simulated gateway; a real provider means one more <code>IPaymentGateway</code> class.</li>
+  <li>The live demo writes e-mails to the server's outbox; adding SMTP variables turns on real delivery.</li>
+  <li>The free hosting plan sleeps the app, so the first visit after a quiet spell takes 10 to 30 seconds.</li>
+  <li>Store contact details on the site are sample values (<code>src/lib/store-facts.ts</code>).</li>
+  <li>Future work: courier integration, product reviews, an Arabic interface, and push notifications.</li>
+</ul>
+
+<h2>15. Team contributions</h2>
+<p>Taken from the README; some members had laptop problems, so most commits were pushed from one machine, and the
+table below shows who did what.</p>
+<table class="small">
+  <tr><th>Area</th><th>Task</th><th>Team member(s)</th></tr>
+  <tr><td>Planning &amp; documents</td><td>Requirements / SRS · Jira planning · ERD &amp; class diagram · architecture and implementation diagrams · traceability</td><td>Susanah, Judy · Thomas · Thomas, Susanah · Thomas, Judy · Susanah, Judy</td></tr>
+  <tr><td>Design</td><td>UI/UX and Figma · wireframes · logo and brand · photos and content</td><td>Judy · Judy, Susanah · Judy · Susanah, Judy</td></tr>
+  <tr><td>Frontend</td><td>Home, medicine, skin care, cart, checkout, log-in, prescriptions and delivery pages, animations, responsive layout</td><td>Judy</td></tr>
+  <tr><td>Backend</td><td>Express API, database, authentication and roles, security, real-time updates, staff and admin dashboard, image uploads</td><td>Thomas</td></tr>
+  <tr><td>Testing &amp; delivery</td><td>Automated tests · manual testing and report · deployment · poster · demo video · final report</td><td>Thomas, Susanah · Susanah · Thomas, Judy · Judy, Susanah · all · all</td></tr>
+</table>
+
+<h2>16. Use of AI tools and third-party material</h2>
+<div class="box todo">
+  <p><b>For the team to review before submission.</b> An AI coding assistant (Claude, by Anthropic) was used during
+  development to write and review code, tests and documents. Under the course policy every team member must be able to
+  explain and change any line during the defense, so the team should read through the code they present.</p>
+  <p>The storefront's layout was modelled on a third-party pharmacy website design used as a visual reference and
+  restyled in the Aysh Care navy palette. No photos, illustrations or copy were taken from it, and the code was written
+  for this project. Photos are from Unsplash (Unsplash License) or supplied by the team; fonts are under the SIL Open
+  Font License; every credit is listed on the site's <code>/credits</code> page. Medicine names belong to their
+  manufacturers and are used only as realistic sample data; nothing on the site is medical advice.</p>
+</div>
+
+<h2>Appendix: where to find things</h2>
+<table>
+  <tr><th>Item</th><th>Location</th></tr>
+  <tr><td>Live site and health check</td><td>https://aysh-care2-production.up.railway.app · /api/health</td></tr>
+  <tr><td>Demo accounts for all three roles</td><td>README, section "Demo accounts"</td></tr>
+  <tr><td>Setup, scripts, environment variables</td><td>README</td></tr>
+  <tr><td>API specification</td><td><code>docs/openapi.yaml</code></td></tr>
+  <tr><td>Wireframes</td><td><code>docs/wireframes/AyshCare_Wireframes.pdf</code></td></tr>
+  <tr><td>Diagrams (draw.io and SVG)</td><td><code>docs/diagrams/</code></td></tr>
+  <tr><td>SE diagram and test-case traceability</td><td><code>docs/TRACEABILITY.md</code></td></tr>
+  <tr><td>Manual test report</td><td><code>docs/testing/AyshCare_Manual_Test_Report.pdf</code></td></tr>
+  <tr><td>CI pipeline</td><td><code>.github/workflows/ci.yml</code></td></tr>
+</table>
+
+</body>
+</html>

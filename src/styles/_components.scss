@@ -155,6 +155,7 @@
     color: var(--ink-80);
     font-size: 0.9375rem;
     text-decoration: none;
+    white-space: nowrap;
     transition: background-color 0.2s;
     &:hover {
       background: var(--sky-tint);
@@ -213,6 +214,21 @@
 .site-nav__toggle {
   display: none;
 }
+// Five centre links: tighten them on small laptops so the bar never overflows before the mobile menu takes over.
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .site-nav {
+    gap: 12px;
+  }
+  .site-nav__links {
+    gap: 2px;
+    a {
+      padding-inline: 10px;
+    }
+  }
+  .site-nav__end {
+    gap: 10px;
+  }
+}
 .site-nav__panel {
   display: none;
 }
@@ -231,6 +247,10 @@
   }
   .site-nav__toggle {
     display: grid;
+  }
+  // The open menu hangs below the nav; let the page header show it instead of clipping it on short headers.
+  .slab:has(.site-nav__panel[data-open="true"]) {
+    overflow: clip visible;
   }
   .site-nav__panel[data-open="true"] {
     display: block;
@@ -344,6 +364,10 @@
   p {
     max-width: 880px;
   }
+  a {
+    text-decoration: underline; // a link inside a sentence must not rely on colour alone (WCAG 1.4.1)
+    text-underline-offset: 2px;
+  }
 }
 .site-footer__mark {
   display: flex;
@@ -359,5 +383,6 @@
     width: 0.8em;
     height: 0.8em;
     flex: none;
+    opacity: 0.16; // the coloured mark, kept as faint as the watermark text
   }
 }

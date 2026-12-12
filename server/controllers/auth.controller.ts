@@ -4,6 +4,7 @@ import { config } from "../config";
 import { AccountService } from "../services/account.service";
 import { SessionService, type IssuedSession } from "../services/session.service";
 import { ACCESS_COOKIE, REFRESH_COOKIE, authLimiter, requireLogin, uid } from "../http/middleware";
+import { UnauthenticatedError } from "../domain/errors";
 import { db } from "../db";
 
 const accounts = new AccountService();
@@ -21,7 +22,7 @@ function clearSessionCookies(res: Response) {
 }
 
 /** FR-009: where each role lands after log-in. */
-export const homeFor = (role: string) => (role === "CUSTOMER" ? "/shop" : role === "ADMIN" ? "/admin" : "/staff");
+export const homeFor = (role: string) => (role === "CUSTOMER" ? "/medicine" : role === "ADMIN" ? "/admin" : "/staff");
 
 export const authRouter = Router();
 
@@ -86,4 +87,28 @@ authRouter.get("/me", requireLogin, async (req, res) => {
     return res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Log in to continue." } });
   }
   res.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role } });
+});
+
+/**
+ * Who is logged in, without an error for guests: { user } or { user: null } (always 200).
+ * An expired access cookie is renewed here from the refresh cookie, so pages rendered after 15 minutes stay logged in.
+ */
+authRouter.get("/session", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const publicUser = (u: { id: number; fullName: string; email: string; role: string }) => ({ id: u.id, fullName: u.fullName, email: u.email, role: u.role });
+  if (req.user) {
+    const user = await db().user.findUnique({ where: { id: uid(req) }, select: { id: true, fullName: true, email: true, role: true, isActive: true } });
+    if (user?.isActive) return res.json({ user: publicUser(user) });
+  }
+  if (req.cookies?.[REFRESH_COOKIE]) {
+    try {
+      const session = await sessions.rotate(req.cookies[REFRESH_COOKIE]);
+      setSessionCookies(res, session);
+      return res.json({ user: session.user });
+    } catch (err) {
+      clearSessionCookies(res);
+      if (!(err instanceof UnauthenticatedError)) throw err;
+    }
+  }
+  res.json({ user: null });
 });

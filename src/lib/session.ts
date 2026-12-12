@@ -1,20 +1,13 @@
 "use client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError } from "./api";
+import { api } from "./api";
 import type { SessionUser } from "./types";
 
 /** Current user, or null when logged out. */
 export function useSession() {
   return useQuery({
     queryKey: ["me"],
-    queryFn: async () => {
-      try {
-        return (await api<{ user: SessionUser }>("/auth/me")).user;
-      } catch (e) {
-        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
-        throw e;
-      }
-    },
+    queryFn: async () => (await api<{ user: SessionUser | null }>("/auth/session")).user,
     staleTime: 60_000,
   });
 }
