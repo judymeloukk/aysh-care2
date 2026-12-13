@@ -68,7 +68,9 @@ for (const [role, paths] of Object.entries(PAGES) as Array<[RoleName | "guest", 
 
     for (const path of paths) {
       test(path, async ({ page }) => {
-        test.setTimeout(120_000);
+        // The 3D skin care page renders every frame in software on a CI runner (no graphics card): its walk takes about
+        // 1.5 min there and has run past 2 min on a slow runner.
+        test.setTimeout(path === "/skin-care" ? 240_000 : 120_000);
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.goto(path);
         await settle(page);

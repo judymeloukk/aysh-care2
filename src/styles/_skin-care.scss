@@ -151,7 +151,7 @@
   }
 }
 .skin__count {
-  color: var(--ink-60);
+  color: var(--ink-80); // small text: keep well above 4.5 : 1 (WCAG 1.4.3)
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
