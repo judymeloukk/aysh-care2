@@ -1,6 +1,6 @@
 /**
  * Background jobs (web capstone advanced feature 2) with pg-boss — a job queue stored in PostgreSQL, so no extra
- * service (Redis) is needed on Render/Neon.
+ * service (Redis) is needed on Railway/Neon.
  *
  *   send-email        every e-mail (verification, reset, order, status, low stock); retried 3 times on failure
  *   expiry-sweep      daily 02:00 Cairo: hides products whose expiry date passed (FR-073, NFR-005) and logs it

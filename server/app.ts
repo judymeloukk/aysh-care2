@@ -23,9 +23,9 @@ const startedAt = Date.now();
 export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", 1); // Render terminates TLS in front of the app
+  app.set("trust proxy", 1); // Railway's proxy terminates TLS in front of the app
 
-  // HTTP -> HTTPS (NFR-008); Render sets x-forwarded-proto.
+  // HTTP -> HTTPS (NFR-008); the host's proxy sets x-forwarded-proto.
   if (config.isProd) {
     app.use((req, res, next) => {
       if (req.get("x-forwarded-proto") === "http") return res.redirect(301, `https://${req.get("host")}${req.originalUrl}`);
@@ -55,7 +55,7 @@ export function createApp(): Express {
   api.use("/admin", adminRouter);
   api.use(notFound);
 
-  /** Health check for Render and uptime monitors: process, database and job queue. */
+  /** Health check for Railway and uptime monitors: process, database and job queue. */
   app.get(["/api/health", "/api/v1/health"], async (_req, res) => {
     let database = "ok";
     try {
