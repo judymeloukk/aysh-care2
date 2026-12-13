@@ -1,91 +1,50 @@
 "use client";
 /**
- * The girl on the Skin Care loading screen, live in 3D (components/skin-care/girl-scene.ts; model, credits and sizes in
- * public/images/CREDITS.md).
+ * The girl on the Skin Care loading screen: the clay-style 3D girl opens a medicube cream, rubs a little into her cheek
+ * and closes it again (model, credits and sizes in public/images/CREDITS.md).
  *
- * Her first frame (a transparent still, 37 KB) is in the server HTML, so she is there before any script runs. The model
- * download starts as soon as the page is interactive, in parallel with three.js itself; when the model is ready the live
- * view takes over from the still at the same frame and plays the 22 s loop at the screen's refresh rate.
- *  - Reduced motion, no WebGL, or the model fails to load: the still stays. Without WebGL nothing more is downloaded
- *    (the page then shows the products as a grid and this screen leaves after a second, too soon for a video).
- *  - Under the opening splash (first visit in a tab) the loading screen is hidden, so nothing is downloaded either.
+ * She plays as a short animated WebP: a 3.3 s seamless loop, 15 frames a second, 640 x 640, 221 KB, rendered from the
+ * 3D model with three.js (same camera, lights and tone mapping as the model's own example). Playing the model live meant
+ * loading three.js, a 774 KB model and compiling its shaders on the GPU at the same time as the product wheel: she only
+ * started to move as the screen left, about 4 s in, and the wheel was ready about a second later than it is now. The
+ * clip needs no GPU work and starts as soon as it has downloaded.
+ *
+ * Her first frame (a transparent still, 37 KB) is in the server HTML, so she is there before any script runs; the clip
+ * (downloaded from the page's <head>) fades in over it once it has decoded. Reduced motion: the still stays and the clip
+ * is never downloaded.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { preload } from "react-dom";
 
 const STILL = "/images/skin-care-girl-3d.webp";
-const MODEL = "/models/skin-care/girl-loading.glb";
-
-/** True when the browser can give a WebGL context (checked on a throwaway canvas, before anything is downloaded). */
-function hasWebGL() {
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return gl !== null;
-  } catch {
-    return false;
-  }
-}
+const CLIP = "/images/skin-care-girl.webp";
 
 export function Girl3D() {
   const [live, setLive] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  // Start the download from the page's <head>, before any script runs (not with reduced motion, which keeps the still).
+  preload(CLIP, { as: "image", fetchPriority: "high", media: "(prefers-reduced-motion: no-preference)" });
 
   useEffect(() => {
     const html = document.documentElement;
-    if (!html.classList.contains("motion") || html.classList.contains("splash") || !hasWebGL()) return;
-
-    let disposed = false;
-    let stopScene: (() => void) | null = null;
-    const abort = new AbortController();
-    const model = fetch(MODEL, { signal: abort.signal }).then((r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status} for ${MODEL}`);
-      return r.arrayBuffer();
-    });
-    model.catch(() => {}); // handled below; avoids an unhandled rejection when the screen leaves first
-
-    (async () => {
-      try {
-        const { GirlScene } = await import("./girl-scene");
-        if (disposed || !canvas.current || !box.current) return;
-        const scene = GirlScene.create(canvas.current);
-        if (!scene) return;
-        const stage = box.current;
-        const ro = new ResizeObserver(([entry]) => scene.resize(entry.contentRect.width, entry.contentRect.height));
-        const onVisibility = () => (document.visibilityState === "visible" ? scene.start() : scene.stop());
-        stopScene = () => {
-          ro.disconnect();
-          document.removeEventListener("visibilitychange", onVisibility);
-          scene.dispose();
-        };
-        const rect = stage.getBoundingClientRect();
-        scene.resize(rect.width, rect.height);
-        await scene.load(await model);
-        if (disposed) return;
-        ro.observe(stage);
-        document.addEventListener("visibilitychange", onVisibility);
-        onVisibility();
-        setLive(true);
-      } catch (err) {
-        if (disposed) return;
-        console.error("Skin care loading girl: 3D view unavailable", err);
-        stopScene?.();
-        stopScene = null;
-      }
-    })();
-
+    if (!html.classList.contains("motion") || html.classList.contains("splash")) return;
+    let gone = false;
+    const img = new Image();
+    img.src = CLIP;
+    img.decode().then(
+      () => !gone && setLive(true),
+      () => {}, // the still stays
+    );
     return () => {
-      disposed = true;
-      abort.abort();
-      stopScene?.();
+      gone = true;
     };
   }, []);
 
   return (
-    <div ref={box} className={`girl-3d${live ? " is-live" : ""}`}>
+    <div className={`girl-3d${live ? " is-live" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a transparent still that must paint with the first HTML */}
       <img className="girl-3d__frame girl-3d__still" src={STILL} alt="" width={720} height={720} decoding="async" fetchPriority="high" />
-      <canvas ref={canvas} className="girl-3d__canvas" aria-hidden="true" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- an animated WebP, which the image optimiser would freeze */}
+      {live && <img className="girl-3d__frame girl-3d__clip" src={CLIP} alt="" width={640} height={640} />}
     </div>
   );
 }

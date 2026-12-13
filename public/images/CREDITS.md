@@ -70,8 +70,13 @@ not known. Files:
   creams, pipette and every UV seam untouched; 306,000 to 191,000 triangles), product label textures 1024 to 512 px
   WebP (the 256 x 4 colour palettes are left byte for byte), Draco geometry with 12-bit positions, 10-bit normals and
   12-bit UVs. Checked frame by frame against the original in three.js: about 0.1/255 mean pixel difference in the full
-  view, 0.6/255 at 3x zoom. On the page it is drawn without the shadow pass and with plain transparency for its few
-  clear parts (see components/skin-care/girl-scene.ts), so it shares the GPU with the product wheel.
-- `../draco/`: the Draco decoder that ships with three.js 0.187 (Apache-2.0, Google), self-hosted.
+  view, 0.6/255 at 3x zoom. Since 2026-12-13 the page no longer loads it: it is the source of the clip below.
+- `skin-care-girl.webp`: what the loading screen plays (2026-12-13). Her first product (she opens the cream, rubs a
+  little into her cheek and closes it) rendered from `girl-loading.glb` with three.js, with the camera, lights and tone
+  mapping of the package's example, no shadow pass and plain transparency for the clear parts: 15 frames a second,
+  640 x 640, the last five frames blended into the first five so it loops without a jump (3.3 s), animated WebP at
+  quality 70, 221 KB. Played live, the model had to share the GPU with the product wheel while both compiled their
+  shaders, so she only started to move as the loading screen left.
+- `../draco/`: the Draco decoder that ships with three.js 0.187 (Apache-2.0, Google), to open the model.
 - `skin-care-girl-3d.webp`: her first frame (from the package's transparent PNG, 720 x 720, 427 KB to 37 KB), shown
-  until the 3D view is ready, and kept for reduced motion and for browsers without WebGL.
+  until the clip has loaded, and kept for reduced motion.

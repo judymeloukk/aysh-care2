@@ -540,25 +540,20 @@ html.splash .skin-loader,
   height: var(--frame);
   transform: translate(-50%, -50%);
 }
-.girl-3d__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.girl-3d.is-live .girl-3d__still {
   opacity: 0;
 }
-.girl-3d.is-live {
-  .girl-3d__canvas {
-    opacity: 1;
-  }
-  .girl-3d__still {
-    opacity: 0;
-  }
-}
 html.motion {
-  .girl-3d__canvas,
   .girl-3d__still {
     transition: opacity 0.3s ease;
+  }
+  .girl-3d__clip {
+    animation: girl-clip-in 0.3s ease both;
+  }
+}
+@keyframes girl-clip-in {
+  from {
+    opacity: 0;
   }
 }
 
