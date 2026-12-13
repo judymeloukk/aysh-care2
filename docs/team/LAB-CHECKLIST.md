@@ -217,10 +217,10 @@ git add docs/video/AyshCare_Demo_Narrated.mp4
 git commit -m "Demo video with the team's narration"
 ```
 
-**Jumana and Marina (Web Programming team).** Each commits only the web work she really did, under her own name, the same
-way: `git add` the files by name, then `git -c user.name="FULL NAME" -c user.email="HER-GITHUB-EMAIL" commit -m "…"`.
-Before the lab, tell Claude each one's full name, student ID, GitHub username and what she did on the web project;
-the README team table and the technical report (section 15) then list all five members of the web team.
+**Web team (all five, before the web defense on 14 December).** No laptop needed: each member opens their own file in
+[`docs/team/notes/`](notes/) on github.com, writes about their part in their own words, and commits it with
+**Create a new branch … and start a pull request**. Judy merges the pull requests at least one hour before the defense.
+Tell Claude Jumana's and Marina's full names, student IDs and GitHub usernames for the README team table.
 
 **Check, then push (Judy).** The first command must show each member's own name and e-mail on their commits.
 
@@ -244,5 +244,5 @@ Pushing from Judy's GitHub login does not change who the commit belongs to.
 - **Before the exam:** print `docs/poster/AyshCare_Poster_60x100.pdf` at a print shop: **60 × 100 cm, portrait, 100 %
   scale** (no "fit to page"), on matte or satin paper. Bonus B5 counts only when the poster is printed. If TC-58 passes
   in step 4, tell Claude first so the "59 / 62" figure on the poster becomes "60 / 62".
-- **22 December (the day before the exam):** turn Railway's Serverless off so the site does not sleep (README →
+- **Before the web defense (14 December) and on 22 December (the day before the SE exam):** turn Railway's Serverless off so the site does not sleep (README →
   Deployment explains how). Turn it back on after the exam.

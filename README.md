@@ -230,15 +230,15 @@ after 5 minutes without visitors ([`server/idle.ts`](server/idle.ts)), so Railwa
 10–30 seconds. Scheduled jobs (expiry sweep, low-stock sweep, daily report) run only while the site is awake; the
 expiry sweep also runs at every start.
 
-**Before the exam: keep the site awake.** A sleeping service can answer the first visit with Railway's "Application
+**Before the defense and the exam: keep the site awake.** A sleeping service can answer the first visit with Railway's "Application
 failed to respond" (502) while it wakes. So that this never happens during the defense:
 
-1. The day before the exam (22 December), open Railway → the service → **Settings → Deploy → Serverless**, switch
+1. Before the web defense (14 December) and the day before the SE exam (22 December), open Railway → the service → **Settings → Deploy → Serverless**, switch
    it **off**, then click **Redeploy** (the setting takes effect with the next deployment).
 2. Open the live URL and `/api/health` once. The site now stays up. Leave `IDLE_SLEEP_MINUTES` as it is: after 5 quiet
    minutes the app still closes its database connections, so Neon can suspend; the next page then waits only for the
    database to resume, not 10–30 seconds for the container.
-3. After the exam, switch **Serverless** back **on** and click **Redeploy**.
+3. Afterwards, switch **Serverless** back **on** and click **Redeploy**.
 
 Cost of two days awake: Railway bills $10 per GB of RAM and $20 per vCPU per month, by the minute. The production
 build measured on a laptop used about 130 MB at rest (816 MB at the peak of the 200-user load test), so two days at
@@ -330,29 +330,29 @@ docs/              report, wireframes, diagrams, OpenAPI and traceability
 | | Wireframes | Judy, Susanah |
 | | Aysh Care logo & brand | Judy |
 | | Product photos & content (medicine + skin care) | Susanah, Judy |
-| Frontend | Home page | Judy |
-| | Medicine page (catalogue, search, filters) | Judy |
-| | Skin Care page (3D wheel) | Judy |
-| | Cart, checkout & card payment | Judy |
-| | Login / register | Judy |
-| | Prescriptions & Delivery pages | Judy |
-| | Animations (logo intro, loading screens, snow) | Judy |
-| | Responsive / mobile layout | Judy |
-| Backend | Express API | Thomas |
-| | Database (PostgreSQL, Prisma schema, seed) | Thomas |
-| | Authentication & user roles | Thomas |
-| | Security (rate limiting, CORS, headers, validation) | Thomas |
-| | Real-time updates (Socket.IO) | Thomas |
-| | Staff / pharmacist / admin dashboard | Thomas |
-| | Image uploads (Cloudinary) | Thomas |
-| Testing & delivery | Automated tests (unit + Playwright) | Thomas, Susanah |
+| Frontend | Architecture of the app (one process: Next.js, Express, Socket.IO, jobs) | Judy |
+| | Home, Medicine (catalogue, search, filters), Skin Care (3D wheel), product pages | Judy |
+| | Cart, checkout, card payment form, log-in and register (live validation) | Judy |
+| | Order tracking, account, prescriptions and delivery pages | Judy |
+| | Pharmacist and admin pages (orders, prescriptions, inventory, dashboard charts) | Judy, Marina |
+| | Animations (logo intro, loading screens, snow), responsive and accessible layout | Judy |
+| Backend | Express REST API (`/api/v1`), central error handling, OpenAPI | Thomas |
+| | Authentication (bcrypt, JWT with refresh rotation, lock-out) and user roles (RBAC) | Thomas |
+| | Security (CORS, Origin check, rate limiting, headers, validation), user administration | Thomas |
+| | Database (PostgreSQL, Prisma schema, migration, constraints, indexes, seed) | Susanah |
+| | Orders: checkout transaction, order states, cancellation and refunds | Jumana |
+| | Prescriptions (upload checks, AES-256-GCM encryption, review) and the payment gateway | Jumana |
+| | Real-time updates (Socket.IO) | Marina |
+| | Background jobs (pg-boss) and e-mails | Marina |
+| | Inventory, low-stock alerts, dashboard figures, products, categories and audit log | Marina |
+| | Image uploads (Cloudinary) | Marina, Jumana |
+| Testing & delivery | Automated tests (49 Vitest + 41 Playwright) and the CI pipeline | Susanah |
 | | Manual testing & test report | Susanah |
-| | Deployment (Railway, Neon, Cloudinary) | Thomas, Judy |
+| | Deployment (Railway, Neon, Cloudinary) and CI/CD | Judy |
 | | Poster | Judy, Susanah |
-| | Demo video | All members |
-| | Final report | All members |
+| | Demo and final report | All members (Judy leads) |
 
-> **Note on the commit history:** some team members had laptop problems during the project, so most commits were pushed from one machine (Judy's). The table above shows each member's actual contribution.
+> **Note on the commit history:** some team members had laptop problems during the project, so most commits were pushed from one machine (Judy's). The table above shows each member's actual contribution, and each member explains their own part in [`docs/team/notes/`](docs/team/notes/).
 
 ## Credits
 

@@ -72,7 +72,7 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | §1 | Not a toy app | ✅ (approval ❓) | Order state machine `server/domain/rules.ts`, prescription approve/reject with refund, stock observer, scheduled jobs |
 | §1 | Live deployment, not localhost | ✅ | Live URL above, HTTPS |
 | 2.1 | Component-based framework, state, routing, route guards | ✅ | Next.js 16 + React 19, `src/components/ui/kit.tsx`, TanStack Query, guards in `src/proxy.ts` and `src/components/site/guard.tsx` |
-| 2.1 | Responsive 1440 / 768 / 375 px | ✅ | `tests/e2e/layout-a11y.spec.ts` checks 24 pages at 375 px in CI; TC-57 at 360 px in Chrome, Edge, Firefox |
+| 2.1 | Responsive 1440 / 768 / 375 px | ✅ | `tests/e2e/layout-a11y.spec.ts` checks 24 pages at 375 px in CI; TC-57 at 360 px in Chrome, Edge, Firefox; Safari on an iPhone checked by Judy on 13 Dec (all pages open and work) |
 | 2.1 | WCAG 2.1 AA contrast | ✅ | axe scan (A + AA rules) of the same 24 pages in CI, 0 serious/critical |
 | 2.1 | Keyboard navigation | ✅ | `tests/e2e/keyboard.spec.ts` (CI): on 24 pages of all roles, Tab alone reaches every visible control, each stop shows a focus outline, no keyboard trap, the skip link leads into the main content; the product view closes with Escape. Fix it found: `4c20b3b` |
 | 2.1 | Dashboard with charts | ✅ | `/staff`: 3 Recharts charts + tables (`src/components/desk/dashboard.tsx`) |
@@ -114,12 +114,12 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | Criterion | Max | Estimate | Why not full marks |
 |---|---|---|---|
 | 1. System Design & Documentation | 10 | **9** | Complete; README still lacks two GitHub usernames |
-| 2. Frontend Engineering & UI/UX | 15 | **14.5** | Keyboard walk now tested; Safari untested |
+| 2. Frontend Engineering & UI/UX | 15 | **14.5–15** | Keyboard walk tested in CI; Safari on iPhone checked by hand (13 Dec) |
 | 3. Backend API & Database Depth | 20 | **19** | One migration only; little else to criticise |
 | 4. Advanced Features & Complexity | 15 | **13** | 3 features verified live; payment is simulated |
 | 5. Security & Role-Based Auth | 10 | **9** | Demo password fallback may be questioned |
-| 6. Online Deployment & DevOps | 15 | **13.5** | Deploys from `main` after CI ✅; one cold-start 502 seen after App Sleeping ("zero cold-start crashes"): switch Serverless off on 22 Dec (README §Deployment) |
-| 7. Testing, Git & Oral Defense | 15 | **10** | 90 tests ✅, but one Git author ("uneven contributions" band); defense not judged here. The web team has five members (Judy, Susanah, Thomas, Jumana, Marina): four have no commits yet, and the README and report list only three |
+| 6. Online Deployment & DevOps | 15 | **13.5** | Deploys from `main` after CI ✅; one cold-start 502 seen after App Sleeping ("zero cold-start crashes"): switch Serverless off before the defense on 14 Dec (README §Deployment) |
+| 7. Testing, Git & Oral Defense | 15 | **10** | 90 tests ✅, but one Git author ("uneven contributions" band); defense not judged here. The web team has five members (Judy, Susanah, Thomas, Jumana, Marina; five approved by the instructor). README and report list all five with a five-way split; each member commits notes on their part through their own pull request before the defense (`docs/team/notes/`) |
 | **Total** | **100** | **≈ 88** | Range about 83–92, before checkpoint penalties and the individual ±20 %. With step 7 of the lab checklist done (each member's own commits), criterion 7 rises to about 12–13: **≈ 90–91** |
 
 ### Software Engineering Phase 2, item by item
@@ -177,7 +177,7 @@ All team steps, in order, with exact instructions: `docs/team/LAB-CHECKLIST.md`.
 | ~~Merge PR #2, switch Railway to `main`~~ done 12 Dec; open the site a few minutes before the defense | Judy | Web 6 (+1) |
 | Repeat the manual cases by hand, sign the Tester column, record a test-run video | Susanah, Thomas | SE 7 (+1) |
 | TC-58 with three first-time users | Susanah | SE 1b, Jira OMSW-36 |
-| Switch Railway Serverless off on 22 Dec and on again after the exam (README §Deployment) | Judy | Web 6 |
+| Switch Railway Serverless off before the web defense (14 Dec) and before the SE exam (22 Dec) (README §Deployment) | Judy | Web 6 |
 | Review and commit the drafts of SD-02, SD-11/12, PAT-01…03, OBJ-01, PKG-01 (`docs/diagrams/`) and copy them into the Phase-2 folder | Thomas | SE 2 (+0.25), B2 (+0.5) |
 | Print the poster (`docs/poster/AyshCare_Poster_60x100.pdf`, 60 × 100 cm) | Judy, Susanah | SE bonus +1 |
 | Export UCD-01, AD-01…03, the class diagram V1, SD-06 and SSD-06 from diagrams.net as PNG and insert them in the SRS boxes "[ Insert figure ]" (Figures 2–8), then export the PDF again | Thomas, Susanah | SE 1 (a grader reading the PDF sees empty boxes now) |

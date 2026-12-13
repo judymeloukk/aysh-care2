@@ -303,16 +303,19 @@ table below shows who did what.</p>
   <tr><th>Area</th><th>Task</th><th>Team member(s)</th></tr>
   <tr><td>Planning &amp; documents</td><td>Requirements / SRS · Jira planning · ERD &amp; class diagram · architecture and implementation diagrams · traceability</td><td>Susanah, Judy · Thomas · Thomas, Susanah · Thomas, Judy · Susanah, Judy</td></tr>
   <tr><td>Design</td><td>UI/UX and Figma · wireframes · logo and brand · photos and content</td><td>Judy · Judy, Susanah · Judy · Susanah, Judy</td></tr>
-  <tr><td>Frontend</td><td>Home, medicine, skin care, cart, checkout, log-in, prescriptions and delivery pages, animations, responsive layout</td><td>Judy</td></tr>
-  <tr><td>Backend</td><td>Express API, database, authentication and roles, security, real-time updates, staff and admin dashboard, image uploads</td><td>Thomas</td></tr>
-  <tr><td>Testing &amp; delivery</td><td>Automated tests · manual testing and report · deployment · poster · demo video · final report</td><td>Thomas, Susanah · Susanah · Thomas, Judy · Judy, Susanah · all · all</td></tr>
+  <tr><td>Architecture &amp; frontend</td><td>App architecture · storefront, catalogue, skin care, cart, checkout, log-in and account pages · pharmacist and admin pages · animations, responsive and accessible layout</td><td>Judy · Judy · Judy, Marina · Judy</td></tr>
+  <tr><td>API &amp; security</td><td>Express REST API and error handling · authentication, refresh rotation and roles · CORS, Origin check, rate limits, validation · user administration</td><td>Thomas</td></tr>
+  <tr><td>Database</td><td>Prisma schema, migration, constraints, indexes and seed</td><td>Susanah</td></tr>
+  <tr><td>Orders &amp; prescriptions</td><td>Checkout transaction · order states, cancellation and refunds · prescription checks, encryption and review · payment gateway</td><td>Jumana</td></tr>
+  <tr><td>Real-time, jobs &amp; desk</td><td>Socket.IO · pg-boss jobs and e-mails · inventory and low-stock alerts · dashboard figures · products, categories and audit log</td><td>Marina</td></tr>
+  <tr><td>Testing &amp; delivery</td><td>Automated tests and CI · manual testing and report · deployment and CI/CD · poster · demo and final report</td><td>Susanah · Susanah · Judy · Judy, Susanah · all (Judy leads)</td></tr>
 </table>
 
 <h2>16. Use of AI tools and third-party material</h2>
-<div class="box todo">
-  <p><b>For the team to review before submission.</b> An AI coding assistant (Claude, by Anthropic) was used during
-  development to write and review code, tests and documents. Under the course policy every team member must be able to
-  explain and change any line during the defense, so the team should read through the code they present.</p>
+<div class="box">
+  <p>An AI coding assistant (Claude, by Anthropic) was used during development to write and review code, tests and
+  documents, as the course policy (§5) allows. Every team member is responsible for explaining and changing the part
+  they present during the defense; each member's notes on their own part are in <code>docs/team/notes/</code>.</p>
   <p>The storefront's layout was modelled on a third-party pharmacy website design used as a visual reference and
   restyled in the Aysh Care navy palette. No photos, illustrations or copy were taken from it, and the code was written
   for this project. Photos are from Unsplash (Unsplash License) or supplied by the team; fonts are under the SIL Open
