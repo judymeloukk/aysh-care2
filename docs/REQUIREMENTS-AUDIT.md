@@ -97,14 +97,14 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | 2.5 | HTTPS | ✅ | Live: http → 301 to https; `strict-transport-security` header |
 | 2.5 | CI/CD on push to **main** | ✅ | Railway deploys `main` after the GitHub Actions checks pass (switched 12 Dec 2026); `/api/health` showed the pushed commits `232a7e6` and `78a5945` |
 | 2.5 | `/api/health` | ✅ | Live, reports database, job queue and version |
-| 2.5 | README: live URL, architecture diagram, test logins for 3 roles | ✅ | `README.md`; the GitHub usernames of Susanah and Thomas still say "to be added" |
+| 2.5 | README: live URL, architecture diagram, test logins for 3 roles | ✅ | `README.md`; all five members with student ID and GitHub account |
 | M1 | SRS, ERD, OpenAPI, wireframes | ✅ | `docs/se/AyshCare_SRS_v2.2_Phase2.pdf`, `docs/diagrams/ERD-01-*`, `docs/openapi.yaml`, `docs/wireframes/AyshCare_Wireframes.pdf` |
 | M2 | Repo, migrations, seed, RBAC, API, staging deploy | ✅ | As above |
 | M3 | Full UI on live APIs, WebSockets, file storage, dashboard, live deploy | ✅ | As above |
 | M4 | Hardened HTTPS deploy, test suite, final report, 20-min demo + defense | ⚠️ | Deploy, tests and `docs/report/AyshCare_Technical_Report.pdf` ✅; demo and defense ❓ (team) |
 | M | 10 % late penalty per missed checkpoint | ❓ | Dates are not in the repo |
 | §5 | Every member can explain any line | ❓ | Defense risk: large code base, much of it written with an AI assistant |
-| §5 | Repo link, instructor added as collaborator | ⚠️ | Repo ✅; collaborator cannot be checked from here (lab checklist step 1.2) |
+| §5 | Repo link, instructor added as collaborator | ⚠️ | Repo ✅; the four team members were invited on 13 Dec; the instructor is not a collaborator yet (needs their GitHub username or e-mail) |
 | §5 | Live HTTPS URL | ✅ | Above |
 | §5 | Demo credentials for Admin, Staff, User | ✅ | README §Demo accounts (Pharmacist = Staff, Customer = User) |
 | §5 | Final PDF architectural report | ✅ | `docs/report/AyshCare_Technical_Report.pdf` |
@@ -113,7 +113,7 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 
 | Criterion | Max | Estimate | Why not full marks |
 |---|---|---|---|
-| 1. System Design & Documentation | 10 | **9** | Complete; README still lacks two GitHub usernames |
+| 1. System Design & Documentation | 10 | **10** | Complete; README lists all five members with IDs and GitHub accounts |
 | 2. Frontend Engineering & UI/UX | 15 | **14.5–15** | Keyboard walk tested in CI; Safari on iPhone checked by hand (13 Dec) |
 | 3. Backend API & Database Depth | 20 | **19** | One migration only; little else to criticise |
 | 4. Advanced Features & Complexity | 15 | **13** | 3 features verified live; payment is simulated |

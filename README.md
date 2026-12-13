@@ -312,10 +312,10 @@ docs/              report, wireframes, diagrams, OpenAPI and traceability
 | Member | Student ID | GitHub |
 |---|---|---|
 | Judy Melouk | 692400103 | [@judymeloukk](https://github.com/judymeloukk) |
-| Susanah | 692400590 | _to be added_ |
-| Thomas Fikry | 692400168 | _to be added_ |
-| Jumana | _to be added_ | _to be added_ |
-| Marina | _to be added_ | _to be added_ |
+| Susanah Elkess Dawoud | 692400590 | [@susanahelkessdawoud-oss](https://github.com/susanahelkessdawoud-oss) |
+| Thomas Fikry | 692400168 | [@thomasfikry1-beep](https://github.com/thomasfikry1-beep) |
+| Jumana Hany | 692400429 | [@jomanahany](https://github.com/jomanahany) |
+| Marina Mourad | 692400431 | [@marinamourad108](https://github.com/marinamourad108) |
 
 ### Who did what
 
