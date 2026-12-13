@@ -150,7 +150,7 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 | B2 | Documentation + Object and Communication diagrams | +1 | ⚠️ | COM-01…05 ✅; OBJ-01 is still a Flask snapshot (`.py`); a draft from this build's database is in `docs/diagrams/` (uncommitted) |
 | B3 | GitHub usage | +1 | ✅ | Branches, PRs, CI |
 | B4 | Responsive design | +1 | ✅ | TC-57 in 3 browsers + CI layout test |
-| B5 | Poster, printed | +1 | ⚠️ | `docs/poster/AyshCare_Poster_A2.pdf` ready; counts once printed |
+| B5 | Poster, printed | +1 | ⚠️ | `docs/poster/AyshCare_Poster_60x100.pdf` (60 × 100 cm) ready; counts once printed |
 
 **SE grade estimate (strict, out of 20; the SRS block value of 8 is inferred as 20 − 12):**
 
@@ -236,7 +236,7 @@ address (`bc9f37c`).
 | B1 Design patterns | ✅ | ✅ | Unchanged; PAT-01 … PAT-03 in the Phase-2 folder still name `.py` files and SQLite. |
 | B2 Docs + extra UML | ⚠️ | ⚠️ | Unchanged: OBJ-01 is still a Flask snapshot. |
 | B4 Responsive | ⚠️ | ✅ | See 2.1b. |
-| B5 Poster | ⚠️ | ⚠️ (ready to print) | `docs/poster/AyshCare_Poster_A2.pdf` for this build (A2, live-site QR code, test figures). Counts once printed. |
+| B5 Poster | ⚠️ | ⚠️ (ready to print) | `docs/poster/AyshCare_Poster_60x100.pdf` for this build (60 × 100 cm portrait, all six B5 parts, UCD-02, live-site QR code, test figures). Counts once printed. |
 
 The updated SE files are in this repository under `docs/` (`docs/se`, `docs/diagrams`, `docs/testing`,
 `docs/video`, `docs/poster`). They can be copied into the Phase-2 folder.
@@ -278,7 +278,7 @@ The updated SE files are in this repository under `docs/` (`docs/se`, `docs/diag
 2. **Neon owner:** TC-59 backup and restore (branch from a past time in the Neon console).
 3. **Thomas (OMSW-28):** a screen recording of test execution if the grader wants the test run itself on video;
    the demo video can be used for the system demo. A voice-over can be recorded from `docs/video/narration-script.md`.
-4. **Judy (OMSW-29/30):** check Firefox and Safari (TC-57); print the A2 poster.
+4. **Judy (OMSW-29/30):** check Firefox and Safari (TC-57); print the 60 × 100 cm poster.
 5. **Jira:** approve (or change) the status plan, then it can be applied.
 6. Phase-2 folder: copy in the new files from `docs/`; update SD-02, SD-11/12, PKG-01, PAT-01…03 and OBJ-01.
 7. **Git balance:** each member commits their own real work under their own account.

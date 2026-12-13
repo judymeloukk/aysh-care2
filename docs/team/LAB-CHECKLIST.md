@@ -233,7 +233,8 @@ Pushing from Judy's GitHub login does not change who the commit belongs to.
 
 - Tell Claude which steps are done. It updates `docs/testing` (report and PDF), the poster, `docs/REQUIREMENTS-AUDIT.md`
   and Jira (TC-58 → Done when all three users pass, OMSW-31 / OMSW-36 accordingly), and checks CI and the live site.
-- **Before the exam:** print `docs/poster/AyshCare_Poster_A2.pdf` in **A2** at a print shop (bonus B5 counts only
-  when printed).
+- **Before the exam:** print `docs/poster/AyshCare_Poster_60x100.pdf` at a print shop: **60 × 100 cm, portrait, 100 %
+  scale** (no "fit to page"), on matte or satin paper. Bonus B5 counts only when the poster is printed. If TC-58 passes
+  in step 4, tell Claude first so the "59 / 62" figure on the poster becomes "60 / 62".
 - **22 December (the day before the exam):** turn Railway's Serverless off so the site does not sleep (README →
   Deployment explains how). Turn it back on after the exam.

@@ -29,7 +29,7 @@ Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or
 | Manual test report | `docs/testing/AyshCare_Manual_Test_Report.pdf` | TC-01 … TC-62 run on this build, with screenshots |
 | Technical report | `docs/report/AyshCare_Technical_Report.pdf` | Web capstone final report |
 | Wireframes | `docs/wireframes/` | Customer, pharmacist and admin screens |
-| Poster | `docs/poster/AyshCare_Poster_A2.pdf` | A2 poster with the live URL |
+| Poster | `docs/poster/AyshCare_Poster_60x100.pdf` | SE poster, 60 × 100 cm, with the live URL; text and images listed in `docs/poster/POSTER-CONTENT.md` |
 
 ## Requirements added in SRS v2.2
 
