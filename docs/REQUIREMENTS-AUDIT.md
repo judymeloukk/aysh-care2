@@ -119,7 +119,7 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | 4. Advanced Features & Complexity | 15 | **13** | 3 features verified live; payment is simulated |
 | 5. Security & Role-Based Auth | 10 | **9** | Demo password fallback may be questioned |
 | 6. Online Deployment & DevOps | 15 | **13.5** | Deploys from `main` after CI ✅; one cold-start 502 seen after App Sleeping ("zero cold-start crashes"): switch Serverless off on 22 Dec (README §Deployment) |
-| 7. Testing, Git & Oral Defense | 15 | **10** | 90 tests ✅, but one Git author ("uneven contributions" band); defense not judged here |
+| 7. Testing, Git & Oral Defense | 15 | **10** | 90 tests ✅, but one Git author ("uneven contributions" band); defense not judged here. The web team has five members (Judy, Susanah, Thomas, Jumana, Marina): four have no commits yet, and the README and report list only three |
 | **Total** | **100** | **≈ 88** | Range about 83–92, before checkpoint penalties and the individual ±20 %. With step 7 of the lab checklist done (each member's own commits), criterion 7 rises to about 12–13: **≈ 90–91** |
 
 ### Software Engineering Phase 2, item by item
@@ -135,11 +135,11 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 | 1 | SRS (IEEE), matches end system, **Jira** | block | ⚠️ | `docs/se/AyshCare_SRS_v2.2_Phase2.docx/.pdf` matches this build. Jira OMSW: 95 Done, 9 In Progress, 7 To Do (live, 12 Dec 2026, after OMSW-32, OMSW-101 and OMSW-106 moved to Done). After the fixes: OMSW-100 (TC-47) → Done, OMSW-112 (TC-59) → In Progress, so **96 Done, 9 In Progress, 6 To Do**; OMSW-31 and OMSW-36 stay In Progress because TC-58, TC-57 Safari and TC-59 are not fully done. NFR-022 is now met |
 | 1a | Functional requirements | – | ✅ | FR-001 … FR-091, traced in `docs/TRACEABILITY.md` |
 | 1b | Non-functional requirements | – | ⚠️ | NFR-001 … NFR-035; NFR-021 not tested (TC-58), NFR-025 partly (TC-59: 6-hour history, not daily), NFR-032 Safari untested |
-| 1c | Use-case diagram + descriptions | – | ✅ | `Phase-2/stage1-srs/UCD-01` (no technology names) + UC-01…UC-20 in the SRS |
-| 1d | Activity diagrams | – | ✅ | AD-01…AD-03, SM-01 (no technology names) |
+| 1c | Use-case diagram + descriptions | – | ✅ | UCD-02 (`docs/se/diagrams/`, Pharmacist and Admin as separate actors, SRS Figure 2a) + UCD-01 + UC-01…UC-20 in the SRS; §8.1–8.4 name the Pharmacist (13 Dec) |
+| 1d | Activity diagrams | – | ✅ | AD-01…AD-11 and SM-01: every use case has an activity diagram (`docs/se/diagrams/COVERAGE.md`, SRS §9.4–9.11, 13 Dec) |
 | 1e | Database spec (ERD, tables) | – | ✅ | `docs/diagrams/ERD-01-EntityRelationshipDiagram` (17 tables) + SRS v2.2 data section |
 | 1f | Class diagram (updated) | – | ✅ | `docs/diagrams/ClassDiagram-V4` |
-| 2 | Sequence diagrams incl. SSDs | 1 | ⚠️ | 24 files in `Phase-2/stage2-sequence` with no technology names; SD-02 lacks refresh rotation, SD-11/12 lack Socket.IO and the job queue. Drafts for this build are in `docs/diagrams/` (uncommitted, for Thomas) |
+| 2 | Sequence diagrams incl. SSDs | 1 | ⚠️ | SD/SSD-01…12 in `Phase-2/stage2-sequence` plus SD/SSD-13…16 in `docs/se/diagrams/` (13 Dec): every use case has an SD and an SSD (SRS Table 11.1). Still open: SD-02 lacks refresh rotation, SD-11/12 lack Socket.IO and the job queue; drafts in `docs/diagrams/` (uncommitted, for Thomas) |
 | 3 | System architecture with patterns | 1 | ✅ | `docs/diagrams/ARCH-01-SystemArchitecture` (layered MVC, adapters, jobs, deployment) |
 | 4 | Implementation class diagram (MVC) | 2 | ✅ | `docs/diagrams/IMPL-01-ImplementationClassDiagram-MVC` |
 | 5 | Front end for all functions (HTML, Bootstrap) | 0 / −1 | ✅ | Bootstrap 5.3 on every page (React/JSX, not plain HTML) |
@@ -156,8 +156,8 @@ report `.docx` and the poster. Submit the `docs/` versions, or copy them over fi
 
 | Item | Max | Estimate | Why |
 |---|---|---|---|
-| 1. SRS + Jira (FR, NFR, UCD, AD, DB, class) | 8 | **7.75** | Matches the build; Jira shows real progress; NFR-022 now met; NFR-021/025/032 not fully tested |
-| 2. Sequence diagrams incl. SSDs | 1 | **0.75** | SD-02, SD-11, SD-12 drafted but not yet committed or copied to the Phase-2 folder |
+| 1. SRS + Jira (FR, NFR, UCD, AD, DB, class) | 8 | **7.75** | Matches the build; every use case has an activity diagram (13 Dec); Jira shows real progress; NFR-022 now met; NFR-021/025/032 not fully tested. The SRS figures 2–8 for the Phase-2 diagrams are still "[ Insert figure ]" boxes |
+| 2. Sequence diagrams incl. SSDs | 1 | **0.75** | Every use case now has an SD and an SSD; SD-02, SD-11, SD-12 updates drafted but not yet committed |
 | 3. Architecture with patterns | 1 | **1** | ARCH-01 redrawn |
 | 4. Implementation class diagram (MVC) | 2 | **2** | IMPL-01 redrawn |
 | 5. Front end | 0 / −1 | **0** | Submitted |
@@ -179,7 +179,8 @@ All team steps, in order, with exact instructions: `docs/team/LAB-CHECKLIST.md`.
 | TC-58 with three first-time users | Susanah | SE 1b, Jira OMSW-36 |
 | Switch Railway Serverless off on 22 Dec and on again after the exam (README §Deployment) | Judy | Web 6 |
 | Review and commit the drafts of SD-02, SD-11/12, PAT-01…03, OBJ-01, PKG-01 (`docs/diagrams/`) and copy them into the Phase-2 folder | Thomas | SE 2 (+0.25), B2 (+0.5) |
-| Print the poster | Judy, Susanah | SE bonus +1 |
+| Print the poster (`docs/poster/AyshCare_Poster_60x100.pdf`, 60 × 100 cm) | Judy, Susanah | SE bonus +1 |
+| Export UCD-01, AD-01…03, the class diagram V1, SD-06 and SSD-06 from diagrams.net as PNG and insert them in the SRS boxes "[ Insert figure ]" (Figures 2–8), then export the PDF again | Thomas, Susanah | SE 1 (a grader reading the PDF sees empty boxes now) |
 
 ---
 

@@ -42,13 +42,16 @@ step 5's review points.
 3. **GitHub username and commit e-mail of each member** (needed in step 7). Each person, on their own phone:
    github.com → profile picture → **Settings → Emails**. Copy the private address that looks like
    `12345678+username@users.noreply.github.com` (best: it keeps your real e-mail out of the public history); a verified
-   e-mail listed there also works. Write the three down, with the GitHub usernames (the README lists them):
+   e-mail listed there also works. Write them all down, with the GitHub usernames (the README lists them). Jumana and
+   Marina are in the Web Programming team only:
 
    | Member | Name for commits | GitHub username | GitHub e-mail |
    |---|---|---|---|
    | Judy | Judy Melouk | judymeloukk | (already set on this laptop) |
    | Susanah | Susanah Elkess Dawoud | | |
    | Thomas | Thomas Fikry | | |
+   | Jumana (web) | | | |
+   | Marina (web) | | | |
 
    A commit counts for a member on GitHub only if its e-mail is one of the addresses on that member's GitHub account.
 
@@ -213,6 +216,11 @@ git add docs/video/AyshCare_Demo_Narrated.mp4
 ```powershell
 git commit -m "Demo video with the team's narration"
 ```
+
+**Jumana and Marina (Web Programming team).** Each commits only the web work she really did, under her own name, the same
+way: `git add` the files by name, then `git -c user.name="FULL NAME" -c user.email="HER-GITHUB-EMAIL" commit -m "…"`.
+Before the lab, tell Claude each one's full name, student ID, GitHub username and what she did on the web project;
+the README team table and the technical report (section 15) then list all five members of the web team.
 
 **Check, then push (Judy).** The first command must show each member's own name and e-mail on their commits.
 
