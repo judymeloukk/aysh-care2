@@ -22,8 +22,8 @@
  * One canvas at device-pixel ratio 1 over the page, `pointer-events: none`. An element marked `data-snow-host` (the
  * Skin Care stage) gets its own canvas inside it, so the snow there falls behind the 3D products drawn above it.
  *
- * A small surprise: double-click (or double-tap) the lying snow and it rolls itself into a snowman (at most three; each
- * melts after about half a minute, or when the page changes).
+ * The snow can be played with: drag along it to roll a snowball, stack three balls into a snowman, click his head for
+ * another hat, or double-click the snow to build one at once (see "Snowballs and snowmen" below).
  */
 
 /** Solid things: buttons (the pill links like "Shop now" too), the navbar pill of the current page, products and
@@ -512,71 +512,394 @@ export function startSnow() {
     ctx.shadowBlur = 0;
   }
 
-  // ---- A small surprise: double-click (or double-tap) the lying snow and it rolls itself into a snowman. ----
-  // Nothing runs until then: one listener for each gesture, and an empty list the frame loop skips.
-  type Snowman = { c: Catcher | null; dx: number; dir: number; r: number; age: number; melt: number };
-  const snowmen: Snowman[] = [];
-  const BUILD = 2.4; // s to roll the two balls, stack them and put the head on
-  const STAND = 25; // s it stays before it melts
+  // ---- Snowballs and snowmen ----
+  // Drag along the snow lying on a card, a button, the navbar or the bottom of the screen and it rolls up into a ball
+  // that grows with the snow it picks up. Pick a ball up and drop it on a bigger one to stack it: three make a snowman,
+  // who gets a face, arms, a scarf and a hat (click or tap his head for another hat). A double-click (or double-tap) on
+  // the snow builds one by itself. Balls stay where they are put and move with the page; when the page changes or their
+  // card goes away they fall off, and after a few minutes untouched they melt. Nothing runs until the snow is touched:
+  // a few listeners, and an empty list the frame loop skips.
+  type Look = { hat: number; scarf: string; dir: number; at: number };
+  type Ball = {
+    r: number;
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    state: "roll" | "held" | "fall" | "rest";
+    c: Catcher | null; // what it lies on (null: the bottom of the screen, or another ball)
+    dx: number; // where along it: from the element's left edge, or from the screen's left at the bottom
+    below: Ball | null;
+    above: Ball | null;
+    spin: number;
+    grow: number; // 0 to 1 while a ball built by a double-click swells up
+    touched: number; // ms
+    melt: number; // s
+    away: boolean; // falling off for good: lands on nothing
+    look: Look | null; // on the bottom ball of a snowman
+  };
+  type Spot = { c: Catcher | null; x: number };
+  const balls: Ball[] = [];
+  const spawns: { at: number; base: Ball; r: number }[] = [];
+  const MAX_BALLS = 12;
+  const LIFE = 180_000; // ms untouched before a ball melts
   const MELT = 2.5; // s
-  let lastBuilt = -1e9;
+  const HATS = 5; // Santa hat, top hat, bobble hat, crown, party hat
+  const SCARVES = ["#2f6fe4", "#e0453a", "#22b8a0"];
+  const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+  const clamp01 = (v: number) => clamp(v, 0, 1);
+  const easeBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+  const maxR = () => (phone() ? 16 : 22);
 
-  /** The snow under a point: the mounds at the bottom of the screen, or a clump on top of a card or button. */
-  function snowAt(x: number, y: number): Snowman | null {
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    const r = phone() ? 9 : 13;
+  /** Snow lying under a point (a finger gets a little more room). */
+  function snowSpot(x: number, y: number, finger: boolean): Spot | null {
     const g = groundAt(x);
-    if (g > (phone() ? 2 : 3) && y >= H - g - (phone() ? 18 : 12) && x > 2 * r && x < W - 2 * r) {
-      const c0 = Math.round(x / GROUND_BIN);
-      for (let i = c0 - 6; i <= c0 + 6; i++) if (i >= 0 && i < ground.length) ground[i] *= 0.45; // the balls took it
-      return { c: null, dx: x, dir, r, age: 0, melt: 0 };
-    }
+    if (g > (phone() ? 2 : 3) && y >= H - g - (finger ? 18 : 12) && y <= H) return { c: null, x: clamp(x, 6, W - 6) };
     for (const c of visible) {
       if (!c.measured || c.hidden || x < c.left || x > c.right) continue;
-      if (y < c.top - (phone() ? 24 : 14) || y > c.top + (phone() ? 4 : 1)) continue; // a finger is less precise
+      if (y < c.top - (finger ? 16 : 14) || y > c.top + (finger ? 4 : 1)) continue;
       const p = piles.get(c.el);
       if (!p?.any) continue;
-      // The deepest clump within a few columns (a finger rarely lands right on it), clear of the rounded ends.
-      const lo = Math.ceil((c.edge + r) / BIN);
-      const hi = Math.floor((c.right - c.left - c.edge - r) / BIN);
-      let i = -1;
-      for (let j = Math.floor((x - c.left) / BIN) - 4, end = j + 8; j <= end; j++) {
-        if (j >= lo && j <= hi && p.bins[j] >= 1.2 && (i < 0 || p.bins[j] > p.bins[i])) i = j;
-      }
-      if (i < 0) continue;
-      for (let j = i - 4; j <= i + 4; j++) if (j >= 0 && j < p.bins.length) p.bins[j] *= 0.3; // the balls took it
-      return { c, dx: i * BIN + BIN / 2, dir, r: phone() ? 8 : 11, age: 0, melt: 0 };
+      const k = Math.floor((x - c.left) / BIN);
+      for (let j = k - 3; j <= k + 3; j++) if ((p.bins[j] ?? 0) >= 1) return { c, x };
     }
     return null;
   }
 
-  function build(x: number, y: number, target: EventTarget | null) {
-    const now = performance.now();
-    if (now - lastBuilt < 500) return; // a double-tap can also send a dblclick
-    if (target instanceof Element && target.closest(KEEP_CLEAR)) return; // never on a button, link or field
-    const s = snowAt(x, y);
-    if (!s) return;
-    lastBuilt = now;
-    const standing = snowmen.filter((m) => !m.melt);
-    if (standing.length >= 3) standing[0].melt = 0.001; // at most three: the oldest melts
-    snowmen.push(s);
-    window.getSelection()?.removeAllRanges(); // the double-click selected a word under the snow
-  }
-  const onDblClick = (e: MouseEvent) => build(e.clientX, e.clientY, e.target);
-  let tap = { t: 0, x: 0, y: 0 };
-  const onPointerUp = (e: PointerEvent) => {
-    if (e.pointerType === "mouse") return;
-    if (e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30) {
-      tap.t = 0;
-      build(e.clientX, e.clientY, e.target);
-    } else tap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
-  };
-  document.addEventListener("dblclick", onDblClick, { passive: true });
-  document.addEventListener("pointerup", onPointerUp, { passive: true });
+  const surfaceY = (c: Catcher | null, x: number) => (c ? c.top + 1 : H - Math.min(groundAt(x), 5));
+  const surfaceX = (c: Catcher | null, x: number, r: number) =>
+    c ? clamp(x, c.left + c.edge + r * 0.5, c.right - c.edge - r * 0.5) : clamp(x, r, W - r);
 
-  const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-  const easeOut = (t: number) => 1 - (1 - t) ** 3;
-  const easeBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+  /** Rolling from one x to another takes up the snow under the ball, and the ball grows by what it took. */
+  function gather(b: Ball, from: number, to: number) {
+    const dist = Math.abs(to - from);
+    if (!dist) return;
+    const lo = Math.min(from, to) - b.r * 0.5;
+    const hi = Math.max(from, to) + b.r * 0.5;
+    let got = 0;
+    const take = (cols: Float32Array, i: number) => {
+      const t = Math.min(cols[i], dist * 0.12);
+      cols[i] -= t;
+      got += t;
+    };
+    if (b.c) {
+      const p = piles.get(b.c.el);
+      if (p) for (let i = Math.max(0, Math.floor((lo - b.c.left) / BIN)); i <= Math.min(p.bins.length - 1, (hi - b.c.left) / BIN); i++) take(p.bins, i);
+    } else {
+      for (let i = Math.max(0, Math.floor(lo / GROUND_BIN)); i <= Math.min(ground.length - 1, hi / GROUND_BIN); i++) take(ground, i);
+    }
+    b.r = Math.min(maxR(), Math.sqrt(b.r * b.r + (got * BIN * 2.2) / Math.PI));
+    b.spin += (to - from) / b.r;
+  }
+
+  function newBall(r: number, spot: Spot, state: Ball["state"]): Ball {
+    if (balls.length >= MAX_BALLS) {
+      // Room for one more: the stack touched longest ago falls away.
+      const old = balls.filter((b) => b.state === "rest" && !b.below).sort((a, b) => a.touched - b.touched)[0];
+      if (old) fallStack(old, true);
+    }
+    const b: Ball = {
+      r,
+      x: spot.x,
+      y: surfaceY(spot.c, spot.x) - r,
+      vx: 0,
+      vy: 0,
+      state,
+      c: spot.c,
+      dx: spot.c ? spot.x - spot.c.left : spot.x,
+      below: null,
+      above: null,
+      spin: 0,
+      grow: 1,
+      touched: performance.now(),
+      melt: 0,
+      away: false,
+      look: null,
+    };
+    balls.push(b);
+    return b;
+  }
+
+  const baseOf = (b: Ball) => {
+    while (b.below) b = b.below;
+    return b;
+  };
+  const topOf = (b: Ball) => {
+    while (b.above) b = b.above;
+    return b;
+  };
+  const height = (b: Ball) => {
+    let n = 1;
+    for (let t = baseOf(b); t.above; t = t.above) n++;
+    return n;
+  };
+
+  /** A ball and everything on it drop (`away`: off the page, without landing on anything). */
+  function fallStack(b: Ball, away = false) {
+    if (b.below) b.below.above = null;
+    b.below = null;
+    for (let t: Ball | null = b; t; ) {
+      const next: Ball | null = t.above;
+      t.state = "fall";
+      t.c = null;
+      t.below = null;
+      t.above = null;
+      t.away = away;
+      t.vy = Math.min(t.vy, 0);
+      t = next;
+    }
+  }
+
+  function remove(b: Ball) {
+    if (b.above) fallStack(b.above);
+    if (b.below) b.below.above = null;
+    balls.splice(balls.indexOf(b), 1);
+  }
+
+  /** The top ball under a point (only the top of a stack can be picked up). */
+  function hitBall(x: number, y: number, finger: boolean) {
+    for (let i = balls.length - 1; i >= 0; i--) {
+      const b = balls[i];
+      if ((b.state === "rest" || b.state === "roll") && Math.hypot(x - b.x, y - b.y) < b.r + (finger ? 10 : 3) && shown(b)) return topOf(b);
+    }
+    return null;
+  }
+  const shown = (b: Ball) => {
+    const base = baseOf(b);
+    return !base.c || (visible.has(base.c) && base.c.measured && !base.c.hidden);
+  };
+
+  // ---- pointer: roll, pick up, drop; a click on a snowman's head changes his hat; a double-click builds one ----
+  let drag: { b: Ball | null; spot: Spot | null; id: number; finger: boolean; x0: number; y0: number; lx: number; ly: number; t: number; vx: number; vy: number; moved: boolean } | null = null;
+  let grabbed = false; // read by touchstart, to keep the page from scrolling under the finger
+  let quietUntil = 0; // swallow the click that ends a drag
+  let tap = { t: 0, x: 0, y: 0 };
+  let lastBuilt = -1e9;
+  let hover: { x: number; y: number; target: EventTarget | null } | null = null;
+  let cursor = "";
+  const setCursor = (v: string) => {
+    if (v === cursor) return;
+    cursor = v;
+    document.documentElement.style.cursor = v;
+  };
+  const control = (t: EventTarget | null) => t instanceof Element && !!t.closest(KEEP_CLEAR);
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 || drag) return;
+    const finger = e.pointerType !== "mouse";
+    const b = hitBall(e.clientX, e.clientY, finger);
+    const spot = b || control(e.target) ? null : snowSpot(e.clientX, e.clientY, finger);
+    if (!b && !spot) return;
+    drag = { b, spot, id: e.pointerId, finger, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t: e.timeStamp, vx: 0, vy: 0, moved: false };
+    grabbed = true;
+    if (!finger) e.preventDefault(); // no text selection
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) {
+      if (e.pointerType === "mouse" && !e.buttons) hover = { x: e.clientX, y: e.clientY, target: e.target };
+      return;
+    }
+    const { clientX: x, clientY: y } = e;
+    const dt = Math.max(8, e.timeStamp - drag.t) / 1000;
+    drag.vx = drag.vx * 0.5 + ((x - drag.lx) / dt) * 0.5;
+    drag.vy = drag.vy * 0.5 + ((y - drag.ly) / dt) * 0.5;
+    drag.lx = x;
+    drag.ly = y;
+    drag.t = e.timeStamp;
+    if (!drag.moved) {
+      if (Math.hypot(x - drag.x0, y - drag.y0) < 5) return;
+      drag.moved = true;
+      if (drag.b) {
+        const b = drag.b;
+        if (b.below) b.below.above = null;
+        b.below = null;
+        b.c = null;
+        b.state = "held";
+      } else if (drag.spot) drag.b = newBall(4, drag.spot, "roll");
+      document.documentElement.style.userSelect = "none";
+      setCursor("grabbing");
+    }
+    const b = drag.b;
+    if (!b) return;
+    b.touched = performance.now();
+    if (b.state === "roll") {
+      if (y < surfaceY(b.c, b.x) - b.r * 2 - 36) {
+        b.state = "held"; // lifted off the snow
+        b.c = null;
+      } else {
+        const from = b.c ? b.c.left + b.dx : b.dx;
+        const to = surfaceX(b.c, x, b.r);
+        gather(b, from, to);
+        b.dx = b.c ? to - b.c.left : to;
+      }
+    }
+    if (b.state === "held") {
+      b.x = x;
+      b.y = y - (drag.finger ? b.r + 14 : 0); // above the finger, so it can be seen
+    }
+  };
+
+  const onPointerEnd = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { b, moved, finger } = drag;
+    if (moved && b) {
+      if (b.state === "held") {
+        // Let go while still moving: a gentle toss; held still: it just drops.
+        const moving = e.timeStamp - drag.t < 60;
+        b.state = "fall";
+        b.vx = moving ? clamp(drag.vx * 0.3, -350, 350) : 0;
+        b.vy = moving ? clamp(drag.vy * 0.3, -300, 300) : 0;
+      } else if (b.state === "roll") b.state = "rest";
+      b.touched = performance.now();
+      quietUntil = performance.now() + 400;
+    } else if (!moved && b) {
+      const base = baseOf(b);
+      if (base.look && base.above?.above === b) base.look.hat = (base.look.hat + 1) % HATS;
+      quietUntil = performance.now() + 400;
+    } else if (!moved && finger && e.type === "pointerup") {
+      // A double-tap on the snow (iPhones do not always send a dblclick).
+      if (e.timeStamp - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30) {
+        tap.t = 0;
+        build(e.clientX, e.clientY, e.target, true);
+      } else tap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
+    drag = null;
+    grabbed = false;
+    document.documentElement.style.userSelect = "";
+    setCursor("");
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    if (grabbed) e.preventDefault(); // the finger is on the snow or a ball: no scrolling while it rolls
+  };
+  const onClick = (e: MouseEvent) => {
+    if (performance.now() > quietUntil) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const onDblClick = (e: MouseEvent) => build(e.clientX, e.clientY, e.target, false);
+
+  /** A double-click on the snow: a big ball swells up there, and two smaller ones drop on it. */
+  function build(x: number, y: number, target: EventTarget | null, finger: boolean) {
+    const now = performance.now();
+    if (now - lastBuilt < 500 || control(target) || hitBall(x, y, finger)) return;
+    const spot = snowSpot(x, y, finger);
+    if (!spot) return;
+    lastBuilt = now;
+    window.getSelection()?.removeAllRanges(); // the double-click selected a word under the snow
+    const r = phone() ? 12 : 17;
+    spot.x = surfaceX(spot.c, spot.x, r);
+    const base = newBall(r, spot, "rest");
+    base.grow = 0;
+    gather(base, spot.x - r, spot.x + r); // it takes the snow it stands on
+    base.r = r;
+    spawns.push({ at: now + 450, base, r: r * 0.74 }, { at: now + 900, base, r: r * 0.54 });
+  }
+
+  document.addEventListener("pointerdown", onPointerDown);
+  document.addEventListener("pointermove", onPointerMove, { passive: true });
+  document.addEventListener("pointerup", onPointerEnd, { passive: true });
+  document.addEventListener("pointercancel", onPointerEnd, { passive: true });
+  document.addEventListener("touchstart", onTouchStart, { passive: false });
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("dblclick", onDblClick, { passive: true });
+
+  // ---- each frame ----
+  function place(b: Ball) {
+    if (b.below) {
+      b.x = b.below.x;
+      b.y = b.below.y - b.below.r - b.r * 0.75;
+    } else if (b.c) {
+      if (!b.c.el.isConnected) return fallStack(b); // its card went away
+      b.x = b.c.left + b.dx;
+      b.y = b.c.top + 1 - b.r;
+    } else {
+      b.dx = Math.min(b.dx, W - b.r);
+      b.x = b.dx;
+      b.y = H - Math.min(groundAt(b.x), 5) - b.r;
+    }
+  }
+
+  function fall(b: Ball, dt: number, active: Catcher[]) {
+    const prevY = b.y;
+    b.vy += 2200 * dt;
+    b.vx *= 0.985;
+    b.x = clamp(b.x + b.vx * dt, b.r, W - b.r);
+    b.y += b.vy * dt;
+    if (b.y - b.r > H + 20) return remove(b);
+    if (b.away) return;
+    // On top of another ball (a smaller one stacks; at most three high)...
+    for (const t of balls) {
+      if (t === b || t.state !== "rest" || t.above || !shown(t) || height(t) >= 3 || t.r < b.r * 0.8 || Math.abs(b.x - t.x) > t.r * 1.2) continue; // a forgiving aim
+      const y = t.y - t.r - b.r * 0.75;
+      if (prevY <= y + 2 && b.y >= y) {
+        b.state = "rest";
+        b.below = t;
+        t.above = b;
+        b.vx = b.vy = 0;
+        place(b);
+        const base = baseOf(b);
+        for (let s: Ball | null = base; s; s = s.above) s.touched = performance.now();
+        if (height(b) === 3) {
+          base.look ??= { hat: Math.floor(Math.random() * HATS), scarf: SCARVES[Math.floor(Math.random() * SCARVES.length)], dir: Math.random() < 0.5 ? -1 : 1, at: 0 };
+          base.look.at = performance.now();
+        }
+        return;
+      }
+    }
+    // ...on the top edge of a card or button...
+    for (const c of active) {
+      if (b.x < c.left + c.edge || b.x > c.right - c.edge) continue;
+      if (prevY + b.r <= c.top + 3 && b.y + b.r >= c.top + 1) {
+        b.state = "rest";
+        b.c = c;
+        b.dx = b.x - c.left;
+        b.vx = b.vy = 0;
+        place(b);
+        return;
+      }
+    }
+    // ...or at the bottom of the screen.
+    if (b.y + b.r >= H - Math.min(groundAt(b.x), 5)) {
+      b.state = "rest";
+      b.c = null;
+      b.dx = b.x;
+      b.vx = b.vy = 0;
+      place(b);
+    }
+  }
+
+  function stepBalls(dt: number, now: number, active: Catcher[]) {
+    for (let i = spawns.length - 1; i >= 0; i--) {
+      const s = spawns[i];
+      if (now < s.at) continue;
+      spawns.splice(i, 1);
+      const top = topOf(s.base);
+      if (!balls.includes(s.base) || s.base.state !== "rest" || height(top) >= 3) continue;
+      const b = newBall(s.r, { c: null, x: top.x }, "fall");
+      b.y = top.y - top.r - 70;
+    }
+    for (const b of [...balls]) {
+      if (b.grow < 1) b.grow = Math.min(1, b.grow + dt * 2.2);
+      if ((b.state === "rest" || b.state === "roll") && !b.below) {
+        place(b);
+        for (let t = b.above; t; t = t.above) place(t);
+        if (b.state === "rest" && b !== drag?.b) {
+          let touched = 0;
+          for (let t: Ball | null = b; t; t = t.above) touched = Math.max(touched, t.touched);
+          if (now - touched > LIFE || b.melt) b.melt += dt;
+          if (b.melt > MELT) {
+            for (let t: Ball | null = b; t; ) {
+              const next: Ball | null = t.above;
+              balls.splice(balls.indexOf(t), 1);
+              t = next;
+            }
+          }
+        }
+      } else if (b.state === "fall") fall(b, dt, active);
+    }
+    drawBalls(now);
+  }
 
   /** A snowball, lit from the top left; while it rolls, two specks of earth turn with it. */
   function ball(x: number, y: number, r: number, spin: number | null) {
@@ -587,7 +910,7 @@ export function startSnow() {
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    if (spin === null) return;
+    if (spin === null || r < 6) return;
     ctx.save();
     ctx.shadowColor = "transparent";
     ctx.fillStyle = "rgba(120,140,170,0.55)";
@@ -599,107 +922,153 @@ export function startSnow() {
     ctx.restore();
   }
 
-  function drawSnowman(m: Snowman, x: number, base: number) {
-    const { r, dir, age } = m;
-    const r1 = r * 0.74;
-    const r2 = r * 0.54;
-    const y0 = base - r;
-    const y1 = y0 - r - r1 * 0.75;
-    const y2 = y1 - r1 - r2 * 0.75;
-    const roll = 3.2 * r; // how far each ball rolls in
+  function drawBalls(now: number) {
     ctx.save();
-    if (m.melt) {
-      const k = clamp01(m.melt / MELT);
-      ctx.globalAlpha = 1 - k;
-      ctx.translate(x, base);
-      ctx.scale(1 + 0.25 * k, 1 - 0.75 * k); // it slumps as it melts
-      ctx.translate(-x, -base);
-    }
     ctx.shadowColor = `rgba(${NAVY},0.3)`;
     ctx.shadowBlur = 3;
-    // 1. The big ball rolls in from one side, growing as it picks up snow.
-    const t0 = easeOut(clamp01(age / 0.9));
-    const ra = r * (0.35 + 0.65 * t0);
-    const xa = x - dir * roll * (1 - t0);
-    ball(xa, base - ra, ra, age < 0.9 ? (dir * (xa - x)) / ra : null);
-    // 2. The middle ball rolls in from the other side, then hops on top.
-    if (age > 0.7) {
-      const t1 = easeOut(clamp01((age - 0.7) / 0.6));
-      const rb = r1 * (0.35 + 0.65 * t1);
-      const hop = clamp01((age - 1.3) / 0.3);
-      const xb = x + dir * (roll + r) * (1 - t1) * (1 - hop);
-      const yb = (base - rb) * (1 - hop) + y1 * hop - Math.sin(hop * Math.PI) * r * 1.2;
-      ball(xb, yb, rb, hop > 0 ? null : (-dir * (xb - x)) / rb);
+    const order = [...balls].sort((a, b) => Number(a.state === "held") - Number(b.state === "held")); // the one in hand on top
+    for (const b of order) {
+      if (!shown(b)) continue;
+      const melt = baseOf(b).melt;
+      ctx.globalAlpha = 1 - clamp01(melt / MELT);
+      const r = b.r * (b.grow < 1 ? 0.3 + 0.7 * easeBack(b.grow) : 1) * (1 - 0.3 * clamp01(melt / MELT));
+      ball(b.x, b.y + (b.r - r), r, b.state === "roll" ? b.spin : null);
     }
-    // 3. The head drops on with a little bounce.
-    if (age > 1.6) {
-      const t2 = clamp01((age - 1.6) / 0.45);
-      ball(x, y2 - (1 - easeBack(t2)) * r * 2, r2 * (0.6 + 0.4 * easeOut(t2)), null);
-    }
-    // 4. Then the face, the buttons, the stick arms and a scarf in the brand blue.
-    if (age > 2) {
-      ctx.globalAlpha *= clamp01((age - 2) / 0.4);
-      ctx.shadowColor = "transparent";
-      ctx.fillStyle = "#1b2433";
-      for (const ex of [-0.36, 0.36]) {
-        ctx.beginPath();
-        ctx.arc(x + ex * r2 + dir * r2 * 0.12, y2 - r2 * 0.2, Math.max(1.1, r2 * 0.13), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      for (const by of [-0.3, 0.25]) {
-        ctx.beginPath();
-        ctx.arc(x, y1 + by * r1, Math.max(1, r1 * 0.1), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = "#f08a24"; // the carrot
-      ctx.beginPath();
-      ctx.moveTo(x + dir * r2 * 0.1, y2 - r2 * 0.08);
-      ctx.lineTo(x + dir * r2 * 1.05, y2 + r2 * 0.12);
-      ctx.lineTo(x + dir * r2 * 0.1, y2 + r2 * 0.22);
-      ctx.fill();
-      ctx.strokeStyle = "#7a5230";
-      ctx.lineWidth = Math.max(1.2, r * 0.11);
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      for (const s of [-1, 1]) {
-        const ax = x + s * r1 * 0.85;
-        const ay = y1 - r1 * 0.1;
-        const hx = ax + s * r * 0.95;
-        const hy = ay - r * 0.55;
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(hx, hy);
-        ctx.moveTo(ax + s * r * 0.6, ay - r * 0.35);
-        ctx.lineTo(ax + s * r * 0.65, ay - r * 0.7);
-      }
-      ctx.stroke();
-      ctx.fillStyle = "#2f6fe4";
-      const sy = y1 - r1 * 0.78;
-      ctx.beginPath();
-      ctx.ellipse(x, sy, r1 * 0.78, r1 * 0.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x - dir * r1 * 0.35, sy);
-      ctx.lineTo(x - dir * r1 * 0.55, sy + r1 * 0.85);
-      ctx.lineTo(x - dir * r1 * 0.15, sy + r1 * 0.8);
-      ctx.lineTo(x - dir * r1 * 0.05, sy);
-      ctx.fill();
+    ctx.shadowColor = "transparent";
+    for (const b of balls) {
+      const mid = b.above;
+      const head = mid?.above;
+      if (!b.look || b.below || !mid || !head || mid.state !== "rest" || head.state !== "rest" || !shown(b)) continue;
+      ctx.globalAlpha = clamp01((now - b.look.at) / 400) * (1 - clamp01(b.melt / MELT));
+      dress(b.look, mid, head);
     }
     ctx.restore();
   }
 
-  function drawSnowmen(dt: number) {
-    for (let i = snowmen.length - 1; i >= 0; i--) {
-      const m = snowmen[i];
-      m.age += dt;
-      if (!m.melt && m.age > BUILD + STAND) m.melt = 0.001;
-      if (m.melt) m.melt += dt * (meltAll > 0 ? 3 : 1);
-      if (m.melt > MELT || (m.c && !m.c.el.isConnected)) {
-        snowmen.splice(i, 1);
-        continue;
-      }
-      if (!m.c) drawSnowman(m, m.dx, H - Math.min(groundAt(m.dx), 5));
-      else if (m.c.measured && !m.c.hidden && m.c.bottom > 0 && m.c.top < H) drawSnowman(m, m.c.left + m.dx, m.c.top + 1);
+  /** The snowman's face, buttons, stick arms, scarf and hat. */
+  function dress(look: Look, mid: Ball, head: Ball) {
+    const { dir } = look;
+    const r1 = mid.r;
+    const r2 = head.r;
+    const { x, y: y2 } = head;
+    const y1 = mid.y;
+    ctx.fillStyle = "#1b2433";
+    for (const ex of [-0.36, 0.36]) {
+      ctx.beginPath();
+      ctx.arc(x + ex * r2 + dir * r2 * 0.12, y2 - r2 * 0.12, Math.max(1.1, r2 * 0.13), 0, Math.PI * 2);
+      ctx.fill();
     }
+    for (const by of [-0.3, 0.25]) {
+      ctx.beginPath();
+      ctx.arc(x, y1 + by * r1, Math.max(1, r1 * 0.1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#f08a24"; // the carrot
+    ctx.beginPath();
+    ctx.moveTo(x + dir * r2 * 0.1, y2);
+    ctx.lineTo(x + dir * r2 * 1.05, y2 + r2 * 0.2);
+    ctx.lineTo(x + dir * r2 * 0.1, y2 + r2 * 0.3);
+    ctx.fill();
+    ctx.strokeStyle = "#7a5230";
+    ctx.lineWidth = Math.max(1.2, r1 * 0.14);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (const s of [-1, 1]) {
+      const ax = x + s * r1 * 0.85;
+      const ay = y1 - r1 * 0.1;
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(ax + s * r1 * 1.3, ay - r1 * 0.75);
+      ctx.moveTo(ax + s * r1 * 0.8, ay - r1 * 0.45);
+      ctx.lineTo(ax + s * r1 * 0.85, ay - r1 * 0.95);
+    }
+    ctx.stroke();
+    ctx.fillStyle = look.scarf;
+    const sy = y1 - r1 * 0.78;
+    ctx.beginPath();
+    ctx.ellipse(x, sy, r1 * 0.78, r1 * 0.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - dir * r1 * 0.35, sy);
+    ctx.lineTo(x - dir * r1 * 0.55, sy + r1 * 0.85);
+    ctx.lineTo(x - dir * r1 * 0.15, sy + r1 * 0.8);
+    ctx.lineTo(x - dir * r1 * 0.05, sy);
+    ctx.fill();
+    hat(look.hat, x, y2 - r2 * 0.72, r2, dir);
+  }
+
+  /** One of five hats, sitting on the head (x, y: its band). */
+  function hat(kind: number, x: number, y: number, r: number, dir: number) {
+    const fill = (c: string) => {
+      ctx.fillStyle = c;
+      ctx.fill();
+    };
+    ctx.beginPath();
+    if (kind === 0) {
+      // Santa hat: a red cone flopping to one side, white fur band and bobble.
+      ctx.moveTo(x - r * 0.85, y);
+      ctx.quadraticCurveTo(x - r * 0.2, y - r * 1.5, x + dir * r * 1.05, y - r * 0.75);
+      ctx.quadraticCurveTo(x + dir * r * 0.25, y - r * 0.9, x + r * 0.85, y);
+      fill("#d9342b");
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 0.92, r * 0.22, 0, 0, Math.PI * 2);
+      ctx.arc(x + dir * r * 1.05, y - r * 0.75, r * 0.2, 0, Math.PI * 2);
+      fill("#ffffff");
+    } else if (kind === 1) {
+      // Top hat: black, with a red band.
+      ctx.ellipse(x, y, r * 0.95, r * 0.18, 0, 0, Math.PI * 2);
+      ctx.rect(x - r * 0.6, y - r * 1.15, r * 1.2, r * 1.15);
+      fill("#1b2433");
+      ctx.beginPath();
+      ctx.rect(x - r * 0.6, y - r * 0.38, r * 1.2, r * 0.22);
+      fill("#d9342b");
+    } else if (kind === 2) {
+      // Bobble hat: a knitted dome with a stripe and a bobble.
+      ctx.arc(x, y, r * 0.82, Math.PI, 0);
+      fill("#2f6fe4");
+      ctx.beginPath();
+      ctx.rect(x - r * 0.86, y - r * 0.18, r * 1.72, r * 0.26);
+      ctx.arc(x, y - r * 0.9, r * 0.22, 0, Math.PI * 2);
+      fill("#ffffff");
+    } else if (kind === 3) {
+      // Crown.
+      ctx.moveTo(x - r * 0.7, y);
+      ctx.lineTo(x - r * 0.75, y - r * 0.75);
+      ctx.lineTo(x - r * 0.38, y - r * 0.38);
+      ctx.lineTo(x, y - r * 0.9);
+      ctx.lineTo(x + r * 0.38, y - r * 0.38);
+      ctx.lineTo(x + r * 0.75, y - r * 0.75);
+      ctx.lineTo(x + r * 0.7, y);
+      ctx.closePath();
+      fill("#f2c14e");
+      ctx.beginPath();
+      ctx.arc(x, y - r * 0.25, r * 0.1, 0, Math.PI * 2);
+      fill("#e0453a");
+    } else {
+      // Party hat: a striped cone, a little tilted.
+      ctx.moveTo(x - r * 0.6, y);
+      ctx.lineTo(x + dir * r * 0.25, y - r * 1.35);
+      ctx.lineTo(x + r * 0.6, y);
+      ctx.closePath();
+      fill("#22b8a0");
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.38, y - r * 0.45);
+      ctx.lineTo(x + r * 0.42 + dir * r * 0.1, y - r * 0.45);
+      ctx.lineTo(x + r * 0.32 + dir * r * 0.12, y - r * 0.65);
+      ctx.lineTo(x - r * 0.25 + dir * r * 0.12, y - r * 0.65);
+      ctx.closePath();
+      fill("#f2c14e");
+      ctx.beginPath();
+      ctx.arc(x + dir * r * 0.25, y - r * 1.38, r * 0.15, 0, Math.PI * 2);
+      fill("#e0453a");
+    }
+  }
+
+  /** Mouse over the snow or a ball: a grab hand, so people find out they can roll it (checked once a frame). */
+  function checkHover() {
+    const h = hover;
+    hover = null;
+    if (!h || drag) return;
+    setCursor(hitBall(h.x, h.y, false) || (!control(h.target) && snowSpot(h.x, h.y, false)) ? "grab" : "");
   }
 
   function draw(g: CanvasRenderingContext2D, f: Flake) {
@@ -800,7 +1169,8 @@ export function startSnow() {
     ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
     drawGround();
-    if (snowmen.length) drawSnowmen(dt);
+    if (hover) checkHover();
+    if (balls.length || spawns.length) stepBalls(dt, now, active);
 
     if (host && hr && hr.bottom > 0 && hr.top < H) {
       const w = Math.round(hr.width);
@@ -829,7 +1199,10 @@ export function startSnow() {
     /** A new page: melt all the lying snow away and look for the new page's catchers. */
     clear() {
       meltAll = 1.2;
-      for (const m of snowmen) m.melt ||= 0.001;
+      for (const b of balls) if (!b.below) fallStack(b, true); // they drop off with the old page
+      spawns.length = 0;
+      drag = null;
+      grabbed = false;
       moving.clear();
       scan();
       probeSoon();
@@ -845,8 +1218,15 @@ export function startSnow() {
       document.removeEventListener("animationiteration", onMoveStart, true);
       document.removeEventListener("animationend", onAnimationEnd, true);
       document.removeEventListener("animationcancel", onAnimationEnd, true);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", onPointerEnd);
+      document.removeEventListener("pointercancel", onPointerEnd);
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("click", onClick, true);
       document.removeEventListener("dblclick", onDblClick);
-      document.removeEventListener("pointerup", onPointerUp);
+      setCursor("");
+      document.documentElement.style.userSelect = "";
       mo.disconnect();
       io.disconnect();
       ro.disconnect();
