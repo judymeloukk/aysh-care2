@@ -1,14 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Logo, PillLink } from "@/components/ui/brand";
 import { Cart, Close, Menu, Search } from "@/components/ui/icons";
 import { useCartCount, useSession } from "@/lib/session";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/medicine", label: "Medicine" },
+  // The shop holds more than medicines (baby and mother care, skin patches...), so the link says "Shop"; the address
+  // stays /medicine, which the rest of the app and the tests use.
+  { href: "/medicine", label: "Shop" },
   { href: "/skin-care", label: "Skin Care" },
   { href: "/prescriptions", label: "Prescriptions" },
   { href: "/#delivery", label: "Delivery" },
@@ -31,11 +34,44 @@ export function SiteNav() {
   const count = useCartCount(user?.role === "CUSTOMER");
   const account = accountLink(user?.role);
 
+  // The open menu is moved to <body> (a portal; it only opens after a tap, so always in the browser), where no header
+  // around it can clip it or paint over it (iPhone Safari did both: the panel ended at the bottom of the short top slab,
+  // under the page's first card).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const current = (href: string) => {
     if (href.includes("#")) return undefined;
     const on = href === "/" ? path === "/" : path.startsWith(href);
     return on ? ("page" as const) : undefined;
   };
+
+  const panel = (
+    <div id="site-nav-panel" className="site-nav__panel" data-open={open}>
+      <button type="button" className="site-nav__scrim" tabIndex={-1} aria-hidden="true" onClick={() => setOpenAt(null)} />
+      <div className="site-nav__sheet" role="dialog" aria-label="Menu">
+        <div className="site-nav__sheet-head">
+          <Logo />
+          <button type="button" className="site-nav__icon" aria-label="Close menu" onClick={() => setOpenAt(null)}>
+            <Close />
+          </button>
+        </div>
+        <ul>
+          {[...LINKS, account].map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} aria-current={current(l.href)} onClick={() => setOpenAt(null)}>
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 
   return (
     <nav className="site-nav" aria-label="Main">
@@ -50,7 +86,7 @@ export function SiteNav() {
         ))}
       </ul>
       <div className="site-nav__end">
-        <Link href="/medicine?focus=search" className="site-nav__icon" aria-label="Search medicines">
+        <Link href="/medicine?focus=search" className="site-nav__icon" aria-label="Search products">
           <Search />
         </Link>
         {(!user || user.role === "CUSTOMER") && (
@@ -76,17 +112,7 @@ export function SiteNav() {
           {open ? <Close /> : <Menu />}
         </button>
       </div>
-      <div id="site-nav-panel" className="site-nav__panel" data-open={open}>
-        <ul>
-          {[...LINKS, account].map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} aria-current={current(l.href)}>
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {open ? createPortal(panel, document.body) : panel}
     </nav>
   );
 }
