@@ -314,6 +314,8 @@ docs/              report, wireframes, diagrams, OpenAPI and traceability
 | Judy Melouk | 692400103 | [@judymeloukk](https://github.com/judymeloukk) |
 | Susanah | 692400590 | _to be added_ |
 | Thomas Fikry | 692400168 | _to be added_ |
+| Jumana | _to be added_ | _to be added_ |
+| Marina | _to be added_ | _to be added_ |
 
 ### Who did what
 
