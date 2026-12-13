@@ -13,8 +13,8 @@ the existing diagrams still map onto the code.
 > desk and the admin area all run on the REST API; 90 automated tests (49 Vitest, 41 Playwright end-to-end) pass and CI runs them on every push. The live
 > deployment runs on Railway with Neon and Cloudinary (see [Deployment](#deployment)).
 >
-> **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). After a quiet spell the first visit takes
-> 10–30 seconds while the server wakes up.
+> **Live site:** <https://aysh-care2-production.up.railway.app> (health check: <https://aysh-care2-production.up.railway.app/api/health>). The server stays awake for the defense and
+> the exam (Railway Serverless is off; see [Deployment](#deployment)).
 >
 > Store contact details on the site (phone, WhatsApp, e-mail, delivery hours and areas, licence number) are
 > **sample values** in [`src/lib/store-facts.ts`](src/lib/store-facts.ts). Replace them before launch.
