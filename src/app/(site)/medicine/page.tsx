@@ -7,7 +7,7 @@ import { serverGet } from "@/lib/server-api";
 import { plural } from "@/lib/format";
 import type { Category, ProductSearch } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Medicine" };
+export const metadata: Metadata = { title: "Shop" };
 export const dynamic = "force-dynamic";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -33,11 +33,11 @@ export default async function MedicinePage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHead eyebrow="Medicine" title={active ? active.name : f.q ? `Results for “${f.q}”` : "All medicines"}>
+      <PageHead eyebrow="Shop" title={active ? active.name : f.q ? `Results for “${f.q}”` : "All products"}>
         <form action="/medicine" method="get" className="searchbar" role="search">
           {f.category && <input type="hidden" name="category" value={f.category} />}
           <label htmlFor="shop-q" className="visually-hidden">
-            Search medicines
+            Search products
           </label>
           <Search />
           <input id="shop-q" name="q" type="search" defaultValue={f.q} placeholder="Search by name, brand or use" maxLength={100} autoFocus={one(sp.focus) === "search"} />

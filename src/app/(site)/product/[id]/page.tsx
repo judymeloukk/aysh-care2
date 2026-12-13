@@ -39,7 +39,7 @@ export default async function ProductPage({ params }: Props) {
             <Link href="/skin-care">Skin Care</Link>
           ) : (
             <>
-              <Link href="/medicine">Medicine</Link>
+              <Link href="/medicine">Shop</Link>
               <span aria-hidden="true">/</span>
               <Link href={`/medicine?category=${p.category.id}`}>{p.category.name}</Link>
             </>

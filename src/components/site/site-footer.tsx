@@ -30,7 +30,7 @@ export function SiteFooter() {
           <h2>Shop</h2>
           <ul>
             <li>
-              <Link href="/medicine">All medicines</Link>
+              <Link href="/medicine">All products</Link>
             </li>
             <li>
               <Link href="/prescriptions">Prescriptions</Link>
