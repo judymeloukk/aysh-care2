@@ -84,7 +84,7 @@ now shows these figures, and its wrong note that Hide asked for confirmation is 
 | 2.2 | 3 roles enforced in backend middleware | ✅ | `requireRole/requireStaff/requireAdmin` (`server/http/middleware.ts:36-47`); live anonymous `/api/v1/admin/users` → 401; 403 for the wrong role tested in `tests/api/auth.test.ts` and `tests/e2e/roles.spec.ts` |
 | 2.2 | ≥ 3 advanced workflows | ✅ | WebSockets (Socket.IO), job queue (pg-boss, `"jobs":"running"` live), Cloudinary uploads (verified live 11 Dec). Payment is a simulated gateway |
 | 2.3 | 6–8+ entities, 1:N and M:N | ✅ | 17 Prisma models; M:N through `order_items` and `cart_items` |
-| 2.3 | FKs, validation, migrations, seed, indexes | ✅ | `prisma/migrations/…_init`, 9 CHECKs, `prisma/seed.ts`, 15 `@@index` (only one migration) |
+| 2.3 | FKs, validation, migrations, seed, indexes | ✅ | `prisma/migrations/…_init`, 8 CHECKs, `prisma/seed.ts`, 15 `@@index` (only one migration) |
 | 2.4 | Injection prevention (ORM) | ✅ | Prisma only; injection test in `tests/api/shop.test.ts` |
 | 2.4 | XSS | ✅ | React escaping, plain-text e-mails; live `Content-Security-Policy` header |
 | 2.4 | Strict CORS | ✅ | Live: `Origin: https://evil.example` gets no `Access-Control-Allow-Origin`; CSRF Origin check |
