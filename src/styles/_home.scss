@@ -483,7 +483,7 @@
   column-gap: 12px;
   margin-top: 48px;
   text-align: left;
-  mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+  // No fade at the bottom: on phones the wall is one column, and the fade hid the last answers.
 }
 .faq__item {
   break-inside: avoid;

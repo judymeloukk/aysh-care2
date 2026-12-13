@@ -43,6 +43,30 @@
 .marquee:focus-within .marquee__track {
   animation-play-state: paused;
 }
+// Touch screens and phones: a row to swipe through with a finger (it cannot be swiped while it slides by itself), so
+// it holds still, shows each category once and snaps to a card.
+@media (hover: none), (max-width: 767.98px) {
+  .marquee {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  .marquee__track {
+    animation: none;
+    padding-inline: 16px 4px;
+    > [aria-hidden="true"] {
+      display: none;
+    }
+    > * {
+      scroll-snap-align: start;
+    }
+  }
+}
 
 // Typing dots in the chat bubble card.
 @keyframes typing {
