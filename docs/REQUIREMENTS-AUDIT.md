@@ -21,7 +21,9 @@ commits them from his own account. The rows below are updated where these change
 success). Railway now deploys **`main`** (Wait for CI on); the live `/api/health` reported `232a7e6` and then
 `78a5945`. The Skin Care loading screen plays the girl's 3D animation instead of the old video clip (`a74427f`; model
 1,014,660 → 774,240 bytes, Draco; no shadow pass and plain transparency for the clear parts so it shares the GPU with
-the product wheel; the still image stays for reduced motion and when WebGL is missing). A keyboard-only Playwright walk
+the product wheel; the still image stays for reduced motion and when WebGL is missing). Since 13 Dec it plays a 221 KB
+animated WebP rendered from that model instead (`34dbb74`): live, she only started to move as the screen left, about 4 s
+in; the clip moves from about 0.9 s on desktop and the wheel is ready about a second sooner. A keyboard-only Playwright walk
 (`tests/e2e/keyboard.spec.ts`, `5ef24bd`, one test per page since the next commit) now covers the 24 key pages of all roles and the skin care product view; it
 found the shop search field without a focus ring, fixed in `4c20b3b`. Automated tests: **90** (49 Vitest + 41
 Playwright tests, plus 3 log-in setup steps; the keyboard walk is one test per page). The team's remaining items are in one ordered list for the lab,
