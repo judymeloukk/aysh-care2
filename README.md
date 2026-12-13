@@ -261,7 +261,7 @@ E-mails are written to the server's outbox until SMTP details are added (`NOTIFI
 
 ## Documentation
 
-- [`docs/report/AyshCare_Technical_Report.pdf`](docs/report/AyshCare_Technical_Report.pdf): final technical report
+- [`docs/report/AyshCare_Technical_Report_v2.pdf`](docs/report/AyshCare_Technical_Report_v2.pdf): final technical report, revised 13 Dec 2026 (editable Word copy: [`AyshCare_Technical_Report_v2.docx`](docs/report/AyshCare_Technical_Report_v2.docx)); the earlier version is [`AyshCare_Technical_Report.pdf`](docs/report/AyshCare_Technical_Report.pdf)
 - [`docs/wireframes/AyshCare_Wireframes.pdf`](docs/wireframes/AyshCare_Wireframes.pdf): low-fidelity wireframes of the
   main screens for all three roles
 - [`docs/diagrams/`](docs/diagrams/): architecture (ARCH-01) and database (ERD-01) diagrams as draw.io files and SVGs,
