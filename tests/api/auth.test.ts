@@ -54,8 +54,27 @@ describe("log-in and roles", () => {
     expect(res.status).toBe(403);
   });
 
-  it("TC-12: log-out ends the session; /auth/session answers guests quietly", async () => {
-    const { agent } = await newCustomer();
+  it("TC-12: refresh rotates the token and a reused one ends the session; log-out ends the session", async () => {
+    const { agent, email, password } = await newCustomer();
+
+    // Refresh-token rotation (web capstone 2.2): every refresh returns a new token; presenting an old one again is
+    // treated as theft and revokes the whole token family, so even the newest token stops working.
+    const refreshCookie = (res: request.Response) => {
+      const raw = ([] as string[]).concat(res.headers["set-cookie"] ?? []).find((c) => c.startsWith("ac_rt="));
+      return raw?.slice("ac_rt=".length).split(";")[0] ?? "";
+    };
+    const refresh = (token: string) => request(app).post("/api/v1/auth/refresh").set("Cookie", `ac_rt=${token}`);
+    const first = refreshCookie(await request(app).post("/api/v1/auth/login").send({ email, password }));
+    expect(first).not.toBe("");
+    const rotated = await refresh(first);
+    expect(rotated.status).toBe(200);
+    const second = refreshCookie(rotated);
+    expect(second).not.toBe("");
+    expect(second).not.toBe(first);
+    expect((await refresh(first)).status).toBe(401); // reuse of the old token
+    expect((await refresh(second)).status).toBe(401); // the whole family is revoked
+
+    // Log-out ends the session; /auth/session answers guests quietly.
     expect((await agent.get("/api/v1/auth/session")).body.user.role).toBe("CUSTOMER");
     expect((await agent.post("/api/v1/auth/logout")).status).toBe(204);
     const after = await agent.get("/api/v1/auth/session");
