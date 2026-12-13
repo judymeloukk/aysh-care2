@@ -331,7 +331,7 @@ docs/              report, wireframes, diagrams, OpenAPI and traceability
 | | Aysh Care logo & brand | Judy |
 | | Product photos & content (medicine + skin care) | Susanah, Judy |
 | Frontend | Architecture of the app (one process: Next.js, Express, Socket.IO, jobs) | Judy |
-| | Home, Medicine (catalogue, search, filters), Skin Care (3D wheel), product pages | Judy |
+| | Home, Shop (catalogue, search, filters), Skin Care (3D wheel), product pages | Judy |
 | | Cart, checkout, card payment form, log-in and register (live validation) | Judy |
 | | Order tracking, account, prescriptions and delivery pages | Judy |
 | | Pharmacist and admin pages (orders, prescriptions, inventory, dashboard charts) | Judy, Marina |
