@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Logo, PillLink } from "@/components/ui/brand";
 import { Cart, Close, Menu, Search } from "@/components/ui/icons";
@@ -37,9 +37,29 @@ export function SiteNav() {
   // The open menu is moved to <body> (a portal; it only opens after a tap, so always in the browser), where no header
   // around it can clip it or paint over it (iPhone Safari did both: the panel ended at the bottom of the short top slab,
   // under the page's first card).
+  // While it is open, the keyboard stays in it: focus starts on its close button, Tab cycles through it, and Escape or
+  // the close button hand focus back to the menu button.
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeMenu = () => {
+    setOpenAt(null);
+    toggleRef.current?.focus();
+  };
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    sheetRef.current?.querySelector<HTMLElement>("button")?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenAt(null);
+        toggleRef.current?.focus();
+      }
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      // Moved here rather than left to the browser, which may skip links on Tab (Safari's default).
+      e.preventDefault();
+      const items = [...sheetRef.current.querySelectorAll<HTMLElement>("a, button")];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
@@ -52,11 +72,11 @@ export function SiteNav() {
 
   const panel = (
     <div id="site-nav-panel" className="site-nav__panel" data-open={open}>
-      <button type="button" className="site-nav__scrim" tabIndex={-1} aria-hidden="true" onClick={() => setOpenAt(null)} />
-      <div className="site-nav__sheet" role="dialog" aria-label="Menu">
+      <button type="button" className="site-nav__scrim" tabIndex={-1} aria-hidden="true" onClick={closeMenu} />
+      <div ref={sheetRef} className="site-nav__sheet" role="dialog" aria-modal="true" aria-label="Menu">
         <div className="site-nav__sheet-head">
           <Logo />
-          <button type="button" className="site-nav__icon" aria-label="Close menu" onClick={() => setOpenAt(null)}>
+          <button type="button" className="site-nav__icon" aria-label="Close menu" onClick={closeMenu}>
             <Close />
           </button>
         </div>
@@ -102,6 +122,7 @@ export function SiteNav() {
           Shop now
         </PillLink>
         <button
+          ref={toggleRef}
           type="button"
           className="site-nav__icon site-nav__toggle"
           aria-expanded={open}
