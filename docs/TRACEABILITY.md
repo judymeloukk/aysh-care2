@@ -131,7 +131,7 @@ and `Setting` are the tables `auth_tokens`, `audit_logs` and `settings`. New in 
 (rotating sessions with reuse detection) and the `pgboss` schema created by the job queue. Business rules are also
 enforced in the database with CHECK constraints (quantities, prices, stock never negative).
 
-## Sequence diagrams (SD-01 … SD-12, with their SSDs)
+## Sequence diagrams (SD-01 … SD-16, with their SSDs)
 
 | Diagram | Page | API | Code | Tests |
 |---|---|---|---|---|
@@ -147,6 +147,13 @@ enforced in the database with CHECK constraints (quantities, prices, stock never
 | SD-10 Update stock | `/staff/inventory` | `POST /staff/inventory/:id/restock` | `InventoryService`, `StockAlertService` (Observer) | TC-49, TC-50, TC-51 |
 | SD-11 Track order | `/orders/[id]` (live) | `GET /orders/:id`; Socket.IO `order:status` | `OrderQueries`, `server/realtime/socket.ts` | TC-42, TC-44, TC-37, TC-55 |
 | SD-12 Order notifications | e-mails + desk toasts | Socket.IO `order:created`, `prescription:pending`, `stock:low` | `server/events.ts`, `notification.service.ts`, `jobs/queue.ts` | covered by the API tests that trigger them |
+| SD-13 Reset password (UC-19) | `/forgot-password`, `/reset-password` | `POST /auth/forgot-password`, `GET /auth/reset-password/check`, `POST /auth/reset-password` | `AccountService.requestPasswordReset`, `checkResetToken`, `resetPassword`; `SessionService.revokeAllForUser` | TC-10 (SRS) |
+| SD-14 Manage profile and addresses (UC-20) | `/account` | `/account/profile`, `/account/password`, `/account/addresses…` | `AccountService.updateProfile`, `changePassword`, `addAddress`, `updateAddress`, `setDefaultAddress`, `deleteAddress` | TC-04, TC-05, TC-06 |
+| SD-15 Manage registered users (UC-12) | `/admin/users` | `GET /admin/users`, `/admin/users/:id`, `POST /admin/users/:id/activate\|deactivate` | `UserAdminService.list`, `details`, `setActive` | TC-12, TC-13, TC-14 |
+| SD-16 Manage categories (UC-08 A4) | `/admin/categories` | `/admin/categories…` | `ProductAdminService.addCategory`, `renameCategory`, `deleteCategory` | TC-47 (SRS); `tests/e2e/roles.spec.ts` |
+
+The diagrams added in December 2026 (AD-04 … AD-11, SD-13 … SD-16, SSD-13 … SSD-16, UCD-02) are in `docs/se/diagrams/`.
+`docs/se/diagrams/COVERAGE.md` maps each use case UC-01 … UC-20 to its activity, sequence and system sequence diagrams.
 
 ## Other diagrams
 
@@ -161,6 +168,14 @@ enforced in the database with CHECK constraints (quantities, prices, stock never
 | PAT-02 Adapter | `IPaymentGateway`, `INotificationService`, `IFileStorage` in `server/adapters/` |
 | PAT-03 Repository | `server/repositories/` |
 | UCD-01 Use cases (3 actors) | Customer, Pharmacist, Admin roles; `requireRole` in `server/http/middleware.ts` |
+| UCD-02 Use cases v2.2 (Pharmacist and Admin separate, FR-083) | `requireStaff` (Pharmacist or Admin) and `requireAdmin` in `server/http/middleware.ts` |
+| AD-04 Register account | `AccountService.register`, `verifyEmail`, `resendVerification` |
+| AD-05 Log in | `AccountService.authenticate` (lock after 5 failures, inactive account refused) |
+| AD-06 Reset password | `AccountService.requestPasswordReset`, `checkResetToken`, `resetPassword` |
+| AD-07 / AD-08 Manage products / categories | `ProductAdminService` |
+| AD-09 Manage inventory | `InventoryService.restock`, `StockAlertService.onStockChanged` |
+| AD-10 Manage registered users | `UserAdminService.list`, `details`, `setActive` |
+| AD-11 Manage profile and addresses | `AccountService` profile, password and address methods |
 
 ## Test cases
 

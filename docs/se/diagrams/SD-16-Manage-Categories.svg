@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1244 1013" width="1244" height="1013" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs>
+<marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2d4d" stroke-width="1.3"/></marker>
+</defs>
+<rect width="1244" height="1013" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">SD-16  Admin adds, renames or removes a category  (design sequence diagram, TypeScript build)</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-08 A4. FR-068, FR-074, FR-083 (Admin only). SRS test case TC-47; tests/e2e/roles.spec.ts adds and deletes a category. Completes SD-09, which covers the products of UC-08.</text>
+<rect x="10" y="169" width="1224" height="20" fill="#eef2f9"/>
+<text x="20" y="183" font-size="11.5" font-weight="bold" fill="#3b4d73">A. Add or rename</text>
+<rect x="10" y="591" width="1224" height="20" fill="#eef2f9"/>
+<text x="20" y="605" font-size="11.5" font-weight="bold" fill="#3b4d73">B. Remove</text>
+<line x1="106.0" y1="120" x2="106.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="29.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="106.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«actor»</text>
+<text x="106.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">Admin</text>
+<line x1="278.0" y1="120" x2="278.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="201.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="278.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«boundary · Next.js»</text>
+<text x="278.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">AdminCategoriesPage</text>
+<line x1="450.0" y1="120" x2="450.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="373.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="450.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«control»</text>
+<text x="450.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">adminRouter /admin</text>
+<line x1="622.0" y1="120" x2="622.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="545.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="622.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="622.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">ProductAdminService</text>
+<line x1="794.0" y1="120" x2="794.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="717.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="794.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«repository»</text>
+<text x="794.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">ProductRepository</text>
+<line x1="966.0" y1="120" x2="966.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="889.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="966.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«database»</text>
+<text x="966.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">PostgreSQL (Prisma)</text>
+<line x1="1138.0" y1="120" x2="1138.0" y2="993" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1061.0" y="74" width="154" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1138.0" y="91" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="1138.0" y="107" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">audit.service</text>
+<rect x="542.0" y="267" width="332.0" height="82" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M542.0,267 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="548.0" y="280" font-size="10" font-weight="bold" fill="#1f2d4d">opt</text>
+<text x="594.0" y="281" font-size="10" font-style="italic" fill="#3b4d73">[rename]</text>
+<rect x="198.0" y="419" width="1020.0" height="156" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M198.0,419 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="204.0" y="432" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="250.0" y="433" font-size="10" font-style="italic" fill="#3b4d73">[a category with this name exists, or the name is empty]</text>
+<line x1="198.0" y1="477" x2="1218.0" y2="477" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="206.0" y="491" font-size="10" font-style="italic" fill="#3b4d73">[valid]</text>
+<rect x="198.0" y="737" width="1020.0" height="206" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M198.0,737 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="204.0" y="750" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="250.0" y="751" font-size="10" font-style="italic" fill="#3b4d73">[no such category]</text>
+<line x1="198.0" y1="795" x2="1218.0" y2="795" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="206.0" y="809" font-size="10" font-style="italic" fill="#3b4d73">[n &gt; 0 products]</text>
+<line x1="198.0" y1="845" x2="1218.0" y2="845" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="206.0" y="859" font-size="10" font-style="italic" fill="#3b4d73">[empty]</text>
+<path d="M458.0,134 h322 l8,8 v13 h-330 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="464.0" y="147" font-size="9.5" fill="#4a4020">requireAdmin runs first (403 for any other role), as in SD-15.</text>
+<line x1="106.0" y1="209" x2="278.0" y2="209" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="112.0" y="205" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">enter name and description; Save</text>
+<line x1="278.0" y1="233" x2="450.0" y2="233" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="284.0" y="229" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">POST /admin/categories  or  PUT /admin/categories/:id</text>
+<line x1="450.0" y1="257" x2="622.0" y2="257" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="456.0" y="253" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">addCategory(body, adminId) / renameCategory(id, body, adminId)</text>
+<line x1="622.0" y1="311" x2="794.0" y2="311" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="708.0" y="307" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">category(id)</text>
+<line x1="794.0" y1="335" x2="622.0" y2="335" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="708.0" y="331" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">category | null  (null → 404)</text>
+<path d="M622.0,369 h26 v14 h-26" fill="none" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="654.0" y="380" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">categoryValues(body, id): name required (≤ 80), description ≤ 255</text>
+<line x1="622.0" y1="409" x2="966.0" y2="409" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="794.0" y="405" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">category.findFirst(name equals, case-insensitive, NOT this id)</text>
+<line x1="622.0" y1="463" x2="278.0" y2="463" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="450.0" y="459" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">422 &quot;A category named “…” already exists.&quot;</text>
+<line x1="622.0" y1="513" x2="966.0" y2="513" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="794.0" y="509" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">transaction: category.create(…) / category.update(…)</text>
+<line x1="622.0" y1="537" x2="1138.0" y2="537" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="880.0" y="533" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">recordAudit(tx, adminId, CATEGORY, id, CREATE | UPDATE, before, after)</text>
+<line x1="450.0" y1="561" x2="278.0" y2="561" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="364.0" y="557" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">201 / 200</text>
+<line x1="106.0" y1="631" x2="278.0" y2="631" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="192.0" y="627" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">Remove; confirm</text>
+<line x1="278.0" y1="655" x2="450.0" y2="655" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="364.0" y="651" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">DELETE /admin/categories/:id</text>
+<line x1="450.0" y1="679" x2="622.0" y2="679" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="536.0" y="675" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">deleteCategory(id, adminId)</text>
+<line x1="622.0" y1="703" x2="794.0" y2="703" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="708.0" y="699" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">category(id)</text>
+<line x1="622.0" y1="727" x2="966.0" y2="727" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="794.0" y="723" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">product.count(categoryId)</text>
+<line x1="622.0" y1="781" x2="278.0" y2="781" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="450.0" y="777" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">404</text>
+<line x1="622.0" y1="831" x2="278.0" y2="831" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="450.0" y="827" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">422 &quot;“…” contains products (n). Move or delete them first.&quot;</text>
+<line x1="622.0" y1="881" x2="966.0" y2="881" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="794.0" y="877" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">transaction: category.delete(id)</text>
+<line x1="622.0" y1="905" x2="1138.0" y2="905" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="880.0" y="901" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">recordAudit(tx, adminId, CATEGORY, id, DELETE, {name}, null)</text>
+<line x1="450.0" y1="929" x2="278.0" y2="929" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="364.0" y="925" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">204</text>
+<line x1="278.0" y1="967" x2="106.0" y2="967" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="192.0" y="963" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">updated list</text>
+</svg>

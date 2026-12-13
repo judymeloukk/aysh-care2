@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 472" width="740" height="472" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs>
+<marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2d4d" stroke-width="1.3"/></marker>
+</defs>
+<rect width="740" height="472" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">SSD-14  Manage Profile and Addresses  (system sequence diagram)</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-20. FR-005, FR-006.</text>
+<text x="16" y="60" font-size="11" fill="#3b4d73">Aysh Care is a black box: only the actor, the external systems and the system events appear.</text>
+<line x1="205.0" y1="134" x2="205.0" y2="452" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="49.0" y="88" width="312" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="205.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«actor»</text>
+<text x="205.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">Customer</text>
+<line x1="535.0" y1="134" x2="535.0" y2="452" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="379.0" y="88" width="312" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="535.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«system»</text>
+<text x="535.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">:Aysh Care</text>
+<rect x="46.0" y="230" width="648.0" height="158" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M46.0,230 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="52.0" y="243" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="98.0" y="244" font-size="10" font-style="italic" fill="#3b4d73">[profile]</text>
+<line x1="46.0" y1="288" x2="694.0" y2="288" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="54.0" y="302" font-size="10" font-style="italic" fill="#3b4d73">[password]</text>
+<line x1="46.0" y1="338" x2="694.0" y2="338" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="54.0" y="352" font-size="10" font-style="italic" fill="#3b4d73">[address]</text>
+<rect x="46.0" y="200" width="648.0" height="226" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M46.0,200 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="52.0" y="213" font-size="10" font-weight="bold" fill="#1f2d4d">loop</text>
+<text x="98.0" y="214" font-size="10" font-style="italic" fill="#3b4d73">[while the customer makes changes]</text>
+<line x1="205.0" y1="166" x2="535.0" y2="166" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="370.0" y="162" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">openAccount()</text>
+<line x1="535.0" y1="190" x2="205.0" y2="190" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="370.0" y="186" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">profile, addresses</text>
+<line x1="205.0" y1="274" x2="535.0" y2="274" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="370.0" y="270" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">updateProfile(fullName, phone)</text>
+<line x1="205.0" y1="324" x2="535.0" y2="324" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="370.0" y="320" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">changePassword(current, new, confirm)</text>
+<line x1="205.0" y1="374" x2="535.0" y2="374" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="211.0" y="370" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">add / editAddress(street, city, phone), setDefault(id), deleteAddress(id)</text>
+<line x1="535.0" y1="412" x2="205.0" y2="412" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="370.0" y="408" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">updated data, or the error (A1)</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 938" width="1050" height="938" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs><marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker></defs>
+<rect width="1050" height="938" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">AD-09  Activity diagram: Manage Inventory (restock) with the low-stock alert</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-09 (UC-17 resolves or opens the alert). FR-069, FR-070, FR-071, FR-074, FR-083 (Pharmacist or Admin). Alternative flow: A1 quantity ≤ 0.</text>
+<text x="16" y="60" font-size="11" fill="#3b4d73">Code: InventoryService.restock, StockAlertService.onStockChanged (Observer, PAT-01).</text>
+<rect x="20" y="88" width="330" height="830" fill="#f8faff" stroke="#1f2d4d" stroke-width="1.2"/>
+<rect x="20" y="88" width="330" height="30" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.2"/>
+<text x="185.0" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#14203a">Pharmacist or Admin</text>
+<rect x="350" y="88" width="680" height="830" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.2"/>
+<rect x="350" y="88" width="680" height="30" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.2"/>
+<text x="690.0" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#14203a">Aysh Care System</text>
+<path d="M185.0,164.0 L185.0,201.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M185.0,235.0 L185.0,246.8 L690.0,246.8 L690.0,258.5" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M690.0,309.5 L690.0,320.2 L185.0,320.2 L185.0,331.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M185.0,369.0 L185.0,383.0 L690.0,383.0 L690.0,397.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M690.0,435.0 L690.0,459.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M644.2,482.0 L502.4,482.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="636.2" y="477.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no: A1]</text>
+<path d="M374.4,482.0 L36.5,482.0 L36.5,350.0 L80.0,350.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M690.0,505.0 L690.0,529.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="696.0" y="519.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M690.0,567.0 L690.0,594.6" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M772.2,620.6 L941.6,620.6 L941.6,667.6" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="780.2" y="615.6" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[above, alert open]</text>
+<path d="M607.8,620.6 L438.4,620.6 L438.4,654.6" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="599.8" y="604.6" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[at or below,</text>
+<text x="599.8" y="615.6" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">no open alert]</text>
+<path d="M690.0,646.6 L690.0,744.2" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="696.0" y="660.6" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[otherwise]</text>
+<path d="M941.6,705.6 L941.6,759.2 L705.0,759.2" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M438.4,718.6 L438.4,759.2 L675.0,759.2" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M690.0,774.2 L690.0,784.6 L185.0,784.6 L185.0,795.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M185.0,829.0 L185.0,866.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<circle cx="185.0" cy="152" r="10" fill="#1f2d4d"/>
+<rect x="80.0" y="201.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="185.0" y="221.5" text-anchor="middle" font-size="10" fill="#14203a">Open Staff › Inventory</text>
+<rect x="565.0" y="258.5" width="250" height="51" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="690.0" y="274.5" text-anchor="middle" font-size="10" fill="#14203a">List products: stock, reorder level,</text><text x="690.0" y="287.5" text-anchor="middle" font-size="10" fill="#14203a">expiry date, open alert; low-stock rows</text><text x="690.0" y="300.5" text-anchor="middle" font-size="10" fill="#14203a">first and highlighted</text>
+<rect x="80.0" y="331.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="185.0" y="347.0" text-anchor="middle" font-size="10" fill="#14203a">Select a product; enter the</text><text x="185.0" y="360.0" text-anchor="middle" font-size="10" fill="#14203a">received quantity</text>
+<rect x="585.0" y="397.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="690.0" y="413.0" text-anchor="middle" font-size="10" fill="#14203a">Check the quantity: a whole number</text><text x="690.0" y="426.0" text-anchor="middle" font-size="10" fill="#14203a">from 1 to 100 000</text>
+<path d="M690.0,459.0 L735.8,482 L690.0,505.0 L644.2,482 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="690.0" y="485.5" text-anchor="middle" font-size="9.5" fill="#14203a">Valid?</text>
+<rect x="374.4" y="450.0" width="128" height="64" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="438.4" y="466.0" text-anchor="middle" font-size="10" fill="#14203a">Reject: “Enter the</text><text x="438.4" y="479.0" text-anchor="middle" font-size="10" fill="#14203a">received quantity as</text><text x="438.4" y="492.0" text-anchor="middle" font-size="10" fill="#14203a">a positive whole</text><text x="438.4" y="505.0" text-anchor="middle" font-size="10" fill="#14203a">number”</text>
+<rect x="585.0" y="529.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="690.0" y="545.0" text-anchor="middle" font-size="10" fill="#14203a">One transaction: add the quantity;</text><text x="690.0" y="558.0" text-anchor="middle" font-size="10" fill="#14203a">write the audit entry (RESTOCK)</text>
+<path d="M690.0,594.5999999999999 L772.2,620.5999999999999 L690.0,646.5999999999999 L607.8,620.5999999999999 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="690.0" y="617.5999999999999" text-anchor="middle" font-size="9.5" fill="#14203a">Stock compared with</text><text x="690.0" y="630.0999999999999" text-anchor="middle" font-size="9.5" fill="#14203a">the reorder level</text>
+<rect x="876.6" y="667.6" width="130" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="941.6" y="683.6" text-anchor="middle" font-size="10" fill="#14203a">Resolve the open</text><text x="941.6" y="696.6" text-anchor="middle" font-size="10" fill="#14203a">alert (UC-17)</text>
+<rect x="374.4" y="654.6" width="128" height="64" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="438.4" y="670.6" text-anchor="middle" font-size="10" fill="#14203a">Open a low-stock</text><text x="438.4" y="683.6" text-anchor="middle" font-size="10" fill="#14203a">alert; e-mail the</text><text x="438.4" y="696.6" text-anchor="middle" font-size="10" fill="#14203a">admin; notify staff</text><text x="438.4" y="709.6" text-anchor="middle" font-size="10" fill="#14203a">pages (UC-17)</text>
+<path d="M690.0,744.1999999999999 L705.0,759.1999999999999 L690.0,774.1999999999999 L675.0,759.1999999999999 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="80.0" y="795.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="185.0" y="815.5" text-anchor="middle" font-size="10" fill="#14203a">See the new stock in the list</text>
+<circle cx="185.0" cy="878" r="11" fill="#fff" stroke="#1f2d4d" stroke-width="1.5"/><circle cx="185.0" cy="878" r="7" fill="#1f2d4d"/>
+</svg>

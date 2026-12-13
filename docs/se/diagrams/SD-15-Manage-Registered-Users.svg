@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1384 1152" width="1384" height="1152" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs>
+<marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2d4d" stroke-width="1.3"/></marker>
+</defs>
+<rect width="1384" height="1152" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">SD-15  Admin lists, searches, opens, activates or deactivates users  (design sequence diagram, TypeScript build)</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-12. FR-015 – FR-017, FR-083 (Admin only); NFR-013. SRS test cases TC-12, TC-13, TC-14.</text>
+<text x="16" y="60" font-size="11" fill="#3b4d73">adminRouter is mounted behind requireAdmin: a pharmacist or customer gets 403 before any of the calls below.</text>
+<rect x="10" y="158" width="1364" height="20" fill="#eef2f9"/>
+<text x="20" y="172" font-size="11.5" font-weight="bold" fill="#3b4d73">A. List and search</text>
+<rect x="10" y="452" width="1364" height="20" fill="#eef2f9"/>
+<text x="20" y="466" font-size="11.5" font-weight="bold" fill="#3b4d73">B. Open a user</text>
+<rect x="10" y="698" width="1364" height="20" fill="#eef2f9"/>
+<text x="20" y="712" font-size="11.5" font-weight="bold" fill="#3b4d73">C. Activate or deactivate (A1)</text>
+<line x1="104.0" y1="134" x2="104.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="29.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="104.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«actor»</text>
+<text x="104.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">Admin</text>
+<line x1="272.0" y1="134" x2="272.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="197.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="272.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«boundary · Next.js»</text>
+<text x="272.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">AdminUsersPage</text>
+<line x1="440.0" y1="134" x2="440.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="365.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="440.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«control»</text>
+<text x="440.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">http/middleware.ts</text>
+<line x1="608.0" y1="134" x2="608.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="533.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="608.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«control»</text>
+<text x="608.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">adminRouter /admin</text>
+<line x1="776.0" y1="134" x2="776.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="701.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="776.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="776.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">UserAdminService</text>
+<line x1="944.0" y1="134" x2="944.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="869.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="944.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«database»</text>
+<text x="944.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">PostgreSQL (Prisma)</text>
+<line x1="1112.0" y1="134" x2="1112.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1037.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1112.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="1112.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">audit.service</text>
+<line x1="1280.0" y1="134" x2="1280.0" y2="1132" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1205.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1280.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="1280.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">SessionService</text>
+<rect x="194.0" y="232" width="1164.0" height="204" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,232 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="245" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="246" font-size="10" font-style="italic" fill="#3b4d73">[not an admin]</text>
+<line x1="194.0" y1="290" x2="1358.0" y2="290" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="304" font-size="10" font-style="italic" fill="#3b4d73">[admin]</text>
+<rect x="194.0" y="574" width="1164.0" height="108" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,574 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="587" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="588" font-size="10" font-style="italic" fill="#3b4d73">[no such user]</text>
+<line x1="194.0" y1="632" x2="1358.0" y2="632" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="646" font-size="10" font-style="italic" fill="#3b4d73">[found]</text>
+<rect x="698.0" y="1010" width="660.0" height="58" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M698.0,1010 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="704.0" y="1023" font-size="10" font-weight="bold" fill="#1f2d4d">opt</text>
+<text x="750.0" y="1024" font-size="10" font-style="italic" fill="#3b4d73">[deactivated]</text>
+<rect x="194.0" y="832" width="1164.0" height="274" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,832 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="845" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="846" font-size="10" font-style="italic" fill="#3b4d73">[userId = adminId]</text>
+<line x1="194.0" y1="890" x2="1358.0" y2="890" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="904" font-size="10" font-style="italic" fill="#3b4d73">[no such user]</text>
+<line x1="194.0" y1="940" x2="1358.0" y2="940" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="954" font-size="10" font-style="italic" fill="#3b4d73">[otherwise]</text>
+<line x1="104.0" y1="198" x2="272.0" y2="198" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="110.0" y="194" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">open Users; type a keyword, pick role or status</text>
+<line x1="272.0" y1="222" x2="440.0" y2="222" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="278.0" y="218" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">GET /admin/users?q=&amp;role=&amp;status=&amp;page=</text>
+<line x1="440.0" y1="276" x2="272.0" y2="276" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="356.0" y="272" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">403 FORBIDDEN</text>
+<line x1="440.0" y1="326" x2="608.0" y2="326" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="524.0" y="322" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">next()</text>
+<line x1="608.0" y1="350" x2="776.0" y2="350" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="614.0" y="346" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">list({keyword, role, status, page, pageSize})</text>
+<line x1="776.0" y1="374" x2="944.0" y2="374" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="370" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">user.count(where); user.findMany(where, newest first, _count.orders)</text>
+<line x1="776.0" y1="398" x2="608.0" y2="398" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="692.0" y="394" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">{total, items}</text>
+<line x1="608.0" y1="422" x2="272.0" y2="422" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="418" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">200 name, e-mail, phone, role, registered, orders, status</text>
+<line x1="104.0" y1="492" x2="272.0" y2="492" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="188.0" y="488" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">click a user</text>
+<line x1="272.0" y1="516" x2="608.0" y2="516" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="440.0" y="512" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">GET /admin/users/:id</text>
+<line x1="608.0" y1="540" x2="776.0" y2="540" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="692.0" y="536" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">details(userId)</text>
+<line x1="776.0" y1="564" x2="944.0" y2="564" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="560" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">user.findUnique(id) with addresses and the last 50 orders</text>
+<line x1="776.0" y1="618" x2="272.0" y2="618" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="614" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">NotFoundError → 404</text>
+<line x1="608.0" y1="668" x2="272.0" y2="668" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="664" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">200 details and order history</text>
+<line x1="104.0" y1="738" x2="272.0" y2="738" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="188.0" y="734" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">Deactivate / Activate</text>
+<path d="M272.0,758 h26 v14 h-26" fill="none" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="304.0" y="769" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">confirm dialog</text>
+<line x1="272.0" y1="798" x2="608.0" y2="798" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="440.0" y="794" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">POST /admin/users/:id/deactivate  (or /activate)</text>
+<line x1="608.0" y1="822" x2="776.0" y2="822" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="614.0" y="818" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">setActive(userId, active, adminId)</text>
+<line x1="776.0" y1="876" x2="272.0" y2="876" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="872" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">422 &quot;You cannot deactivate your own account.&quot;</text>
+<line x1="776.0" y1="926" x2="272.0" y2="926" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="922" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">404</text>
+<line x1="776.0" y1="976" x2="944.0" y2="976" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="972" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">transaction: user.update(isActive, failedLoginCount = 0, lockedUntil = null)</text>
+<line x1="776.0" y1="1000" x2="1112.0" y2="1000" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="996" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">recordAudit(tx, adminId, USER, id, ACTIVATE | DEACTIVATE, before, after)</text>
+<line x1="776.0" y1="1054" x2="1280.0" y2="1054" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1028.0" y="1050" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revokeAllForUser(userId)  the user is logged out at once</text>
+<line x1="608.0" y1="1092" x2="272.0" y2="1092" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="1088" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">200; the row shows the new status</text>
+</svg>

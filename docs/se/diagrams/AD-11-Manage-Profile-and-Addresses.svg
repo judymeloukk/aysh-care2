@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 1598" width="1140" height="1598" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs><marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker></defs>
+<rect width="1140" height="1598" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">AD-11  Activity diagram: Manage Profile and Addresses</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-20. FR-005, FR-006; NFR-013 (another customer&#x27;s address answers 404). Alternative flow: A1 invalid data or wrong current password.</text>
+<text x="16" y="60" font-size="11" fill="#3b4d73">Code: AccountService.updateProfile, changePassword, addAddress, updateAddress, setDefaultAddress, deleteAddress (server/services/account.service.ts).</text>
+<rect x="20" y="88" width="380" height="1490" fill="#f8faff" stroke="#1f2d4d" stroke-width="1.2"/>
+<rect x="20" y="88" width="380" height="30" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.2"/>
+<text x="210.0" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#14203a">Customer</text>
+<rect x="400" y="88" width="720" height="1490" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.2"/>
+<rect x="400" y="88" width="720" height="30" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.2"/>
+<text x="760.0" y="107" text-anchor="middle" font-size="12" font-weight="bold" fill="#14203a">Aysh Care System</text>
+<path d="M210.0,164.0 L210.0,201.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,235.0 L210.0,250.0 L760.0,250.0 L760.0,265.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M760.0,303.0 L760.0,315.0 L210.0,315.0 L210.0,327.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,373.0 L210.0,399.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="216.0" y="387.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M127.8,350.0 L42.8,350.0 L42.8,614.0 L195.0,614.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="119.8" y="345.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no]</text>
+<path d="M210.0,433.0 L210.0,444.5 L760.0,444.5 L760.0,456.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M847.8,482.0 L954.2,482.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="855.8" y="477.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no: A1]</text>
+<path d="M1019.2,463.0 L1019.2,416.0 L315.0,416.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M760.0,508.0 L760.0,531.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="766.0" y="522.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M760.0,565.0 L760.0,582.0 L210.0,582.0 L210.0,599.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,629.0 L210.0,657.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,703.0 L210.0,727.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="216.0" y="717.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M125.0,680.0 L42.8,680.0 L42.8,944.0 L195.0,944.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="117.0" y="675.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no]</text>
+<path d="M210.0,765.0 L210.0,772.2 L760.0,772.2 L760.0,779.5" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M845.0,812.0 L954.2,812.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="853.0" y="807.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no: A1]</text>
+<path d="M1019.2,780.0 L1019.2,746.0 L315.0,746.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M760.0,844.5 L760.0,861.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="766.0" y="858.5" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M760.0,895.0 L760.0,912.0 L210.0,912.0 L210.0,929.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,959.0 L210.0,987.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,1033.0 L210.0,1057.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="216.0" y="1047.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M133.4,1010.0 L42.8,1010.0 L42.8,1406.0 L195.0,1406.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="125.4" y="1005.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no]</text>
+<path d="M210.0,1095.0 L210.0,1107.0 L760.0,1107.0 L760.0,1119.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M703.0,1142.0 L522.4,1142.0 L522.4,1182.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="695.0" y="1137.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[add or edit]</text>
+<path d="M760.0,1165.0 L760.0,1202.2" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="766.0" y="1179.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[mark as default]</text>
+<path d="M817.0,1142.0 L1004.8,1142.0 L1004.8,1195.7" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="825.0" y="1137.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[delete]</text>
+<path d="M451.4,1208.0 L69.4,1208.0 L69.4,1076.0 L105.0,1076.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="443.4" y="1203.0" text-anchor="end" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[no: A1]</text>
+<path d="M522.4,1234.0 L522.4,1255.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<text x="528.4" y="1248.0" text-anchor="start" font-size="9.5" font-style="italic" fill="#3b4d73" paint-order="stroke" stroke="#fff" stroke-width="3">[yes]</text>
+<path d="M522.4,1293.0 L522.4,1340.0 L745.0,1340.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M760.0,1240.2 L760.0,1325.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M1004.8,1246.7 L1004.8,1340.0 L775.0,1340.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M760.0,1355.0 L760.0,1373.0 L210.0,1373.0 L210.0,1391.0" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,1421.0 L210.0,1446.4" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<path d="M210.0,1484.4 L210.0,1512.8" fill="none" stroke="#1f2d4d" stroke-width="1.2" marker-end="url(#fill)"/>
+<circle cx="210.0" cy="152" r="10" fill="#1f2d4d"/>
+<rect x="105.0" y="201.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="221.5" text-anchor="middle" font-size="10" fill="#14203a">Open My Account</text>
+<rect x="655.0" y="265.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="281.0" text-anchor="middle" font-size="10" fill="#14203a">Show the profile and the saved</text><text x="760.0" y="294.0" text-anchor="middle" font-size="10" fill="#14203a">addresses (default first)</text>
+<path d="M210.0,327.0 L292.2,350 L210.0,373.0 L127.80000000000001,350 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="353.5" text-anchor="middle" font-size="9.5" fill="#14203a">Edit name or phone?</text>
+<rect x="105.0" y="399.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="419.5" text-anchor="middle" font-size="10" fill="#14203a">Edit the name or phone; Save</text>
+<path d="M760.0,456.0 L847.8,482 L760.0,508.0 L672.2,482 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="479.0" text-anchor="middle" font-size="9.5" fill="#14203a">Name given, phone</text><text x="760.0" y="491.5" text-anchor="middle" font-size="9.5" fill="#14203a">digits only (7 – 19)?</text>
+<rect x="954.2" y="463.0" width="130" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1019.2" y="479.0" text-anchor="middle" font-size="10" fill="#14203a">Show the error next</text><text x="1019.2" y="492.0" text-anchor="middle" font-size="10" fill="#14203a">to the field</text>
+<rect x="655.0" y="531.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="551.5" text-anchor="middle" font-size="10" fill="#14203a">Save the name and phone</text>
+<path d="M210.0,599.0 L225.0,614 L210.0,629.0 L195.0,614 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M210.0,657.0 L295.0,680 L210.0,703.0 L125.0,680 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="683.5" text-anchor="middle" font-size="9.5" fill="#14203a">Change the password?</text>
+<rect x="105.0" y="727.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="743.0" text-anchor="middle" font-size="10" fill="#14203a">Enter the current password and the</text><text x="210.0" y="756.0" text-anchor="middle" font-size="10" fill="#14203a">new one twice</text>
+<path d="M760.0,779.5 L845.0,812 L760.0,844.5 L675.0,812 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="802.5" text-anchor="middle" font-size="9.5" fill="#14203a">Current password</text><text x="760.0" y="815.0" text-anchor="middle" font-size="9.5" fill="#14203a">right, new one meets</text><text x="760.0" y="827.5" text-anchor="middle" font-size="9.5" fill="#14203a">the policy?</text>
+<rect x="954.2" y="780.0" width="130" height="64" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1019.2" y="796.0" text-anchor="middle" font-size="10" fill="#14203a">Show “The current</text><text x="1019.2" y="809.0" text-anchor="middle" font-size="10" fill="#14203a">password is</text><text x="1019.2" y="822.0" text-anchor="middle" font-size="10" fill="#14203a">incorrect” or the</text><text x="1019.2" y="835.0" text-anchor="middle" font-size="10" fill="#14203a">policy error</text>
+<rect x="655.0" y="861.0" width="210" height="34" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="881.5" text-anchor="middle" font-size="10" fill="#14203a">Store the new password hash</text>
+<path d="M210.0,929.0 L225.0,944 L210.0,959.0 L195.0,944 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M210.0,987.0 L286.6,1010 L210.0,1033.0 L133.4,1010 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="1013.5" text-anchor="middle" font-size="9.5" fill="#14203a">Manage addresses?</text>
+<rect x="105.0" y="1057.0" width="210" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="1073.0" text-anchor="middle" font-size="10" fill="#14203a">Add, edit or delete an address, or</text><text x="210.0" y="1086.0" text-anchor="middle" font-size="10" fill="#14203a">mark one as the default</text>
+<path d="M760.0,1119.0 L817.0,1142 L760.0,1165.0 L703.0,1142 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="1145.5" text-anchor="middle" font-size="9.5" fill="#14203a">Operation?</text>
+<path d="M522.4,1182.0 L593.4,1208 L522.4,1234.0 L451.4,1208 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="522.4" y="1205.0" text-anchor="middle" font-size="9.5" fill="#14203a">Street and city</text><text x="522.4" y="1217.5" text-anchor="middle" font-size="9.5" fill="#14203a">given?</text>
+<rect x="437.4" y="1255.0" width="170" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="522.4" y="1271.0" text-anchor="middle" font-size="10" fill="#14203a">Save the address (the first</text><text x="522.4" y="1284.0" text-anchor="middle" font-size="10" fill="#14203a">one becomes the default)</text>
+<rect x="675.0" y="1202.2" width="170" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="760.0" y="1218.2" text-anchor="middle" font-size="10" fill="#14203a">One transaction: clear the</text><text x="760.0" y="1231.2" text-anchor="middle" font-size="10" fill="#14203a">old default; set this one</text>
+<rect x="914.8" y="1195.7" width="180" height="51" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1004.8" y="1211.7" text-anchor="middle" font-size="10" fill="#14203a">Delete it; if it was the</text><text x="1004.8" y="1224.7" text-anchor="middle" font-size="10" fill="#14203a">default, the oldest remaining</text><text x="1004.8" y="1237.7" text-anchor="middle" font-size="10" fill="#14203a">one becomes the default</text>
+<path d="M760.0,1325.0 L775.0,1340 L760.0,1355.0 L745.0,1340 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M210.0,1391.0 L225.0,1406 L210.0,1421.0 L195.0,1406 z" fill="#fffdf3" stroke="#1f2d4d" stroke-width="1.3"/>
+<rect x="110.0" y="1446.3999999999999" width="200" height="38" rx="12" fill="#ffffff" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="210.0" y="1462.3999999999999" text-anchor="middle" font-size="10" fill="#14203a">See the updated profile and</text><text x="210.0" y="1475.3999999999999" text-anchor="middle" font-size="10" fill="#14203a">addresses</text>
+<circle cx="210.0" cy="1524.8" r="11" fill="#fff" stroke="#1f2d4d" stroke-width="1.5"/><circle cx="210.0" cy="1524.8" r="7" fill="#1f2d4d"/>
+</svg>
