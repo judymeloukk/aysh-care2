@@ -38,6 +38,11 @@ of the use case description appears as a decision in the activity diagram and as
 sequence diagram. The Phase-2 SD-02 shows log-in only; the reset branch of UC-02 (UC-19) is drawn in AD-05, AD-06
 and SD-13.
 
+SD-02 (log-in and sessions), SD-11 (track order) and SD-12 (order notifications) were redrawn for the TypeScript
+build in `docs/diagrams/`, with the package diagram PKG-01, the pattern diagrams PAT-01 (Observer), PAT-02
+(Adapter), PAT-03 (Repository) and the object diagram OBJ-01. Thomas reviewed them on 14 December 2026; they
+replace the Phase-2 versions of the same diagrams.
+
 ## Use case and class diagrams
 
 | Diagram | File | Note |

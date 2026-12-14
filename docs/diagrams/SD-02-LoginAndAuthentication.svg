@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1552 1948" width="1552" height="1948" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<defs>
+<marker id="fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d4d"/></marker>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f2d4d" stroke-width="1.3"/></marker>
+</defs>
+<rect width="1552" height="1948" fill="#fff"/>
+<text x="16" y="26" font-size="17" font-weight="bold" fill="#1f2d4d">SD-02  Log in, stay logged in (refresh-token rotation) and log out  (design sequence diagram, TypeScript build)</text>
+<text x="16" y="46" font-size="11" fill="#3b4d73">UC-02, UC-19. FR-007 … FR-014, FR-077; NFR-009, NFR-011, NFR-012, NFR-015. Tests: TC-07 … TC-14 (tests/api/auth.test.ts, tests/e2e/roles.spec.ts).</text>
+<text x="16" y="60" font-size="11" fill="#3b4d73">Access token: JWT, 15 min, httpOnly cookie ac_at (SameSite=Lax). Refresh token: random, stored only as SHA-256 hash, 7-day family, cookie ac_rt (SameSite=Strict).</text>
+<rect x="10" y="158" width="1532" height="20" fill="#eef2f9"/>
+<text x="20" y="172" font-size="11.5" font-weight="bold" fill="#3b4d73">A. Log in</text>
+<rect x="10" y="934" width="1532" height="20" fill="#eef2f9"/>
+<text x="20" y="948" font-size="11.5" font-weight="bold" fill="#3b4d73">B. Every later request to the API (FR-010, NFR-012)</text>
+<rect x="10" y="1194" width="1532" height="20" fill="#eef2f9"/>
+<text x="20" y="1208" font-size="11.5" font-weight="bold" fill="#3b4d73">C. Refresh: rotate the refresh token (POST /auth/refresh, also inside GET /auth/session)</text>
+<rect x="10" y="1704" width="1532" height="20" fill="#eef2f9"/>
+<text x="20" y="1718" font-size="11.5" font-weight="bold" fill="#3b4d73">D. Log out (FR-014)</text>
+<line x1="104.0" y1="134" x2="104.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="29.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="104.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«actor»</text>
+<text x="104.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">User (any role)</text>
+<line x1="272.0" y1="134" x2="272.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="197.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="272.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«boundary · Next.js»</text>
+<text x="272.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">LoginPage / any page</text>
+<line x1="440.0" y1="134" x2="440.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="365.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="440.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«control»</text>
+<text x="440.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">http/middleware.ts</text>
+<line x1="608.0" y1="134" x2="608.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="533.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="608.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«control»</text>
+<text x="608.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">authRouter /api/v1/auth</text>
+<line x1="776.0" y1="134" x2="776.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="701.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="776.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="776.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">AccountService</text>
+<line x1="944.0" y1="134" x2="944.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="869.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="944.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«repository»</text>
+<text x="944.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">UserRepository</text>
+<line x1="1112.0" y1="134" x2="1112.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1037.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1112.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="1112.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">SessionService</text>
+<line x1="1280.0" y1="134" x2="1280.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1205.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1280.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«database»</text>
+<text x="1280.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">PostgreSQL (Prisma)</text>
+<line x1="1448.0" y1="134" x2="1448.0" y2="1928" stroke="#8a9bbd" stroke-dasharray="5 4"/>
+<rect x="1373.0" y="88" width="150" height="46" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1448.0" y="105" text-anchor="middle" font-size="9" fill="#3b4d73">«service»</text>
+<text x="1448.0" y="121" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14203a">notification.service</text>
+<rect x="698.0" y="518" width="828.0" height="82" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M698.0,518 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="704.0" y="531" font-size="10" font-weight="bold" fill="#1f2d4d">opt</text>
+<text x="750.0" y="532" font-size="10" font-style="italic" fill="#3b4d73">[failedLoginCount reaches 5 (FR-011)]</text>
+<rect x="194.0" y="364" width="1332.0" height="554" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,364 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="377" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="378" font-size="10" font-style="italic" fill="#3b4d73">[no account]</text>
+<line x1="194.0" y1="422" x2="1526.0" y2="422" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="436" font-size="10" font-style="italic" fill="#3b4d73">[lockedUntil &gt; now]</text>
+<line x1="194.0" y1="472" x2="1526.0" y2="472" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="486" font-size="10" font-style="italic" fill="#3b4d73">[bcrypt.compare(password, hash) fails]</text>
+<line x1="194.0" y1="638" x2="1526.0" y2="638" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="652" font-size="10" font-style="italic" fill="#3b4d73">[not active: unverified or deactivated]</text>
+<line x1="194.0" y1="688" x2="1526.0" y2="688" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="702" font-size="10" font-style="italic" fill="#3b4d73">[credentials valid]</text>
+<rect x="194.0" y="1020" width="492.0" height="158" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,1020 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="1033" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="1034" font-size="10" font-style="italic" fill="#3b4d73">[no valid access token]</text>
+<line x1="194.0" y1="1078" x2="686.0" y2="1078" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="1092" font-size="10" font-style="italic" fill="#3b4d73">[role not allowed by requireCustomer / requireStaff / requireAdmin]</text>
+<line x1="194.0" y1="1128" x2="686.0" y2="1128" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="1142" font-size="10" font-style="italic" fill="#3b4d73">[allowed]</text>
+<rect x="1034.0" y="1568" width="324.0" height="58" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M1034.0,1568 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="1040.0" y="1581" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="1086.0" y="1582" font-size="10" font-style="italic" fill="#3b4d73">[count ≠ 1: a parallel refresh won]</text>
+<rect x="194.0" y="1292" width="1164.0" height="396" fill="none" stroke="#1f2d4d" stroke-width="1.1"/>
+<path d="M194.0,1292 h44 v12 l-6,6 h-38 z" fill="#fff" stroke="#1f2d4d" stroke-width="1.1"/>
+<text x="200.0" y="1305" font-size="10" font-weight="bold" fill="#1f2d4d">alt</text>
+<text x="246.0" y="1306" font-size="10" font-style="italic" fill="#3b4d73">[not found]</text>
+<line x1="194.0" y1="1350" x2="1358.0" y2="1350" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="1364" font-size="10" font-style="italic" fill="#3b4d73">[revokedAt set: an old token is replayed (theft)]</text>
+<line x1="194.0" y1="1424" x2="1358.0" y2="1424" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="1438" font-size="10" font-style="italic" fill="#3b4d73">[unused &gt; 30 min (FR-013), family expired, or user deactivated]</text>
+<line x1="194.0" y1="1498" x2="1358.0" y2="1498" stroke="#1f2d4d" stroke-dasharray="6 4"/>
+<text x="202.0" y="1512" font-size="10" font-style="italic" fill="#3b4d73">[valid]</text>
+<line x1="104.0" y1="198" x2="272.0" y2="198" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="188.0" y="194" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">submit(email, password)</text>
+<line x1="272.0" y1="222" x2="440.0" y2="222" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="278.0" y="218" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">POST /auth/login {email, password}</text>
+<path d="M440.0,242 h26 v14 h-26" fill="none" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="472.0" y="253" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">originCheck (CSRF) · authLimiter 20 / 15 min</text>
+<line x1="440.0" y1="282" x2="608.0" y2="282" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="524.0" y="278" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">next()</text>
+<line x1="608.0" y1="306" x2="776.0" y2="306" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="692.0" y="302" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">authenticate(email, password)</text>
+<line x1="776.0" y1="330" x2="944.0" y2="330" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="860.0" y="326" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">byEmail(email)</text>
+<line x1="944.0" y1="354" x2="776.0" y2="354" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="860.0" y="350" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">user | null</text>
+<line x1="776.0" y1="408" x2="272.0" y2="408" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="404" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">InvalidCredentials → 401 &quot;Invalid e-mail or password&quot;</text>
+<line x1="776.0" y1="458" x2="272.0" y2="458" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="454" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">AccountUnavailable → 403 &quot;locked … try again after hh:mm&quot;</text>
+<line x1="776.0" y1="508" x2="1280.0" y2="508" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1028.0" y="504" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">user.update(failedLoginCount += 1)  (atomic)</text>
+<line x1="776.0" y1="562" x2="944.0" y2="562" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="558" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">update(lockedUntil = now + 15 min, failedLoginCount = 0)</text>
+<line x1="776.0" y1="586" x2="1448.0" y2="586" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#open)"/>
+<text x="1112.0" y="582" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">sendEmail(&quot;locked&quot;, email, …)  → job queue (SD-12)</text>
+<line x1="776.0" y1="624" x2="272.0" y2="624" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="620" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">InvalidCredentials → 401</text>
+<line x1="776.0" y1="674" x2="272.0" y2="674" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="524.0" y="670" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">AccountUnavailable → 403 with the reason</text>
+<line x1="776.0" y1="724" x2="944.0" y2="724" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="782.0" y="720" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">update(failedLoginCount = 0, lockedUntil = null)</text>
+<line x1="776.0" y1="748" x2="608.0" y2="748" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="692.0" y="744" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">user</text>
+<line x1="608.0" y1="772" x2="1112.0" y2="772" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="860.0" y="768" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">issue(user)</text>
+<line x1="1112.0" y1="796" x2="1280.0" y2="796" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1274.0" y="792" text-anchor="end" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">refreshToken.create(tokenHash = SHA-256(raw), new familyId, expiresAt = now + 7 d)</text>
+<path d="M1112.0,816 h26 v14 h-26" fill="none" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1144.0" y="827" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">signAccessToken({sub, role, name})  JWT, 15 min</text>
+<line x1="1112.0" y1="856" x2="608.0" y2="856" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="860.0" y="852" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">{accessToken, refreshToken (raw), user}</text>
+<line x1="608.0" y1="880" x2="272.0" y2="880" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="876" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">200 {user, redirectTo} + Set-Cookie ac_at, ac_rt (httpOnly)</text>
+<line x1="272.0" y1="904" x2="104.0" y2="904" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="110.0" y="900" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">go to /medicine (CUSTOMER), /staff (PHARMACIST) or /admin (ADMIN)  (FR-009)</text>
+<line x1="272.0" y1="974" x2="440.0" y2="974" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="278.0" y="970" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">GET|POST /api/v1/…  (cookie ac_at)</text>
+<path d="M440.0,994 h26 v14 h-26" fill="none" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="472.0" y="1005" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">authenticate: verifyAccessToken(ac_at) → req.user</text>
+<line x1="440.0" y1="1064" x2="272.0" y2="1064" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="278.0" y="1060" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">401 UNAUTHENTICATED  → page calls POST /auth/refresh (part C), then repeats</text>
+<line x1="440.0" y1="1114" x2="272.0" y2="1114" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="356.0" y="1110" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">403 FORBIDDEN</text>
+<line x1="440.0" y1="1164" x2="608.0" y2="1164" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="446.0" y="1160" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">router handler runs (any router; auth shown)</text>
+<line x1="272.0" y1="1234" x2="608.0" y2="1234" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="440.0" y="1230" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">POST /auth/refresh  (cookie ac_rt)</text>
+<line x1="608.0" y1="1258" x2="1112.0" y2="1258" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="860.0" y="1254" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">rotate(raw)</text>
+<line x1="1112.0" y1="1282" x2="1280.0" y2="1282" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1118.0" y="1278" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">refreshToken.findUnique(tokenHash = SHA-256(raw)) incl. user</text>
+<line x1="1112.0" y1="1336" x2="272.0" y2="1336" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="692.0" y="1332" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">Unauthenticated → 401, cookies cleared</text>
+<line x1="1112.0" y1="1386" x2="1280.0" y2="1386" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1118.0" y="1382" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revokeFamily(familyId)  every token of the family</text>
+<line x1="1112.0" y1="1410" x2="272.0" y2="1410" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="692.0" y="1406" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">401 &quot;Your session ended. Log in again.&quot;</text>
+<line x1="1112.0" y1="1460" x2="1280.0" y2="1460" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1196.0" y="1456" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revokeFamily(familyId)</text>
+<line x1="1112.0" y1="1484" x2="272.0" y2="1484" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="692.0" y="1480" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">401 &quot;You were logged out after 30 minutes of inactivity.&quot;</text>
+<line x1="1112.0" y1="1534" x2="1280.0" y2="1534" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1118.0" y="1530" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">refreshToken.create(new hash, same familyId)</text>
+<line x1="1112.0" y1="1558" x2="1280.0" y2="1558" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1118.0" y="1554" text-anchor="start" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">updateMany(id, revokedAt = null → revokedAt = now, replacedBy)</text>
+<line x1="1112.0" y1="1612" x2="1280.0" y2="1612" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1196.0" y="1608" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revokeFamily(familyId) → 401</text>
+<line x1="1112.0" y1="1650" x2="608.0" y2="1650" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="860.0" y="1646" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">new {accessToken, refreshToken}</text>
+<line x1="608.0" y1="1674" x2="272.0" y2="1674" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="1670" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">200 {user} + new Set-Cookie ac_at, ac_rt</text>
+<line x1="104.0" y1="1744" x2="272.0" y2="1744" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="188.0" y="1740" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">Log out</text>
+<line x1="272.0" y1="1768" x2="608.0" y2="1768" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="440.0" y="1764" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">POST /auth/logout  (cookie ac_rt)</text>
+<line x1="608.0" y1="1792" x2="1112.0" y2="1792" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="860.0" y="1788" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revoke(raw)</text>
+<line x1="1112.0" y1="1816" x2="1280.0" y2="1816" stroke="#1f2d4d" stroke-width="1.1" marker-end="url(#fill)"/>
+<text x="1196.0" y="1812" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">revokeFamily(familyId)</text>
+<line x1="608.0" y1="1840" x2="272.0" y2="1840" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="440.0" y="1836" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">204, cookies cleared</text>
+<line x1="272.0" y1="1864" x2="104.0" y2="1864" stroke="#1f2d4d" stroke-width="1.1" stroke-dasharray="5 4" marker-end="url(#open)"/>
+<text x="188.0" y="1860" text-anchor="middle" font-size="10" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3">home page</text>
+<path d="M784.0,1870 h432 l8,8 v26 h-440 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="790.0" y="1883" font-size="9.5" fill="#4a4020">Password change, reset, deactivation and account removal call</text>
+<text x="790.0" y="1896" font-size="9.5" fill="#4a4020">SessionService.revokeAllForUser(userId): every session of the user ends.</text>
+</svg>

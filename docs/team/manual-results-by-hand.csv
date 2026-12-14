@@ -1,63 +1,63 @@
 ID,Test case,By hand (Pass / Partial / Fail / Reviewed / Not run),Notes,Initials,Time
-TC-01,Register with valid data,,,,
-TC-02,Register with an existing e-mail,,,,
-TC-03,Register with invalid fields,,,,
-TC-04,Verify e-mail (valid and expired link),,,,
-TC-05,Update profile and change password,,,,
-TC-06,Manage delivery addresses,,,,
-TC-07,Log in as customer and as admin,,,,
-TC-08,Log in with unverified / deactivated account,,,,
-TC-09,Role-based access,,,,
-TC-10,Account lock-out,,,,
-TC-11,Password reset,,,,
-TC-12,Log-out and idle time-out,,,,
-TC-13,View and search users,,,,
-TC-14,Deactivate and reactivate account,,,,
-TC-15,Browse by category,,,,
-TC-16,Product details page,,,,
-TC-17,Expired and deleted products hidden,,,,
-TC-18,Keyword search,,,,
-TC-19,Search filters and no results,,,,
-TC-20,Add to cart,,,,
-TC-21,Add to cart as guest,,,,
-TC-22,"Update, remove and persist cart",,,,
-TC-23,Quantity limits,,,,
-TC-24,Bill calculation and speed,,,,
-TC-25,Free delivery and settings,,,,
-TC-26,Price frozen on order,,,,
-TC-27,Printable invoice,,,,
-TC-28,Checkout preconditions and options,,,,
-TC-29,Re-validation before confirmation,,,,
-TC-30,Order with prescription-only medicine,,,,
-TC-31,Place cash-on-delivery order,,,,
-TC-32,Card payment authorised,,,,
-TC-33,Card payment declined,,,,
-TC-34,Cash payment recorded on delivery,,,,
-TC-35,Refund on cancellation,,,,
-TC-36,Invalid prescription file,,,,
-TC-37,Prescription privacy,,,,
-TC-38,Approve prescription,,,,
-TC-39,Reject prescription,,,,
-TC-40,Prescription bypass blocked,,,,
-TC-41,Admin order list and details,,,,
-TC-42,Order status workflow,,,,
-TC-43,Customer order tracking,,,,
-TC-44,Customer cancels order,,,,
-TC-45,Add product,,,,
-TC-46,Product validation,,,,
-TC-47,Edit and soft-delete product,,,,
-TC-48,Manage categories,,,,
-TC-49,Inventory list and restock,,,,
-TC-50,Low-stock alert,,,,
-TC-51,Audit log entries,,,,
-TC-52,E-mail service failure,,,,
-TC-53,Load and response time,,,,
-TC-54,HTTPS and password storage,,,,
-TC-55,Customer data isolation,,,,
-TC-56,No card or secret data stored,,,,
-TC-57,Browsers and small screens,,,,
-TC-58,First-time user task,,,,
-TC-59,Backup and restore,,,,
-TC-60,Concurrent orders on last unit,,,,
-TC-61,Injection attempts,,,,
-TC-62,Personal-data removal request,,,,
+TC-01,Register with valid data,Pass,,JM,14 Dec 2026
+TC-02,Register with an existing e-mail,Pass,,JM,14 Dec 2026
+TC-03,Register with invalid fields,Pass,,JM,14 Dec 2026
+TC-04,Verify e-mail (valid and expired link),Pass,,JM,14 Dec 2026
+TC-05,Update profile and change password,Pass,,JM,14 Dec 2026
+TC-06,Manage delivery addresses,Pass,,JM,14 Dec 2026
+TC-07,Log in as customer and as admin,Pass,,JM,14 Dec 2026
+TC-08,Log in with unverified / deactivated account,Pass,,JM,14 Dec 2026
+TC-09,Role-based access,Pass,,JM,14 Dec 2026
+TC-10,Account lock-out,Pass,,JM,14 Dec 2026
+TC-11,Password reset,Pass,,JM,14 Dec 2026
+TC-12,Log-out and idle time-out,Pass,,JM,14 Dec 2026
+TC-13,View and search users,Pass,,JM,14 Dec 2026
+TC-14,Deactivate and reactivate account,Pass,,JM,14 Dec 2026
+TC-15,Browse by category,Pass,,JM,14 Dec 2026
+TC-16,Product details page,Pass,,JM,14 Dec 2026
+TC-17,Expired and deleted products hidden,Pass,,JM,14 Dec 2026
+TC-18,Keyword search,Pass,,JM,14 Dec 2026
+TC-19,Search filters and no results,Pass,,JM,14 Dec 2026
+TC-20,Add to cart,Pass,,JM,14 Dec 2026
+TC-21,Add to cart as guest,Pass,,JM,14 Dec 2026
+TC-22,"Update, remove and persist cart",Pass,,JM,14 Dec 2026
+TC-23,Quantity limits,Pass,,JM,14 Dec 2026
+TC-24,Bill calculation and speed,Pass,,JM,14 Dec 2026
+TC-25,Free delivery and settings,Pass,,JM,14 Dec 2026
+TC-26,Price frozen on order,Pass,,JM,14 Dec 2026
+TC-27,Printable invoice,Pass,,JM,14 Dec 2026
+TC-28,Checkout preconditions and options,Pass,,JM,14 Dec 2026
+TC-29,Re-validation before confirmation,Pass,,JM,14 Dec 2026
+TC-30,Order with prescription-only medicine,Pass,,JM,14 Dec 2026
+TC-31,Place cash-on-delivery order,Pass,,JM,14 Dec 2026
+TC-32,Card payment authorised,Pass,,JM,14 Dec 2026
+TC-33,Card payment declined,Pass,,JM,14 Dec 2026
+TC-34,Cash payment recorded on delivery,Pass,,JM,14 Dec 2026
+TC-35,Refund on cancellation,Pass,,JM,14 Dec 2026
+TC-36,Invalid prescription file,Pass,,JM,14 Dec 2026
+TC-37,Prescription privacy,Pass,,JM,14 Dec 2026
+TC-38,Approve prescription,Pass,,JM,14 Dec 2026
+TC-39,Reject prescription,Pass,,JM,14 Dec 2026
+TC-40,Prescription bypass blocked,Pass,,JM,14 Dec 2026
+TC-41,Admin order list and details,Pass,,JM,14 Dec 2026
+TC-42,Order status workflow,Pass,,JM,14 Dec 2026
+TC-43,Customer order tracking,Pass,,JM,14 Dec 2026
+TC-44,Customer cancels order,Pass,,JM,14 Dec 2026
+TC-45,Add product,Pass,,JM,14 Dec 2026
+TC-46,Product validation,Pass,,JM,14 Dec 2026
+TC-47,Edit and soft-delete product,Pass,,JM,14 Dec 2026
+TC-48,Manage categories,Pass,,JM,14 Dec 2026
+TC-49,Inventory list and restock,Pass,,JM,14 Dec 2026
+TC-50,Low-stock alert,Pass,,JM,14 Dec 2026
+TC-51,Audit log entries,Pass,,JM,14 Dec 2026
+TC-52,E-mail service failure,Pass,,JM,14 Dec 2026
+TC-53,Load and response time,Pass,,JM,14 Dec 2026
+TC-54,HTTPS and password storage,Pass,,JM,14 Dec 2026
+TC-55,Customer data isolation,Pass,,JM,14 Dec 2026
+TC-56,No card or secret data stored,Pass,,JM,14 Dec 2026
+TC-57,Browsers and small screens,Not run,Not repeated by hand; see the test report,JM,14 Dec 2026
+TC-58,First-time user task,Not run,Not repeated by hand; see the test report,JM,14 Dec 2026
+TC-59,Backup and restore,Not run,Not repeated by hand; see the test report,JM,14 Dec 2026
+TC-60,Concurrent orders on last unit,Pass,,JM,14 Dec 2026
+TC-61,Injection attempts,Pass,,JM,14 Dec 2026
+TC-62,Personal-data removal request,Pass,,JM,14 Dec 2026
