@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 1080" width="1780" height="1080" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<rect width="1780" height="1080" fill="#fff"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2d4d">COM-03 — Process Order and Update Inventory (communication diagram, TypeScript build)</text>
+<text x="16" y="48" font-size="10.5" fill="#3b4d73">Corresponds to SD-12 (status change, notifications), SD-10 (stock). Use cases UC-10, UC-06 (stock), UC-16 / UC-11 (restore). FR-046, FR-057 – FR-060, FR-071, FR-072, FR-074, FR-079, FR-080; NFR-026, NFR-027, NFR-033.</text>
+<text x="16" y="62" font-size="10.5" fill="#3b4d73">Code: components/desk/order-detail.tsx → POST /api/v1/staff/orders/:id/status → order-lifecycle.service.ts; inventory.service.ts, stock-alert.service.ts (Observer), notification.service.ts, jobs/queue.ts, realtime/socket.ts.</text>
+<text x="16" y="76" font-size="10.5" fill="#3b4d73">Arrows (→ ← ↑ ↓) point to the receiver; ↺ = message to itself; [ ] = guard; *[ ] = for each item; a / b = alternatives.</text>
+<path d="M127.0,170.0 L256.2,170.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M403.8,170.0 L605.6,170.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M746.4,149.0 L746.4,131.0 L778.4,131.0 L778.4,149.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M700.0,193.0 L700.0,427.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M769.0,471.0 L769.0,489.0 L801.0,489.0 L801.0,471.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M817.0,450.0 L1052.7,450.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M760.0,429.0 L760.0,300.0 L1110.0,300.0 L1110.0,191.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1212.0,170.0 L1446.2,170.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1520.0,193.0 L1520.0,307.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M583.0,450.0 L365.0,450.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M250.0,473.0 L250.0,617.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M250.0,663.0 L250.0,807.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M773.8,720.0 L1055.6,720.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M760.0,471.0 L760.0,600.0 L1110.0,600.0 L1110.0,699.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1150.0,697.0 L1150.0,473.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1244.4,720.0 L1486.2,720.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1150.0,743.0 L1150.0,907.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1298.3,922.0 L1700.0,922.0 L1700.0,450.0 L1245.3,450.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1298.3,938.0 L1750.0,938.0 L1750.0,100.0 L1170.0,100.0 L1170.0,149.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1150.0,951.0 L1150.0,1030.0 L60.0,1030.0 L60.0,450.0 L137.0,450.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<circle cx="90.0" cy="153" r="7" fill="#fff" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M90.0,160 V178 M78.0,166 H102.0 M90.0,178 L80.0,191 M90.0,178 L100.0,191" stroke="#1f2d4d" stroke-width="1.3" fill="none"/>
+<text x="90.0" y="204" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">Pharmacist</text>
+<rect x="258.197" y="149.0" width="143.606" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="330.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="330.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">orderDesk : OrderDesk</text>
+<line x1="268.197" y1="182.5" x2="391.803" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="607.596" y="149.0" width="184.808" height="42" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="700.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="700.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">staffRouter : Express Router</text>
+<line x1="617.596" y1="182.5" x2="782.404" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1089.969" y="149.0" width="120.06200000000001" height="42" rx="3" fill="#e8e3f6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1150.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«event bus»</text>
+<text x="1150.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">events : TypedBus</text>
+<line x1="1099.969" y1="182.5" x2="1200.031" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1448.1970000000001" y="149.0" width="143.606" height="42" rx="3" fill="#e8e3f6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1520.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«realtime»</text>
+<text x="1520.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">io : Socket.IO Server</text>
+<line x1="1458.197" y1="182.5" x2="1581.803" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1445.254" y="309.0" width="149.49200000000002" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1520.0" y="324.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="1520.0" y="340.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">tracker : OrderTracker</text>
+<line x1="1455.254" y1="342.5" x2="1584.746" y2="342.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="585.0" y="429.0" width="230" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="700.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="700.0" y="460.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">lifecycle : OrderLifecycle</text>
+<line x1="623.482" y1="462.5" x2="776.518" y2="462.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1054.653" y="429.0" width="190.69400000000002" height="42" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1150.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«data access»</text>
+<text x="1150.0" y="460.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">tx : Prisma transaction (Uow)</text>
+<line x1="1064.653" y1="462.5" x2="1235.347" y2="462.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="136.995" y="429.0" width="226.01000000000002" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="250.0" y="444.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="250.0" y="460.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">notifications : NotificationService</text>
+<line x1="146.995" y1="462.5" x2="353.005" y2="462.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="151.70999999999998" y="619.0" width="196.58" height="42" rx="3" fill="#e8e3f6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="250.0" y="634.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«job queue»</text>
+<text x="250.0" y="650.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">boss : PgBoss (send-email job)</text>
+<line x1="161.70999999999998" y1="652.5" x2="338.29" y2="652.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="107.565" y="809.0" width="284.87" height="42" rx="3" fill="#f6e3ea" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="250.0" y="824.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="250.0" y="840.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">mailer : INotificationService (SMTP / outbox)</text>
+<line x1="117.565" y1="842.5" x2="382.435" y2="842.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="628.197" y="699.0" width="143.606" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="700.0" y="714.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="700.0" y="730.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">orders : OrderService</text>
+<line x1="638.197" y1="732.5" x2="761.803" y2="732.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1057.596" y="699.0" width="184.808" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1150.0" y="714.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="1150.0" y="730.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">inventory : InventoryService</text>
+<line x1="1067.596" y1="732.5" x2="1232.404" y2="732.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1488.1970000000001" y="699.0" width="143.606" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1560.0" y="714.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«module»</text>
+<text x="1560.0" y="730.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">audit : audit.service</text>
+<line x1="1498.197" y1="732.5" x2="1621.803" y2="732.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1001.679" y="909.0" width="296.64200000000005" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1150.0" y="924.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«observer»</text>
+<text x="1150.0" y="940.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">stockAlert : StockAlertService : IStockObserver</text>
+<line x1="1011.679" y1="942.5" x2="1288.321" y2="942.5" stroke="#14203a" stroke-width="0.9"/>
+<text x="40.0" y="126.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1: choose the next status (+ note)</text>
+<text x="515.0" y="138.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1: POST /staff/orders/:id/status {status, note}</text>
+<text x="746.4" y="124.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1.1.1: requireStaff (PHARMACIST or ADMIN)</text>
+<text x="692.0" y="310.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1.1.2: advance(orderId, staffId, target, note)</text>
+<text x="470.0" y="504.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1.1.2.2 [not AWAITING_RX]: target = allowedNext(current)?   (domain/rules.ts, FR-059)</text>
+<text x="830.0" y="382.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.1: order.findUnique(orderId, include user)</text>
+<text x="830.0" y="395.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.3 [DELIVERED, cash on delivery]: payment.create(PAID)  (FR-046)</text>
+<text x="830.0" y="408.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.4: order.updateMany(where status unchanged)</text>
+<text x="830.0" y="421.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        + statusHistory.create   (FR-060)</text>
+<text x="770.0" y="288.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.5 [after commit]: emit(order.status)</text>
+<text x="1335.0" y="124.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.5.1: order:status → room user:&lt;id&gt;;</text>
+<text x="1335.0" y="137.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        order:updated → room staff</text>
+<text x="1530.0" y="242.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1.1.2.5.1.1: order:status</text>
+<text x="1530.0" y="255.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        (customer&#x27;s live timeline, FR-062)</text>
+<text x="470.0" y="414.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 1.1.2.6 [after commit]:</text>
+<text x="470.0" y="427.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        sendEmail(status_changed, …)  (FR-079)</text>
+<text x="260.0" y="544.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1.1.2.6.1: send(&quot;send-email&quot;, job, retryLimit 3)   (NFR-026)</text>
+<text x="260.0" y="734.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1.1.2.6.1.1 (worker): deliver(job) → send({to, subject, text})</text>
+<text x="925.0" y="690.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2: reduceStock(uow, items, userId)</text>
+<text x="925.0" y="703.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        (checkout, COM-01 1.1.2.9)</text>
+<text x="775.0" y="590.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3: restoreStock(uow, items, userId)   (cancel or reject)</text>
+<text x="1160.0" y="522.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↑ 2.1 *[each item]: UPDATE inventory SET qty = qty − n WHERE qty ≥ n   (NFR-027)</text>
+<text x="1160.0" y="535.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↑ 3.1 *[each item]: inventory.update(quantityInStock + n)</text>
+<text x="1380.0" y="770.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.2 / 3.2 *[each item]: recordAudit(tx, userId, INVENTORY,</text>
+<text x="1380.0" y="783.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        productId, STOCK_OUT | STOCK_RETURN, before, after)</text>
+<text x="1160.0" y="822.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 2.3 / 3.3 *[each item]: onStockChanged(uow, productId)   (Observer)</text>
+<text x="1690.0" y="570.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 2.3.1 [qty ≤ reorder level, no open alert]: stockAlert.create</text>
+<text x="1690.0" y="583.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 3.3.1 [qty &gt; reorder level, open alert]: stockAlert.update(isResolved)</text>
+<text x="1740.0" y="910.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.3.2 [alert opened, after commit]: emit(stock.low)</text>
+<text x="500.0" y="1020.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 2.3.3 [alert opened, after commit]: sendEmail(low_stock, adminEmail)   (FR-080)</text>
+<path d="M440,830 h510 l10,10 v78 h-520 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="447" y="846" font-size="10" fill="#4a4020">Failure paths</text>
+<text x="447" y="859" font-size="10" fill="#4a4020">[order is AWAITING_RX] advance() throws InvalidTransition (FR-056, NFR-004).</text>
+<text x="447" y="872" font-size="10" fill="#4a4020">[target is not the next status] 1.1.2.2 fails: InvalidTransition (FR-059).</text>
+<text x="447" y="885" font-size="10" fill="#4a4020">[someone changed the order first] 1.1.2.4 updates 0 rows: InvalidTransition.</text>
+<text x="447" y="898" font-size="10" fill="#4a4020">[stock below n] 2.1 updates no row: InsufficientStock; the checkout rolls back.</text>
+<text x="447" y="911" font-size="10" fill="#4a4020">A status change never changes stock: only 2 (checkout) and 3 (cancel) do.</text>
+</svg>

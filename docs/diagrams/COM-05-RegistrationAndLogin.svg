@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1040" width="1720" height="1040" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<rect width="1720" height="1040" fill="#fff"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2d4d">COM-05 — Customer Registration and Login (communication diagram, TypeScript build)</text>
+<text x="16" y="48" font-size="10.5" fill="#3b4d73">Corresponds to SD-01, SD-02 part A. Use cases UC-01, UC-02. FR-001 – FR-004, FR-007 – FR-011, FR-075, FR-077; NFR-009, NFR-015.</text>
+<text x="16" y="62" font-size="10.5" fill="#3b4d73">Code: (auth)/register/register-form.tsx, verify/verify-screen.tsx, login/login-form.tsx → /api/v1/auth (auth.controller.ts) → account.service.ts, session.service.ts, lib/security.ts.</text>
+<text x="16" y="76" font-size="10.5" fill="#3b4d73">Arrows (→ ← ↑ ↓) point to the receiver; ↺ = message to itself; [ ] = guard; *[ ] = for each item; a / b = alternatives.</text>
+<path d="M90.0,414.0 L90.0,200.0 L250.5,200.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M106.0,436.0 L250.5,440.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M90.0,480.0 L90.0,690.0 L268.2,690.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M429.5,200.0 L660.0,200.0 L660.0,419.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M431.5,440.0 L598.0,440.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M411.8,690.0 L660.0,690.0 L660.0,461.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M802.0,440.0 L978.0,440.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1134.0,419.0 L1134.0,401.0 L1166.0,401.0 L1166.0,419.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1182.0,440.0 L1423.3,440.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1080.0,417.0 L1080.0,193.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1020.0,419.0 L1020.0,300.0 L1460.0,300.0 L1460.0,191.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1040.0,461.0 L1040.0,770.0 L1387.0,770.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M720.0,461.0 L720.0,900.0 L996.4,900.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1163.6,888.0 L1670.0,888.0 L1670.0,170.0 L1583.6,170.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1163.6,912.0 L1630.0,912.0 L1630.0,120.0 L1080.0,120.0 L1080.0,149.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M754.0,461.0 L754.0,479.0 L786.0,479.0 L786.0,461.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<circle cx="90.0" cy="423" r="7" fill="#fff" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M90.0,430 V448 M78.0,436 H102.0 M90.0,448 L80.0,461 M90.0,448 L100.0,461" stroke="#1f2d4d" stroke-width="1.3" fill="none"/>
+<text x="90.0" y="474" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">Guest / Customer</text>
+<rect x="250.539" y="179.0" width="178.92200000000003" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="194.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="210.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">registerForm : RegisterForm</text>
+<line x1="260.539" y1="212.5" x2="419.461" y2="212.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="250.539" y="419.0" width="178.92200000000003" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="434.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="450.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">verifyScreen : VerifyScreen</text>
+<line x1="260.539" y1="452.5" x2="419.461" y2="452.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="268.197" y="669.0" width="143.606" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="684.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="700.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">loginForm : LoginForm</text>
+<line x1="278.197" y1="702.5" x2="401.803" y2="702.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="600.0" y="419.0" width="200" height="42" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="700.0" y="434.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="700.0" y="450.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">authRouter : Express Router</text>
+<line x1="620.539" y1="452.5" x2="779.461" y2="452.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="980.0" y="419.0" width="200" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1080.0" y="434.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="1080.0" y="450.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">accounts : AccountService</text>
+<line x1="1006.425" y1="452.5" x2="1153.575" y2="452.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1425.254" y="419.0" width="149.49200000000002" height="42" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1500.0" y="434.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«repository»</text>
+<text x="1500.0" y="450.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">users : UserRepository</text>
+<line x1="1435.254" y1="452.5" x2="1564.746" y2="452.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="993.482" y="149.0" width="173.03600000000003" height="42" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1080.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«library»</text>
+<text x="1080.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">security : lib/security.ts</text>
+<line x1="1003.482" y1="182.5" x2="1156.518" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1416.425" y="149.0" width="167.15" height="42" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1500.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«data access»</text>
+<text x="1500.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">tx : Prisma (transaction)</text>
+<line x1="1426.425" y1="182.5" x2="1573.575" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1386.995" y="749.0" width="226.01000000000002" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1500.0" y="764.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="1500.0" y="780.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">notifications : NotificationService</text>
+<line x1="1396.995" y1="782.5" x2="1603.005" y2="782.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="996.425" y="879.0" width="167.15" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1080.0" y="894.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="1080.0" y="910.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">sessions : SessionService</text>
+<line x1="1006.425" y1="912.5" x2="1153.575" y2="912.5" stroke="#14203a" stroke-width="0.9"/>
+<text x="100.0" y="160.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1: submit(fullName, email, phone,</text>
+<text x="100.0" y="173.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        password, confirm)</text>
+<text x="135.0" y="414.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2: open the e-mailed link (token)</text>
+<text x="100.0" y="714.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3: submit(email, password)</text>
+<text x="450.0" y="188.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1: POST /auth/register</text>
+<text x="505.0" y="414.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1: POST /auth/verify {token}</text>
+<text x="450.0" y="678.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1: POST /auth/login</text>
+<text x="890.0" y="402.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2: register(body)</text>
+<text x="890.0" y="415.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1.2: verifyEmail(token)</text>
+<text x="890.0" y="428.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2: authenticate(email, password)</text>
+<text x="1134.0" y="394.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1.1.2.1: validate fields; passwordProblems(password)</text>
+<text x="1300.0" y="464.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.2: byEmail(email)</text>
+<text x="1300.0" y="477.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.4 [new e-mail]: insert(user, isActive = false)</text>
+<text x="1300.0" y="490.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.6: expireTokens; addToken(userId, hashToken(raw),</text>
+<text x="1300.0" y="503.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        EMAIL_VERIFICATION, + 24 h)</text>
+<text x="1300.0" y="516.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1.2.1: findToken(hashToken(token), EMAIL_VERIFICATION)</text>
+<text x="1300.0" y="529.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1.2.2 [unused, not expired]: useToken(id); update(isActive = true)</text>
+<text x="1300.0" y="542.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.1: byEmail(email)</text>
+<text x="1300.0" y="555.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.3a [wrong password]: failedLoginCount + 1</text>
+<text x="1300.0" y="568.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.4a [5th failure]: update(lockedUntil = now + 15 min)</text>
+<text x="1300.0" y="581.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.3b [right, active]: update(failedLoginCount = 0)</text>
+<text x="1072.0" y="240.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↑ 1.1.2.3 [new e-mail]: hashPassword(password)   (bcrypt, NFR-009)</text>
+<text x="1072.0" y="253.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↑ 3.1.2.2 [not locked]: verifyPassword(hash, password)</text>
+<text x="1100.0" y="290.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.5 [new e-mail]: cart.create(userId)   (FR-003)</text>
+<text x="1060.0" y="744.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1.1.2.7: sendEmail(verify, email, link with raw token)   (FR-075)</text>
+<text x="1060.0" y="757.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.5a [5th failure]: sendEmail(locked, email)   (FR-077)</text>
+<text x="730.0" y="886.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.3 [authenticated]: issue(user)</text>
+<text x="1620.0" y="874.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.3.1: refreshToken.create(hashToken(raw), familyId, + 7 days)</text>
+<text x="1350.0" y="110.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 3.1.3.2: signAccessToken(sub, role, name)   (JWT, 15 min)</text>
+<text x="760.0" y="496.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1.1.1, 2.1.1, 3.1.1: authLimiter (20 tries / 15 min)</text>
+<text x="760.0" y="509.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 3.1.4: set httpOnly cookies ac_at + ac_rt;</text>
+<text x="760.0" y="522.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        reply redirectTo = homeFor(role)   (FR-009)</text>
+<path d="M40,900 h550 l10,10 v78 h-560 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="47" y="916" font-size="10" fill="#4a4020">Failure paths</text>
+<text x="47" y="929" font-size="10" fill="#4a4020">[invalid field or weak password] 1.1.2.1 returns field errors: HTTP 422.</text>
+<text x="47" y="942" font-size="10" fill="#4a4020">[e-mail already registered] 1.1.2.2 finds a user: 1.1.2.3 – 1.1.2.7 are not sent.</text>
+<text x="47" y="955" font-size="10" fill="#4a4020">[token used or expired] 2.1.2.2 is not sent: TokenError.</text>
+<text x="47" y="968" font-size="10" fill="#4a4020">[locked, unverified or deactivated] AccountUnavailable; [wrong password]</text>
+<text x="47" y="981" font-size="10" fill="#4a4020">    InvalidCredentials. No session is issued.</text>
+</svg>

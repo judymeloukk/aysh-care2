@@ -43,6 +43,12 @@ build in `docs/diagrams/`, with the package diagram PKG-01, the pattern diagrams
 (Adapter), PAT-03 (Repository) and the object diagram OBJ-01. Thomas reviewed them on 14 December 2026; they
 replace the Phase-2 versions of the same diagrams.
 
+The five communication diagrams were redrawn for the TypeScript build on 15 December 2026, in `docs/diagrams/`:
+COM-01 (place order and payment), COM-02 (upload and verify prescription), COM-03 (process order and update
+inventory), COM-04 (manage products and inventory) and COM-05 (registration and login). They show the same
+scenarios as the Phase-2 versions drawn for the Flask build, now with the objects, routes and methods in
+`server/` and `src/`. `python -I docs/diagrams/build_com.py` rebuilds them.
+
 ## Use case and class diagrams
 
 | Diagram | File | Note |

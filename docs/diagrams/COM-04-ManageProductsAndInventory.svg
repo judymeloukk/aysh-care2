@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1060" width="1720" height="1060" font-family="Arial, Helvetica, sans-serif" font-size="10">
+<rect width="1720" height="1060" fill="#fff"/>
+<text x="16" y="28" font-size="17" font-weight="bold" fill="#1f2d4d">COM-04 — Manage Products and Inventory (communication diagram, TypeScript build)</text>
+<text x="16" y="48" font-size="10.5" fill="#3b4d73">Corresponds to SD-09, SD-10 part C. Use cases UC-08, UC-09. FR-064 – FR-070, FR-074; NFR-007, NFR-012, NFR-033.</text>
+<text x="16" y="62" font-size="10.5" fill="#3b4d73">Code: components/desk/products.tsx (ProductForm, ProductsDesk) → /api/v1/admin/products (admin.controller.ts) → product-admin.service.ts;</text>
+<text x="16" y="76" font-size="10.5" fill="#3b4d73">components/desk/inventory.tsx (InventoryDesk) → /api/v1/staff/inventory/:productId/restock (staff.controller.ts) → inventory.service.ts.</text>
+<text x="16" y="90" font-size="10.5" fill="#3b4d73">Arrows (→ ← ↑ ↓) point to the receiver; ↺ = message to itself; [ ] = guard; *[ ] = for each item; a / b = alternatives.</text>
+<path d="M90.0,164.0 L90.0,170.0 L256.4,170.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M90.0,230.0 L90.0,320.0 L250.5,320.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M423.6,170.0 L700.0,170.0 L700.0,224.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M429.5,320.0 L700.0,320.0 L700.0,266.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M832.4,234.0 L850.4,234.0 L850.4,256.0 L832.4,256.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M740.0,268.0 L740.0,457.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M804.0,459.0 L804.0,441.0 L836.0,441.0 L836.0,459.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M628.0,480.0 L376.7,480.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M852.0,480.0 L1152.7,480.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M810.0,501.0 L810.0,560.0 L1290.0,560.0 L1290.0,679.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M670.0,501.0 L670.0,600.0 L610.0,600.0 L610.0,1030.0 L1250.0,1030.0 L1250.0,921.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M127.0,880.0 L242.7,880.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M437.3,880.0 L645.6,880.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M832.4,869.0 L850.4,869.0 L850.4,891.0 L832.4,891.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M740.0,857.0 L740.0,723.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M647.6,689.0 L629.6,689.0 L629.6,711.0 L647.6,711.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M800.0,679.0 L800.0,630.0 L1180.0,630.0 L1180.0,501.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M834.4,700.0 L1176.2,700.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M832.4,714.0 L1060.0,714.0 L1060.0,900.0 L1101.7,900.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<path d="M1398.3,900.0 L1680.0,900.0 L1680.0,480.0 L1345.3,480.0" fill="none" stroke="#1f2d4d" stroke-width="1.2"/>
+<circle cx="90.0" cy="173" r="7" fill="#fff" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M90.0,180 V198 M78.0,186 H102.0 M90.0,198 L80.0,211 M90.0,198 L100.0,211" stroke="#1f2d4d" stroke-width="1.3" fill="none"/>
+<text x="90.0" y="224" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">Admin</text>
+<rect x="256.425" y="149.0" width="167.15" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="164.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="180.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">productForm : ProductForm</text>
+<line x1="266.425" y1="182.5" x2="413.575" y2="182.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="250.539" y="299.0" width="178.92200000000003" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="314.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="330.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">productsDesk : ProductsDesk</text>
+<line x1="260.539" y1="332.5" x2="419.461" y2="332.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="647.596" y="224.0" width="184.808" height="42" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="740.0" y="239.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="740.0" y="255.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">adminRouter : Express Router</text>
+<line x1="657.596" y1="257.5" x2="822.404" y2="257.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="630.0" y="459.0" width="220" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="740.0" y="474.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="740.0" y="490.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">products : ProductAdminService</text>
+<line x1="651.71" y1="492.5" x2="828.29" y2="492.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="225.254" y="459.0" width="149.49200000000002" height="42" rx="3" fill="#f6e3ea" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="300.0" y="474.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«adapter»</text>
+<text x="300.0" y="490.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">storage : IFileStorage</text>
+<line x1="235.254" y1="492.5" x2="364.746" y2="492.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1154.653" y="459.0" width="190.69400000000002" height="42" rx="3" fill="#eceff4" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1250.0" y="474.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«data access»</text>
+<text x="1250.0" y="490.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">tx : Prisma transaction (Uow)</text>
+<line x1="1164.653" y1="492.5" x2="1335.347" y2="492.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1178.1970000000001" y="679.0" width="143.606" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1250.0" y="694.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«module»</text>
+<text x="1250.0" y="710.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">audit : audit.service</text>
+<line x1="1188.197" y1="712.5" x2="1311.803" y2="712.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="1101.679" y="879.0" width="296.64200000000005" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="1250.0" y="894.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«observer»</text>
+<text x="1250.0" y="910.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">stockAlert : StockAlertService : IStockObserver</text>
+<line x1="1111.679" y1="912.5" x2="1388.321" y2="912.5" stroke="#14203a" stroke-width="0.9"/>
+<circle cx="90.0" cy="863" r="7" fill="#fff" stroke="#1f2d4d" stroke-width="1.3"/>
+<path d="M90.0,870 V888 M78.0,876 H102.0 M90.0,888 L80.0,901 M90.0,888 L100.0,901" stroke="#1f2d4d" stroke-width="1.3" fill="none"/>
+<text x="90.0" y="914" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">Pharmacist / Admin</text>
+<rect x="244.653" y="859.0" width="190.69400000000002" height="42" rx="3" fill="#e3f1e6" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="340.0" y="874.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«boundary»</text>
+<text x="340.0" y="890.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">inventoryDesk : InventoryDesk</text>
+<line x1="254.653" y1="892.5" x2="425.347" y2="892.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="647.596" y="859.0" width="184.808" height="42" rx="3" fill="#dfe7f5" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="740.0" y="874.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«controller»</text>
+<text x="740.0" y="890.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">staffRouter : Express Router</text>
+<line x1="657.596" y1="892.5" x2="822.404" y2="892.5" stroke="#14203a" stroke-width="0.9"/>
+<rect x="647.596" y="679.0" width="184.808" height="42" rx="3" fill="#fbefd9" stroke="#1f2d4d" stroke-width="1.3"/>
+<text x="740.0" y="694.0" text-anchor="middle" font-size="9.5" fill="#3b4d73">«service»</text>
+<text x="740.0" y="710.0" text-anchor="middle" font-size="11" font-weight="bold" fill="#14203a">inventory : InventoryService</text>
+<line x1="657.596" y1="712.5" x2="822.404" y2="712.5" stroke="#14203a" stroke-width="0.9"/>
+<text x="40.0" y="120.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1a [add]: save new product (fields, image)</text>
+<text x="40.0" y="133.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1b [edit]: save changes</text>
+<text x="100.0" y="306.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2: hide / restore a product</text>
+<text x="440.0" y="140.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1a.1: POST /admin/products (multipart)</text>
+<text x="440.0" y="153.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1b.1: PUT /admin/products/:id (multipart)</text>
+<text x="440.0" y="340.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1: POST /admin/products/:id/hide | restore</text>
+<text x="850.0" y="250.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1a.1.1, 1b.1.1, 2.1.1: requireAdmin (NFR-012)</text>
+<text x="750.0" y="336.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1a.1.2: create(body, file, adminId)</text>
+<text x="750.0" y="349.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 1b.1.2: update(productId, body, file, adminId)</text>
+<text x="750.0" y="362.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 2.1.2: setActive(productId, active, adminId)</text>
+<text x="816.0" y="440.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 1a.1.2.1 / 1b.1.2.1: validate(body)   (FR-065)</text>
+<text x="520.0" y="510.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 1a.1.2.2 / 1b.1.2.2 [new image]:</text>
+<text x="520.0" y="523.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        save(&quot;products&quot;, buffer, ext)</text>
+<text x="1000.0" y="396.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1a.1.2.3 [valid]: product.create + inventory(stock, reorder level, expiry)</text>
+<text x="1000.0" y="409.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1b.1.2.3 [valid]: product.update + inventory.update</text>
+<text x="1000.0" y="422.0" text-anchor="middle" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1.2.1: product.update(isActive)   (hidden, not deleted)</text>
+<text x="830.0" y="530.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1a.1.2.4: recordAudit(PRODUCT, CREATE, null, new)</text>
+<text x="830.0" y="543.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1b.1.2.4: recordAudit(PRODUCT, UPDATE, before, after)</text>
+<text x="830.0" y="556.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 2.1.2.2: recordAudit(PRODUCT, DELETE | RESTORE, before, after)</text>
+<text x="630.0" y="1018.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 1a.1.2.5 / 1b.1.2.5: checkLowStock(uow, productId)</text>
+<text x="40.0" y="840.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3: restock(received quantity)</text>
+<text x="446.0" y="848.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1: POST /staff/inventory/</text>
+<text x="446.0" y="861.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">        :productId/restock {quantity}</text>
+<text x="856.4" y="879.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 3.1.1: requireStaff</text>
+<text x="750.0" y="790.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↑ 3.1.2: restock(productId, quantity, staffId)</text>
+<text x="626.0" y="700.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↺ 3.1.2.1: [whole number, 1 … 100 000] else ValidationError (FR-070)</text>
+<text x="820.0" y="620.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.2: inventory.update(quantityInStock + quantity)</text>
+<text x="850.0" y="686.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">→ 3.1.2.3: recordAudit(INVENTORY, RESTOCK, before, after)</text>
+<text x="1068.0" y="800.0" text-anchor="start" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">↓ 3.1.2.4: onStockChanged(uow, productId)</text>
+<text x="1670.0" y="650.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 3.1.2.4.1 [qty &gt; reorder level, open alert]: stockAlert.update(isResolved)</text>
+<text x="1670.0" y="663.0" text-anchor="end" fill="#14203a" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">← 1a / 1b.1.2.5.1 [qty ≤ reorder level, no open alert]: stockAlert.create</text>
+<path d="M1210,110 h440 l10,10 v78 h-450 z" fill="#fffbe6" stroke="#b59b3a"/>
+<text x="1217" y="126" font-size="10" fill="#4a4020">Failure paths</text>
+<text x="1217" y="139" font-size="10" fill="#4a4020">[not ADMIN] requireAdmin answers 403; nothing else is sent.</text>
+<text x="1217" y="152" font-size="10" fill="#4a4020">[invalid fields or image] validate() returns field errors:</text>
+<text x="1217" y="165" font-size="10" fill="#4a4020">    ValidationError, HTTP 422; nothing is saved (FR-065).</text>
+<text x="1217" y="178" font-size="10" fill="#4a4020">[quantity ≤ 0 or not a whole number] 3.1.2.1 fails (FR-070).</text>
+<text x="1217" y="191" font-size="10" fill="#4a4020">Every change and its audit row commit together (NFR-033).</text>
+</svg>
