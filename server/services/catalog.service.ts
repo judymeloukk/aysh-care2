@@ -20,6 +20,8 @@ export function toProductDto(p: ProductRow) {
     manufacturer: p.manufacturer,
     description: p.description,
     dosageForm: p.dosageForm,
+    activeIngredients: p.activeIngredients,
+    strength: p.strength,
     price: p.price.toFixed(2),
     requiresPrescription: p.requiresPrescription,
     imageUrl: p.imageUrl,

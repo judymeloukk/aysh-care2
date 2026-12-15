@@ -6,6 +6,7 @@ import { Router } from "express";
 import { NotFoundError } from "../domain/errors";
 import { idParam } from "../lib/validation";
 import type { OrderStatus } from "../generated/prisma/enums";
+import { CopilotService } from "../services/copilot.service";
 import { DashboardService } from "../services/dashboard.service";
 import { InventoryService } from "../services/inventory.service";
 import { OrderLifecycle } from "../services/order-lifecycle.service";
@@ -43,6 +44,17 @@ staffRouter.get("/orders/:id", async (req, res) => {
   const order = await queries.detail(idParam(req.params.id));
   if (!order) throw new NotFoundError("Order");
   res.json(order);
+});
+
+/** Pharmacist co-pilot: interactions, duplicate ingredients and allergies for this order (rules, no AI model). */
+staffRouter.get("/orders/:id/copilot", async (req, res) => {
+  const report = await new CopilotService().report(idParam(req.params.id));
+  if (!report) throw new NotFoundError("Order");
+  res.json(report);
+});
+
+staffRouter.get("/products/:id/alternatives", async (req, res) => {
+  res.json({ items: await new CopilotService().alternatives(idParam(req.params.id)) });
 });
 
 staffRouter.post("/orders/:id/status", async (req, res) => {

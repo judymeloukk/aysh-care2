@@ -59,6 +59,8 @@ model User {
   isActive         Boolean   @default(false) @map("is_active")
   failedLoginCount Int       @default(0) @map("failed_login_count")
   lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(6)
+  /// Allergy groups the customer declared (keys of ALLERGY_GROUPS); only pharmacists see them.
+  allergies        String[]  @default([])
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   tokens            AuthToken[]
@@ -138,6 +140,9 @@ model Product {
   description          String?
   price                Decimal  @db.Decimal(10, 2)
   dosageForm           String?  @map("dosage_form") @db.VarChar(40)
+  /// Lower-case generic names, e.g. {amoxicillin, "clavulanic acid"} (pharmacist co-pilot).
+  activeIngredients    String[] @default([]) @map("active_ingredients")
+  strength             String?  @db.VarChar(60)
   requiresPrescription Boolean  @default(false) @map("requires_prescription")
   imageUrl             String?  @map("image_url") @db.VarChar(255)
   isActive             Boolean  @default(true) @map("is_active")

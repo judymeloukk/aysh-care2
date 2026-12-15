@@ -194,6 +194,17 @@ export function ProductForm({ id }: { id?: number }) {
           <Field label="Dosage form" name="dosageForm" defaultValue={p?.dosageForm ?? ""} error={fe.dosageForm} maxLength={40} hint="e.g. Tablet, Capsule, Syrup" />
           <Field label="Price (EGP)" name="price" type="number" step="0.01" min="0.01" defaultValue={p?.price} error={fe.price} rules={[price]} required />
         </div>
+        <div className="field-row">
+          <Field
+            label="Active ingredients"
+            name="activeIngredients"
+            defaultValue={p?.activeIngredients?.join(", ") ?? ""}
+            error={fe.activeIngredients}
+            maxLength={300}
+            hint="Generic names, separated by commas, e.g. amoxicillin, clavulanic acid. Used by the pharmacist co-pilot."
+          />
+          <Field label="Strength" name="strength" defaultValue={p?.strength ?? ""} error={fe.strength} maxLength={60} hint="e.g. 500 mg or 875 mg / 125 mg" />
+        </div>
         <Field label="Description" name="description" as="textarea" rows={4} defaultValue={p?.description ?? ""} error={fe.description} maxLength={4000} />
         <div className="field-row">
           {!id && <Field label="Units in stock" name="initialStock" type="number" min="0" defaultValue="0" error={fe.initialStock} required />}

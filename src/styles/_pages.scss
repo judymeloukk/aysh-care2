@@ -1788,3 +1788,95 @@ a.stat:hover {
     border-radius: 3px;
   }
 }
+
+// ---- pharmacist co-pilot (staff order page) -----------------------------------------------------------------
+.copilot {
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    h2 {
+      margin: 0;
+    }
+  }
+  &__clear {
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    border-left: 3px solid $success;
+    background: rgba(31, 122, 77, 0.08);
+    border-radius: 6px;
+  }
+  &__list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+}
+
+.finding {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid var(--ink-60);
+  background: var(--sky-soft);
+  p {
+    margin: 4px 0 0;
+  }
+  &__head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  &__sev {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--ink-60);
+  }
+  &__kind {
+    font-size: 0.8rem;
+    color: var(--ink-60);
+  }
+  &--major {
+    border-left-color: $danger;
+    background: rgba(180, 35, 24, 0.07);
+    .finding__sev {
+      background: $danger;
+    }
+  }
+  &--moderate {
+    border-left-color: $warning;
+    background: rgba(154, 103, 0, 0.08);
+    .finding__sev {
+      background: $warning;
+    }
+  }
+}
+
+.allergy-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 14px;
+  border: 0;
+  padding: 0;
+}
+
+.alt-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-tile);
+  background: var(--sky-soft);
+  &__list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+}

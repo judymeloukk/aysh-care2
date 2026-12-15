@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { date, egp, PAYMENT_LABEL, STATUS_LABEL } from "@/lib/format";
-import type { OrderDetail, OrderStatus } from "@/lib/types";
+import type { CopilotReport, OrderDetail, OrderStatus } from "@/lib/types";
 import { Alert, Empty, Loading, StatusBadge } from "@/components/ui/kit";
 import { toast } from "@/components/ui/toast";
 import { DeskTitle, useDeskBase } from "./shell";
@@ -24,6 +24,71 @@ export function AiNote({ decision, confidence, reason }: { decision: keyof typeo
       {confidence !== null && decision !== "ERROR" && ` (${Math.round(Number(confidence) * 100)}% sure)`}
       {reason && <>: {reason}</>}
     </p>
+  );
+}
+
+const SEVERITY = { MAJOR: "Serious", MODERATE: "Check", INFO: "Note" } as const;
+const KIND = { INTERACTION: "Interaction", DUPLICATE: "Same active ingredient", ALLERGY: "Allergy" } as const;
+
+/** Pharmacist co-pilot: automatic checks of this order against the drug data. The pharmacist still decides. */
+export function CopilotPanel({ orderId, refreshKey }: { orderId: number; refreshKey?: string }) {
+  const base = useDeskBase();
+  const q = useQuery({ queryKey: ["copilot", orderId, refreshKey], queryFn: () => api<CopilotReport>(`/staff/orders/${orderId}/copilot`) });
+  if (!q.data) return null;
+  const r = q.data;
+  return (
+    <section className="panel copilot" aria-labelledby="copilot-h">
+      <div className="copilot__head">
+        <h2 id="copilot-h" className="t-card">
+          Pharmacist co-pilot
+        </h2>
+        <span className="tag-mini">Automatic checks</span>
+      </div>
+      <p className="t-caption t-muted">
+        Checked {r.checked.length} {r.checked.length === 1 ? "medicine" : "medicines"} in this order
+        {r.earlierMedicines > 0 && `, ${r.earlierMedicines} from the customer's orders in the last ${r.historyDays} days`} and{" "}
+        {r.allergies.length ? `the customer's allergies (${r.allergies.join("; ")})` : "the customer's allergies (none declared)"}.
+      </p>
+      {r.findings.length === 0 ? (
+        <p className="copilot__clear">No interactions, repeated active ingredients or allergy matches found. This list is not complete: use your own judgement.</p>
+      ) : (
+        <ul className="copilot__list">
+          {r.findings.map((f, i) => (
+            <li key={i} className={`finding finding--${f.severity.toLowerCase()}`}>
+              <div className="finding__head">
+                <span className="finding__sev">{SEVERITY[f.severity]}</span>
+                <span className="finding__kind">{KIND[f.kind]}</span>
+              </div>
+              <strong className="finding__title">{f.title}</strong>
+              <p>{f.message}</p>
+              <p>
+                <b>What to do:</b> {f.advice}
+              </p>
+              {(f.earlierOrder || f.source) && (
+                <p className="t-caption">
+                  {f.earlierOrder && (
+                    <>
+                      Earlier order:{" "}
+                      <Link href={`${base}/orders/${f.earlierOrder.id}`}>
+                        {f.earlierOrder.orderNumber}
+                      </Link>{" "}
+                      ({date(f.earlierOrder.orderDate)})
+                    </>
+                  )}
+                  {f.earlierOrder && f.source && " · "}
+                  {f.source && (
+                    <a href={f.source.url} target="_blank" rel="noopener">
+                      Source: {f.source.label}
+                    </a>
+                  )}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {r.notChecked.length > 0 && <p className="t-caption t-muted">No drug data for: {r.notChecked.join(", ")}.</p>}
+    </section>
   );
 }
 
@@ -92,6 +157,8 @@ export function OrderDesk({ id }: { id: number }) {
         </div>
       </DeskTitle>
       <Alert>{error}</Alert>
+
+      <CopilotPanel orderId={o.id} refreshKey={o.status} />
 
       {rxPending && (
         <section className="panel" aria-labelledby="rx-h">

@@ -88,6 +88,8 @@ export function AccountScreen() {
         </form>
       </section>
 
+      <Allergies profile={p} />
+
       <Addresses />
 
       <section className="panel" aria-labelledby="pw-h">
@@ -121,6 +123,53 @@ export function AccountScreen() {
         </form>
       </section>
     </div>
+  );
+}
+
+/** Declared allergies: the pharmacist co-pilot warns the pharmacist when an order contains one of them. */
+function Allergies({ profile }: { profile: Profile }) {
+  const qc = useQueryClient();
+  const [picked, setPicked] = useState<string[]>(profile.allergies);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toggle = (key: string) => setPicked((xs) => (xs.includes(key) ? xs.filter((x) => x !== key) : [...xs, key]));
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      qc.setQueryData(["profile"], await api<Profile>("/account/allergies", { method: "PUT", json: { allergies: picked } }));
+      toast("Allergies saved.", "ok");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="panel" aria-labelledby="allergy-h">
+      <h2 id="allergy-h" className="t-card">
+        Medicine allergies
+      </h2>
+      <p className="t-caption t-muted">
+        Tick any medicines you are allergic to. Our pharmacists see this when they check your orders, and we warn them if an order contains one of
+        them. Only pharmacists can see it.
+      </p>
+      <form onSubmit={save} noValidate>
+        <Alert>{error}</Alert>
+        <fieldset className="allergy-list">
+          <legend className="visually-hidden">Allergies</legend>
+          {profile.allergyOptions.map((o) => (
+            <label key={o.key} className="choice">
+              <input type="checkbox" name="allergies" value={o.key} checked={picked.includes(o.key)} onChange={() => toggle(o.key)} /> {o.label}
+            </label>
+          ))}
+        </fieldset>
+        <SubmitButton busy={busy} variant="ghost">
+          Save allergies
+        </SubmitButton>
+      </form>
+    </section>
   );
 }
 

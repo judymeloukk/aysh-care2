@@ -33,7 +33,10 @@ export async function newCustomer() {
 }
 
 /** A product created through the admin API with its own stock, so tests never drain the seeded catalogue. */
-export async function newProduct(adminAgent: Agent, opts: { rx?: boolean; stock?: number; price?: string; name?: string } = {}) {
+export async function newProduct(
+  adminAgent: Agent,
+  opts: { rx?: boolean; stock?: number; price?: string; name?: string; ingredients?: string; strength?: string; form?: string } = {},
+) {
   const cats = await request(app).get("/api/v1/categories");
   const name = opts.name ?? `Test medicine ${uniq()}`;
   const res = await adminAgent
@@ -44,7 +47,9 @@ export async function newProduct(adminAgent: Agent, opts: { rx?: boolean; stock?
     .field("initialStock", String(opts.stock ?? 20))
     .field("reorderLevel", "2")
     .field("expiryDate", `${new Date().getFullYear() + 2}-01-31`)
-    .field("dosageForm", "Tablet")
+    .field("dosageForm", opts.form ?? "Tablet")
+    .field("activeIngredients", opts.ingredients ?? "")
+    .field("strength", opts.strength ?? "")
     .field("requiresPrescription", opts.rx ? "true" : "false");
   expect(res.status, JSON.stringify(res.body)).toBe(201);
   return { id: res.body.id as number, name };

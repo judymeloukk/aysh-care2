@@ -6,6 +6,7 @@ import { config } from "../config";
 import { db, transaction, type Tx } from "../db";
 import { AccountUnavailable, InvalidCredentials, NotFoundError, TokenError, ValidationError } from "../domain/errors";
 import { OPEN_STATUSES, passwordProblems } from "../domain/rules";
+import { ALLERGY_GROUPS, ALLERGY_KEYS, isAllergyKey } from "../domain/drug-knowledge";
 import { hashPassword, hashToken, newToken, verifyPassword } from "../lib/security";
 import * as v from "../lib/validation";
 import { UserRepository } from "../repositories/user.repository";
@@ -169,7 +170,16 @@ export class AccountService {
   async profile(userId: number) {
     const u = await this.users.byId(userId);
     if (!u) throw new NotFoundError("User");
-    return { id: u.id, fullName: u.fullName, email: u.email, phone: u.phone, role: u.role, createdAt: u.createdAt };
+    return {
+      id: u.id,
+      fullName: u.fullName,
+      email: u.email,
+      phone: u.phone,
+      role: u.role,
+      createdAt: u.createdAt,
+      allergies: u.allergies.filter(isAllergyKey),
+      allergyOptions: ALLERGY_KEYS.map((key) => ({ key, label: ALLERGY_GROUPS[key].label })),
+    };
   }
 
   async updateProfile(userId: number, body: Record<string, unknown>) {
@@ -178,6 +188,14 @@ export class AccountService {
     const phone = v.phone(errors, body.phone);
     v.throwIf(errors);
     await this.users.update(userId, { fullName, phone });
+    return this.profile(userId);
+  }
+
+  /** Allergies the pharmacist co-pilot checks orders against. Only keys from ALLERGY_GROUPS are kept. */
+  async updateAllergies(userId: number, body: Record<string, unknown>) {
+    const raw = Array.isArray(body.allergies) ? body.allergies : [];
+    const allergies = [...new Set(raw.filter(isAllergyKey))];
+    await this.users.update(userId, { allergies });
     return this.profile(userId);
   }
 
@@ -254,6 +272,7 @@ export class AccountService {
         fullName: "Removed customer",
         email: `removed-${userId}@removed.invalid`,
         phone: null,
+        allergies: [],
         passwordHash: await hashPassword(newToken()),
         isActive: false,
         failedLoginCount: 0,

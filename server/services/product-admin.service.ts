@@ -5,6 +5,7 @@ import { fileStorage } from "../adapters/file-storage";
 import { config } from "../config";
 import { sniffImage } from "../lib/filetypes";
 import * as v from "../lib/validation";
+import { parseIngredients } from "../domain/drug-knowledge";
 import { ProductRepository, storeToday, type ProductRow } from "../repositories/product.repository";
 import { SettingsRepository } from "../repositories/settings.repository";
 import { recordAudit } from "./audit.service";
@@ -20,6 +21,8 @@ export function snapshot(p: ProductRow | null) {
     manufacturer: p.manufacturer,
     price: p.price.toFixed(2),
     dosage_form: p.dosageForm,
+    active_ingredients: p.activeIngredients,
+    strength: p.strength,
     requires_prescription: p.requiresPrescription,
     image_url: p.imageUrl,
     is_active: p.isActive,
@@ -70,6 +73,8 @@ export class ProductAdminService {
         manufacturer: v.optionalText(body.manufacturer, 100),
         description: v.optionalText(body.description, 4000),
         dosageForm: v.optionalText(body.dosageForm, 40),
+        activeIngredients: parseIngredients(body.activeIngredients),
+        strength: v.optionalText(body.strength, 60),
         price: price.toFixed(2),
         requiresPrescription: rx === true || rx === "true" || rx === "1" || rx === "on",
         reorderLevel,
@@ -105,6 +110,8 @@ export class ProductAdminService {
           manufacturer: values.manufacturer,
           description: values.description,
           dosageForm: values.dosageForm,
+          activeIngredients: values.activeIngredients,
+          strength: values.strength,
           price: values.price,
           requiresPrescription: values.requiresPrescription,
           imageUrl,
@@ -134,6 +141,8 @@ export class ProductAdminService {
           manufacturer: values.manufacturer,
           description: values.description,
           dosageForm: values.dosageForm,
+          activeIngredients: values.activeIngredients,
+          strength: values.strength,
           price: values.price,
           requiresPrescription: values.requiresPrescription,
           ...(imageUrl ? { imageUrl } : {}),

@@ -9,7 +9,7 @@ import { SKIN_CARE_LINE } from "@/components/skin-care/models";
 import { File, ShieldCheck, Truck } from "@/components/ui/icons";
 import { serverGet, serverTry } from "@/lib/server-api";
 import { egp } from "@/lib/format";
-import type { Product, StoreInfo } from "@/lib/types";
+import type { Alternative, Product, StoreInfo } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +27,8 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const max = Math.min(store.delivery.maxQtyPerProduct, 10);
   const skinCare = p.category.name === SKIN_CARE_LINE;
+  // Out of stock: offer the same medicine (same active ingredients and strength) that is in stock.
+  const alternatives = p.inStock ? [] : ((await serverTry<{ items: Alternative[] }>(`/products/${p.id}/alternatives`))?.items ?? []);
 
   return (
     <>
@@ -56,12 +58,34 @@ export default async function ProductPage({ params }: Props) {
             <p className="pcard__cat">{p.category.name}</p>
             <h1 className="t-section">{p.name}</h1>
             <p className="pdp__meta">{[p.dosageForm, p.manufacturer].filter(Boolean).join(" · ")}</p>
+            {p.activeIngredients.length > 0 && (
+              <p className="t-caption t-muted">
+                Active {p.activeIngredients.length > 1 ? "ingredients" : "ingredient"}: {p.activeIngredients.join(", ")}
+                {p.strength && ` (${p.strength})`}
+              </p>
+            )}
             <div className="pdp__price">
               <span>{egp(p.price)}</span>
               <span className={`avail avail--${p.availability.level}`}>{p.availability.label}</span>
             </div>
             {p.description && <p className="pdp__desc">{p.description}</p>}
             <AddToCart productId={p.id} name={p.name} disabled={!p.inStock} max={max} withQty returnTo={`/product/${p.id}`} />
+            {alternatives.length > 0 && (
+              <aside className="alt-box" aria-labelledby="alt-h">
+                <h2 id="alt-h" className="t-card">
+                  The same medicine is in stock
+                </h2>
+                <p className="t-caption t-muted">Same active {p.activeIngredients.length > 1 ? "ingredients" : "ingredient"} and strength, from another maker.</p>
+                <ul className="alt-box__list">
+                  {alternatives.map((a) => (
+                    <li key={a.id}>
+                      <Link href={`/product/${a.id}`}>{a.name}</Link>
+                      {a.manufacturer && <span className="t-muted"> · {a.manufacturer}</span>} · {egp(a.price)}
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
             <ul className="pdp__facts">
               {p.requiresPrescription ? (
                 <li>

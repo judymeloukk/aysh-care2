@@ -5,10 +5,21 @@ import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api, ApiError } from "@/lib/api";
 import { date } from "@/lib/format";
-import type { InventoryRow, Paged } from "@/lib/types";
+import type { Alternative, InventoryRow, Paged } from "@/lib/types";
 import { Alert, Empty, Loading, Pager } from "@/components/ui/kit";
 import { toast } from "@/components/ui/toast";
 import { DeskTitle } from "./shell";
+
+/** Co-pilot: for an out-of-stock product, the same medicine (ingredients and strength) that is in stock. */
+function SameMedicine({ productId }: { productId: number }) {
+  const q = useQuery({ queryKey: ["alternatives", productId], queryFn: () => api<{ items: Alternative[] }>(`/staff/products/${productId}/alternatives`) });
+  if (!q.data?.items.length) return null;
+  return (
+    <span className="t-caption t-muted" style={{ display: "block" }}>
+      Same medicine in stock: {q.data.items.map((a) => `${a.name} (${a.inStock})`).join(", ")}
+    </span>
+  );
+}
 
 export function InventoryDesk() {
   const params = useSearchParams();
@@ -96,6 +107,7 @@ export function InventoryDesk() {
                       {r.name}
                       {r.requiresPrescription && <span className="tag-mini">Rx</span>}
                       {!r.isActive && <span className="tag-mini">Hidden</span>}
+                      {r.quantityInStock === 0 && r.isActive && <SameMedicine productId={r.productId} />}
                     </td>
                     <td>{r.category}</td>
                     <td className="num">

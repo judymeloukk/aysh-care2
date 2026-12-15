@@ -3,6 +3,7 @@ import { Router } from "express";
 import { NotFoundError } from "../domain/errors";
 import { idParam } from "../lib/validation";
 import { CatalogService } from "../services/catalog.service";
+import { CopilotService } from "../services/copilot.service";
 import { paging, q } from "../http/middleware";
 
 const catalog = new CatalogService();
@@ -58,4 +59,11 @@ catalogRouter.get("/products/:id", async (req, res) => {
   const p = await catalog.product(idParam(req.params.id));
   if (!p) throw new NotFoundError("Product"); // inactive or expired products are not visible (FR-021)
   res.json(p);
+});
+
+/** The same medicine (same active ingredients and strength) in stock: shown when a product is out of stock. */
+catalogRouter.get("/products/:id/alternatives", async (req, res) => {
+  const p = await catalog.product(idParam(req.params.id));
+  if (!p) throw new NotFoundError("Product");
+  res.json({ items: await new CopilotService().alternatives(p.id) });
 });

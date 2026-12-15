@@ -1,5 +1,5 @@
 /**
- * Demo data (npm run db:seed). Ported from the Flask seed.py: the same 9 categories and 26 of its medicines commonly sold
+ * Demo data (npm run db:seed). Ported from the Flask seed.py: the same 9 categories and 26 of its medicines (plus a generic fexofenadine) commonly sold
  * in Egypt, plus a six-product medicube skin care line that is sold only from the /skin-care page. Brand names belong to
  * their owners and are used only to make the demo realistic; descriptions are short neutral texts written for this
  * project, not medical advice. Prices and stock are DEMO values.
@@ -14,6 +14,7 @@ import { db, disconnect } from "../server/db";
 import { ProductAdminService } from "../server/services/product-admin.service";
 import { AccountService } from "../server/services/account.service";
 import { formatOrderNumber } from "../server/domain/rules";
+import { PRODUCT_DRUG_DATA } from "../server/domain/drug-knowledge";
 
 export const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? "AyshDemo2026";
 export const DEMO_USERS = [
@@ -54,6 +55,7 @@ const PRODUCTS: Row[] = [
   ["Cold & Flu", "Otrivin 0.1% Nasal Spray", "Haleon", "Nasal spray", "52.00", 45, 10, false, 24, "Xylometazoline nasal spray for a blocked nose. Do not use for more than 7 days. " + LEAFLET],
   ["Allergy", "Claritine 10 mg", "Bayer", "Tablet", "79.00", 40, 10, false, 24, "Loratadine 10 mg tablets, a non-drowsy antihistamine. " + LEAFLET],
   ["Allergy", "Telfast 120 mg", "Sanofi", "Tablet", "98.00", 0, 10, false, 24, "Fexofenadine 120 mg tablets for seasonal allergy symptoms. " + LEAFLET],
+  ["Allergy", "Fexofenadine 120 mg", "Generic", "Tablet", "72.00", 60, 10, false, 24, "Fexofenadine 120 mg tablets for seasonal allergy symptoms, the same active ingredient and strength as Telfast 120 mg. " + LEAFLET],
   ["Stomach & Digestion", "Antinal 200 mg", "Amoun", "Capsule", "33.00", 95, 20, false, 24, "Nifuroxazide 200 mg capsules, an intestinal anti-infective for diarrhoea. Drink plenty of fluids. " + LEAFLET],
   ["Stomach & Digestion", "Gaviscon Peppermint Liquid", "Reckitt", "Oral suspension", "85.00", 35, 10, false, 18, "Sodium alginate liquid that forms a protective layer against heartburn and reflux. " + LEAFLET],
   ["Stomach & Digestion", "Buscopan 10 mg", "Sanofi", "Tablet", "44.00", 65, 15, false, 24, "Hyoscine butylbromide 10 mg tablets for stomach cramps and colic. " + LEAFLET],
@@ -91,6 +93,7 @@ const PHOTOS: Record<string, string> = {
   "Otrivin 0.1% Nasal Spray": "otrivin-nasal-spray",
   "Claritine 10 mg": "claritine-10",
   "Telfast 120 mg": "telfast-120",
+  "Fexofenadine 120 mg": "fexofenadine-120",
   "Antinal 200 mg": "antinal-200",
   "Gaviscon Peppermint Liquid": "gaviscon-peppermint",
   "Buscopan 10 mg": "buscopan-10",
@@ -195,7 +198,20 @@ async function main() {
   for (const [cat, name, maker, form, price, stock, reorder, rx, months, description] of PRODUCTS) {
     const expiry = new Date(today.getTime() + months * 30 * 86_400_000).toISOString().slice(0, 10);
     await svc.create(
-      { categoryId: catIds[cat], name, manufacturer: maker, description, dosageForm: form, price, initialStock: stock, reorderLevel: reorder, requiresPrescription: rx, expiryDate: expiry },
+      {
+        categoryId: catIds[cat],
+        name,
+        manufacturer: maker,
+        description,
+        dosageForm: form,
+        activeIngredients: PRODUCT_DRUG_DATA[name]?.ingredients ?? [],
+        strength: PRODUCT_DRUG_DATA[name]?.strength ?? null,
+        price,
+        initialStock: stock,
+        reorderLevel: reorder,
+        requiresPrescription: rx,
+        expiryDate: expiry,
+      },
       undefined,
       null,
       productImage(name),

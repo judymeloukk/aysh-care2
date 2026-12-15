@@ -21,6 +21,8 @@ export type Product = {
   manufacturer: string | null;
   description: string | null;
   dosageForm: string | null;
+  activeIngredients: string[];
+  strength: string | null;
   price: string;
   requiresPrescription: boolean;
   imageUrl: string | null;
@@ -54,7 +56,36 @@ export type CartView = {
 
 export type Address = { id: number; street: string; city: string; phone: string | null; isDefault: boolean };
 
-export type Profile = { id: number; fullName: string; email: string; phone: string | null; role: Role; createdAt: string };
+export type Profile = {
+  id: number;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  role: Role;
+  createdAt: string;
+  allergies: string[];
+  allergyOptions: { key: string; label: string }[];
+};
+
+/** Pharmacist co-pilot (server/services/copilot.service.ts). */
+export type CopilotFinding = {
+  kind: "INTERACTION" | "DUPLICATE" | "ALLERGY";
+  severity: "MAJOR" | "MODERATE" | "INFO";
+  title: string;
+  message: string;
+  advice: string;
+  earlierOrder: { id: number; orderNumber: string; orderDate: string } | null;
+  source: { label: string; url: string } | null;
+};
+export type CopilotReport = {
+  findings: CopilotFinding[];
+  checked: string[];
+  notChecked: string[];
+  allergies: string[];
+  historyDays: number;
+  earlierMedicines: number;
+};
+export type Alternative = { id: number; name: string; manufacturer: string | null; strength: string | null; price: string; imageUrl: string | null; inStock: number };
 
 export type OrderStatus = "PENDING" | "AWAITING_RX" | "CONFIRMED" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 export type PaymentMethod = "CARD" | "CASH_ON_DELIVERY";
@@ -151,6 +182,8 @@ export type AdminProduct = {
   manufacturer: string | null;
   description: string | null;
   dosageForm: string | null;
+  activeIngredients: string[];
+  strength: string | null;
   price: string;
   requiresPrescription: boolean;
   imageUrl: string | null;
