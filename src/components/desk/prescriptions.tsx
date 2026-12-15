@@ -1,11 +1,13 @@
 "use client";
 // Prescription queue (UC-09, SD-08; FR-052): orders waiting for a pharmacist, oldest first. New uploads arrive live.
+// With the AI prescription check on, only the prescriptions the AI could not decide stay here, with its note.
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { date, egp, PAYMENT_LABEL } from "@/lib/format";
 import type { PendingPrescription } from "@/lib/types";
 import { Empty, Loading } from "@/components/ui/kit";
+import { AiNote } from "./order-detail";
 import { DeskTitle, useDeskBase } from "./shell";
 
 export function PrescriptionQueue() {
@@ -36,6 +38,7 @@ export function PrescriptionQueue() {
                   <br />
                   Order total {egp(p.order.totalAmount)} · {PAYMENT_LABEL[p.order.paymentMethod]}
                 </p>
+                <AiNote decision={p.aiDecision} confidence={p.aiConfidence} reason={p.aiReason} />
               </div>
               <Link href={`${base}/orders/${p.orderId}`} className="btn-solid btn-solid--dark">
                 Review

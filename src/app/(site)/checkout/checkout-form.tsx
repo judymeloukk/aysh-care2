@@ -139,7 +139,7 @@ export function CheckoutForm() {
                 accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                 error={fe.prescription}
                 required
-                hint="JPG, PNG or PDF, up to 5 MB. It is stored encrypted and only our pharmacists can open it."
+                hint="JPG, PNG or PDF, up to 5 MB. It is stored encrypted. Our AI prescription check reads it, and only our pharmacists can open it."
               />
             </>
           )}

@@ -7,8 +7,8 @@ export const metadata: Metadata = { title: "Prescriptions" };
 
 const STEPS = [
   { icon: <File />, title: "Add your medicine to the cart", text: "Prescription-only medicines carry a Prescription label in the shop." },
-  { icon: <Lock />, title: "Upload the prescription at checkout", text: "A clear photo or scan: JPG, PNG or PDF up to 5 MB. It is stored encrypted and only our pharmacists can open it." },
-  { icon: <ShieldCheck />, title: "A pharmacist checks it", text: "We confirm the order once the prescription is approved. If something is missing we tell you why, and a card payment is refunded." },
+  { icon: <Lock />, title: "Upload the prescription at checkout", text: "A clear photo or scan: JPG, PNG or PDF up to 5 MB. It is stored encrypted. Our AI prescription check reads it, and only our pharmacists can open it." },
+  { icon: <ShieldCheck />, title: "We check it", text: "Our AI prescription check reads it and approves the order or tells you what is missing; anything unclear goes to a pharmacist. If something is missing we tell you why, and a card payment is refunded." },
   { icon: <Truck />, title: "We deliver", text: "Follow every step live on your order page." },
 ];
 
@@ -30,7 +30,7 @@ export default function PrescriptionsPage() {
             </li>
           ))}
         </ol>
-        <p className="t-caption t-muted">We never dispense prescription-only medicine without a valid prescription checked by a pharmacist.</p>
+        <p className="t-caption t-muted">We never dispense prescription-only medicine without a valid, checked prescription.</p>
         <PillLink href="/medicine?rx=1">See prescription medicines</PillLink>
       </PageBody>
     </>

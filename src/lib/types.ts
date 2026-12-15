@@ -96,6 +96,9 @@ export type OrderDetail = OrderRow & {
     reviewedAt: string | null;
     reviewNote: string | null;
     reviewer: { fullName: string } | null;
+    aiDecision: "APPROVE" | "REJECT" | "UNSURE" | "ERROR" | null;
+    aiConfidence: string | null;
+    aiReason: string | null;
   } | null;
   nextStatus: OrderStatus | null;
   canCancel: boolean;
@@ -116,6 +119,9 @@ export type PendingPrescription = {
   originalName: string | null;
   contentType: string | null;
   uploadedAt: string;
+  aiDecision: "APPROVE" | "REJECT" | "UNSURE" | "ERROR" | null;
+  aiConfidence: string | null;
+  aiReason: string | null;
   order: {
     orderNumber: string;
     orderDate: string;

@@ -14,7 +14,7 @@ export function Hero({ store }: { store: StoreInfo }) {
       <div className="hero__grid">
         <div className="hero__copy">
           <div data-hero="text">
-            <Tag icon={<ShieldCheck />}>A pharmacist checks every prescription</Tag>
+            <Tag icon={<ShieldCheck />}>Every prescription is checked</Tag>
           </div>
           <h1 className="t-hero">
             <span className="d-block" data-hero="text">

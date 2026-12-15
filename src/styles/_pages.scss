@@ -1673,6 +1673,22 @@ a.stat:hover {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 16px;
 }
+.rx-card > .btn-solid {
+  align-self: center;
+}
+.ai-note {
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--ink);
+  background: var(--sky-soft);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  .tag-mini {
+    margin: 0 6px 0 0;
+    background: #fff;
+    font-weight: 600;
+  }
+}
 .rx-preview {
   width: 100%;
   max-height: 520px;

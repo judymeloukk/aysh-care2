@@ -43,6 +43,7 @@ Phase-2 IDs and appear in code comments and test names, so `grep -r "SD-08"` (or
 | FR-088 Cloud file storage | `server/adapters/file-storage.ts` (`IFileStorage`: local folder or Cloudinary), `server/services/prescription.service.ts` | `tests/api/shop.test.ts` (TC-30); manual TC-36, TC-37 |
 | FR-089 Audit-log viewer | `/admin/audit`, `GET /admin/audit` | `tests/api/shop.test.ts` (TC-51); manual TC-51 |
 | FR-090 Settings screen | `/admin/settings`, `GET/PUT /admin/settings`, `server/repositories/settings.repository.ts` | `tests/api/shop.test.ts` (TC-25); manual TC-25 |
+| AI prescription check (added after Phase 2) | `server/adapters/prescription-reviewer.ts` (`IPrescriptionReviewer`, `ClaudeReviewer`), `server/services/prescription-ai.service.ts`, `review-prescription` job in `server/jobs/queue.ts` | `tests/unit/ai-decide.test.ts`, `tests/api/ai-prescription.test.ts` |
 | FR-091 Staff dashboard | `/staff`, `GET /staff/dashboard`, `server/services/dashboard.service.ts` | manual (shown in the demo video) |
 | NFR-034 Live form validation | `Field` and `useSubmit` in `src/components/ui/kit.tsx`; rules in `src/lib/field-rules.ts` reuse `server/lib/validation.ts` and `server/domain/rules.ts` | `tests/ui/live-validation.test.tsx`, `tests/e2e/register.spec.ts` |
 | NFR-035 Automated accessibility check | axe-core scan and 375 px check | `tests/e2e/layout-a11y.spec.ts` (runs in CI) |

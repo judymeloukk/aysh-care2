@@ -135,7 +135,7 @@ export function OrderTracker({ id }: { id: number }) {
                 <dt>Prescription</dt>
                 <dd>
                   {o.prescription.status === "PENDING" && "Waiting for the pharmacist"}
-                  {o.prescription.status === "APPROVED" && "Approved by our pharmacist"}
+                  {o.prescription.status === "APPROVED" && (o.prescription.reviewer ? "Approved by our pharmacist" : "Approved by our automatic prescription check")}
                   {o.prescription.status === "REJECTED" && `Not accepted: ${o.prescription.reviewNote ?? ""}`}
                   {" · "}
                   <a href={`/api/v1/orders/${o.id}/prescription`} target="_blank" rel="noopener">

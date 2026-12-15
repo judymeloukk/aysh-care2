@@ -33,7 +33,8 @@ export class OrderLifecycle {
     return o;
   }
 
-  private async setStatus(uow: Uow, order: OrderWithUser, status: OrderStatus, by: number, note: string | null, reason?: string) {
+  /** `by` is the staff member, or null when the AI prescription check made the change. */
+  private async setStatus(uow: Uow, order: OrderWithUser, status: OrderStatus, by: number | null, note: string | null, reason?: string) {
     // Conditional update: if someone changed the order first, nothing happens and we say so.
     const res = await uow.tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { status } });
     if (res.count !== 1) throw new InvalidTransition("The order was changed by someone else. Reload the page.");
@@ -51,7 +52,7 @@ export class OrderLifecycle {
   }
 
   /** CANCELLED + restore stock + refund a card payment, inside the caller's transaction (FR-047, FR-063, FR-071). */
-  private async cancel(uow: Uow, order: OrderWithUser, by: number, note: string, reasonForEmail?: string) {
+  private async cancel(uow: Uow, order: OrderWithUser, by: number | null, note: string, reasonForEmail?: string) {
     const items = await uow.tx.orderItem.findMany({ where: { orderId: order.id } });
     await new InventoryService().restoreStock(uow, items.map((i) => [i.productId, i.quantity]), by, `Order ${order.orderNumber} cancelled`);
     const pay = await uow.tx.payment.findUnique({ where: { orderId: order.id } });
@@ -74,15 +75,16 @@ export class OrderLifecycle {
     return { order, rx };
   }
 
-  approvePrescription(orderId: number, staffId: number) {
+  /** staffId null = decided by the AI prescription check (prescription-ai.service.ts). */
+  approvePrescription(orderId: number, staffId: number | null, note = "Prescription approved") {
     return transaction(async (uow) => {
       const { order, rx } = await this.pendingRx(uow, orderId);
       await uow.tx.prescription.update({ where: { id: rx.id }, data: { status: "APPROVED", reviewedBy: staffId, reviewedAt: new Date() } });
-      await this.setStatus(uow, order, "CONFIRMED", staffId, "Prescription approved"); // FR-054: the only way out of AWAITING_RX
+      await this.setStatus(uow, order, "CONFIRMED", staffId, note); // FR-054: the only way out of AWAITING_RX
     });
   }
 
-  rejectPrescription(orderId: number, staffId: number, rawReason: unknown) {
+  rejectPrescription(orderId: number, staffId: number | null, rawReason: unknown, notePrefix = "Prescription rejected") {
     const reason = String(rawReason ?? "").trim();
     if (!reason) throw new ValidationError({ reason: "Write the reason for the rejection. The customer will see it." }); // BR-6
     return transaction(async (uow) => {
@@ -91,7 +93,7 @@ export class OrderLifecycle {
         where: { id: rx.id },
         data: { status: "REJECTED", reviewedBy: staffId, reviewedAt: new Date(), reviewNote: reason.slice(0, 255) },
       });
-      await this.cancel(uow, order, staffId, `Prescription rejected: ${reason.slice(0, 200)}`, reason); // FR-055
+      await this.cancel(uow, order, staffId, `${notePrefix}: ${reason.slice(0, 200)}`, reason); // FR-055
     });
   }
 

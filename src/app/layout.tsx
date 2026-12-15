@@ -14,7 +14,7 @@ const logo = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-lo
 
 export const metadata: Metadata = {
   title: { default: "Aysh Care · Online pharmacy", template: "%s · Aysh Care" },
-  description: "Order everyday medicines and prescriptions online. A pharmacist checks every prescription before it ships.",
+  description: "Order everyday medicines and prescriptions online. Every prescription is checked before the order ships.",
 };
 
 export const viewport: Viewport = { themeColor: "#0b1b33" };

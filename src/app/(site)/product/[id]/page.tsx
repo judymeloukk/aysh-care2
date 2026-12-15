@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: Props) {
             <ul className="pdp__facts">
               {p.requiresPrescription ? (
                 <li>
-                  <File /> Prescription-only. Upload your prescription at checkout; our pharmacist checks it before the order is confirmed.
+                  <File /> Prescription-only. Upload your prescription at checkout; we check it before the order is confirmed.
                 </li>
               ) : (
                 <li>

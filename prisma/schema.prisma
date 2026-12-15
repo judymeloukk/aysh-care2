@@ -278,6 +278,13 @@ model Prescription {
   reviewedBy   Int?               @map("reviewed_by")
   reviewedAt   DateTime?          @map("reviewed_at") @db.Timestamptz(6)
   reviewNote   String?            @map("review_note") @db.VarChar(255)
+  // AI prescription check: its verdict is kept even when a pharmacist made the final decision.
+  // A prescription decided by the AI has status APPROVED/REJECTED with reviewedBy null.
+  aiDecision   String?            @map("ai_decision") @db.VarChar(12) // APPROVE | REJECT | UNSURE | ERROR
+  aiConfidence Decimal?           @map("ai_confidence") @db.Decimal(3, 2)
+  aiReason     String?            @map("ai_reason") @db.VarChar(500)
+  aiModel      String?            @map("ai_model") @db.VarChar(60)
+  aiCheckedAt  DateTime?          @map("ai_checked_at") @db.Timestamptz(6)
   order        Order              @relation(fields: [orderId], references: [id])
   user         User               @relation("PrescriptionOwner", fields: [userId], references: [id])
   reviewer     User?              @relation("PrescriptionReviewer", fields: [reviewedBy], references: [id])

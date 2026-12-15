@@ -128,7 +128,7 @@ export function Places({ store }: { store: StoreInfo }) {
             <h3 className="t-card">Checked first</h3>
             <ul>
               <li>
-                <ShieldCheck /> Prescription items wait for a pharmacist&apos;s approval
+                <ShieldCheck /> Prescription items wait until the prescription is approved
               </li>
               <li>
                 <Clock /> Delivery hours: {STORE_FACTS.deliveryHours}
@@ -216,8 +216,8 @@ export function Steps() {
             <li data-reveal>
               <b>02</b>
               <div>
-                <h3>A pharmacist checks it</h3>
-                <p>Our pharmacist reads it, then approves your order or tells you exactly what is missing.</p>
+                <h3>We check it</h3>
+                <p>Our AI prescription check reads it, then approves your order or tells you exactly what is missing. A pharmacist looks at anything unclear.</p>
               </div>
             </li>
             <li data-reveal>

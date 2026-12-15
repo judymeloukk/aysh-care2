@@ -13,6 +13,20 @@ import { DeskTitle, useDeskBase } from "./shell";
 
 const ACTION: Partial<Record<OrderStatus, string>> = { CONFIRMED: "Confirm the order", SHIPPED: "Mark as out for delivery", DELIVERED: "Mark as delivered" };
 
+const AI_LABEL = { APPROVE: "would approve", REJECT: "would reject", UNSURE: "is not sure", ERROR: "was not available" } as const;
+
+/** What the AI prescription check said. Shown to staff when the AI left the decision to a pharmacist, or after it decided. */
+export function AiNote({ decision, confidence, reason }: { decision: keyof typeof AI_LABEL | null; confidence: string | null; reason: string | null }) {
+  if (!decision) return null;
+  return (
+    <p className="ai-note">
+      <span className="tag-mini">AI check</span> The AI {AI_LABEL[decision]}
+      {confidence !== null && decision !== "ERROR" && ` (${Math.round(Number(confidence) * 100)}% sure)`}
+      {reason && <>: {reason}</>}
+    </p>
+  );
+}
+
 export function PrescriptionFile({ id, name, type }: { id: number; name: string | null; type: string | null }) {
   const src = `/api/v1/staff/prescriptions/${id}/file`;
   return (
@@ -84,6 +98,7 @@ export function OrderDesk({ id }: { id: number }) {
           <h2 id="rx-h" className="t-card">
             Prescription check
           </h2>
+          <AiNote decision={o.prescription!.aiDecision} confidence={o.prescription!.aiConfidence} reason={o.prescription!.aiReason} />
           <PrescriptionFile id={o.prescription!.id} name={o.prescription!.originalName} type={o.prescription!.contentType} />
           {rejecting ? (
             <div className="cancel-box">
@@ -209,6 +224,9 @@ export function OrderDesk({ id }: { id: number }) {
                 <dd>
                   {o.prescription.status.toLowerCase()}
                   {o.prescription.reviewer && ` by ${o.prescription.reviewer.fullName}`}
+                  {!o.prescription.reviewer && o.prescription.status !== "PENDING" && o.prescription.aiDecision && " by the AI check"}
+                  {o.prescription.aiDecision && o.prescription.aiConfidence !== null && o.prescription.status !== "PENDING" &&
+                    ` (${Math.round(Number(o.prescription.aiConfidence) * 100)}% sure)`}
                   {o.prescription.reviewNote && ` · ${o.prescription.reviewNote}`}
                   {!rxPending && (
                     <>

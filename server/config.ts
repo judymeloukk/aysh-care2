@@ -55,6 +55,14 @@ export const config = {
     from: process.env.MAIL_FROM ?? "Aysh Care <no-reply@ayshcare.local>",
   },
   adminEmail: process.env.ADMIN_EMAIL ?? "admin@ayshcare.local",
+  // AI prescription check (server/adapters/prescription-reviewer.ts). On when an Anthropic API key is set and
+  // AI_RX_REVIEW is not "off". The AI approves or rejects on its own only at or above minConfidence; below it, or
+  // when it answers UNSURE or fails, the prescription waits for a pharmacist.
+  aiReview: {
+    enabled: Boolean(process.env.ANTHROPIC_API_KEY) && process.env.AI_RX_REVIEW !== "off",
+    model: process.env.AI_RX_MODEL || "claude-opus-5-5",
+    minConfidence: Number(process.env.AI_RX_MIN_CONFIDENCE ?? 0.85),
+  },
   timezone: "Africa/Cairo",
   // Minutes without visitors before the job queue stops and the database pool closes so the host can sleep the
   // service (server/idle.ts). 0 = always on.

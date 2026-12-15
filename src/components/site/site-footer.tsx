@@ -11,12 +11,11 @@ export function SiteFooter() {
         <div className="site-footer__brand">
           <Logo />
           <p className="t-caption t-muted-on-ink mt-3 mb-0" style={{ maxWidth: 300 }}>
-            An online pharmacy for everyday medicines and prescriptions. Every prescription order is checked by a pharmacist before it
-            leaves us.
+            An online pharmacy for everyday medicines and prescriptions. Every prescription order is checked before it leaves us.
           </p>
           <div className="site-footer__chips">
             <span>
-              <ShieldCheck /> Pharmacist-checked
+              <ShieldCheck /> Prescription-checked
             </span>
             <span>
               <Lock /> Encrypted uploads
@@ -78,7 +77,7 @@ export function SiteFooter() {
       <div className="site-footer__legal">
         <p>
           The information on this site is general and is not medical advice. Prescription-only medicines are dispensed only against a
-          valid prescription that our pharmacist has checked. Ask a doctor or pharmacist before you start, stop or change a medicine.
+          valid prescription that we have checked. Ask a doctor or pharmacist before you start, stop or change a medicine.
           Prices and stock can change.
         </p>
         <p className="mb-0">

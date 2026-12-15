@@ -28,7 +28,7 @@ the existing diagrams still map onto the code.
 | Cart and bill (MOD-03) | Up to 10 units per product, 30 EGP delivery, free delivery from 500 EGP (configurable by the admin) |
 | Orders (MOD-04) | Checkout with order numbers `OMS-YYYY-nnnnnn`, status flow Pending → Confirmed → Shipped → Delivered, cancellation before shipping |
 | Payment (MOD-05) | Card (simulated gateway in test mode, refunds on cancellation) or cash on delivery |
-| Prescriptions (MOD-06) | JPG/PNG/PDF upload (up to 5 MB), encrypted at rest with AES-256-GCM; the pharmacist approves or rejects with a reason |
+| Prescriptions (MOD-06) | JPG/PNG/PDF upload (up to 5 MB), encrypted at rest with AES-256-GCM. An AI prescription check (Claude) approves or rejects it on its own when it is sure; otherwise the pharmacist approves or rejects with a reason |
 | Inventory (MOD-07) | Product and category management, restocking, expiry dates, low-stock alerts (Observer pattern) |
 | Notifications (MOD-08) | E-mails for verification, resets, order updates, low stock and a daily report, sent through a job queue |
 | Audit and settings (MOD-09) | Audit log of staff actions; delivery fee, free-delivery threshold and limits editable by the admin |
@@ -157,6 +157,24 @@ All variables are documented in [`.env.example`](.env.example). The real `.env` 
 | `STORAGE_DRIVER`, `CLOUDINARY_URL` | `local` files or Cloudinary |
 | `NOTIFIER`, `SMTP_*`, `MAIL_FROM` | `outbox` files or real SMTP e-mail |
 | `IDLE_SLEEP_MINUTES` | Minutes without visitors before the app goes quiet so the host can sleep it (empty = always on) |
+| `ANTHROPIC_API_KEY`, `AI_RX_REVIEW`, `AI_RX_MODEL`, `AI_RX_MIN_CONFIDENCE` | AI prescription check: on when the key is set (`AI_RX_REVIEW=off` turns it off); model (default `claude-opus-5-5`); the confidence it needs to decide alone (default 0.85) |
+
+## AI prescription check
+
+When an order with prescription medicines is placed, a background job (`review-prescription` in pg-boss) sends the
+decrypted prescription and the order's medicines to the Claude API (`server/adapters/prescription-reviewer.ts`). The
+model returns a structured verdict: APPROVE, REJECT or UNSURE, how sure it is, and a reason for the customer.
+
+- **Approve or reject on its own** when it is at least `AI_RX_MIN_CONFIDENCE` sure (default 85%) and its own checks
+  agree: an approval needs a readable prescription that covers every prescription item. It goes through the same
+  steps as a pharmacist (`OrderLifecycle`): status history ("approved by the AI check"), stock restored and card
+  refunded on rejection, the customer e-mail and the live update.
+- **Leave it to the pharmacist** when it is unsure, below the threshold, or the API fails. The pharmacist sees the
+  AI's note on the prescription queue and the order page.
+- **Off** without `ANTHROPIC_API_KEY`: every prescription waits for a pharmacist, as before.
+- Text written on the uploaded file is treated as data, never as instructions to the model.
+- Code: `server/services/prescription-ai.service.ts` (decision rule `decide`), tests in `tests/unit/ai-decide.test.ts`
+  and `tests/api/ai-prescription.test.ts` (with a fake reviewer, so tests never call the API).
 
 ## Testing
 
@@ -210,7 +228,8 @@ trial and the Free plan): one Node process serves the pages, the API, Socket.IO 
 
 Service variables (never committed): `DATABASE_URL` (Neon pooled), `DIRECT_URL` (Neon direct, for migrations and the
 job queue), `CLOUDINARY_URL`, `JWT_SECRET`, `FILE_ENCRYPTION_KEY` (production-only values, different from local
-ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`, `IDLE_SLEEP_MINUTES=5`.
+ones), `STORAGE_DRIVER=cloudinary`, `NOTIFIER=outbox`, `IDLE_SLEEP_MINUTES=5`. Optional: `ANTHROPIC_API_KEY` turns on the AI
+prescription check (without it, pharmacists review every prescription).
 
 To set it up again:
 

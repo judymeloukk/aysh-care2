@@ -107,6 +107,9 @@ export class OrderQueries {
         originalName: true,
         contentType: true,
         uploadedAt: true,
+        aiDecision: true,
+        aiConfidence: true,
+        aiReason: true,
         order: {
           select: {
             orderNumber: true,

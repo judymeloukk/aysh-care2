@@ -20,7 +20,7 @@ export function DoneScreen({ id }: { id: number }) {
       <StatusBadge status={o.status} />
       <p>
         {o.status === "AWAITING_RX"
-          ? "Our pharmacist will check your prescription. We will e-mail you when it is approved and the order is confirmed."
+          ? "We are checking your prescription. We will e-mail you when it is approved and the order is confirmed."
           : "We sent a confirmation to your e-mail address."}
       </p>
       <dl className="kv">
