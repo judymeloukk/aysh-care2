@@ -29,7 +29,7 @@ the existing diagrams still map onto the code.
 | Orders (MOD-04) | Checkout with order numbers `OMS-YYYY-nnnnnn`, status flow Pending → Confirmed → Shipped → Delivered, cancellation before shipping |
 | Payment (MOD-05) | Card (simulated gateway in test mode, refunds on cancellation) or cash on delivery |
 | Prescriptions (MOD-06) | JPG/PNG/PDF upload (up to 5 MB), encrypted at rest with AES-256-GCM. An AI prescription check (Claude) approves or rejects it on its own when it is sure; otherwise the pharmacist approves or rejects with a reason |
-| Pharmacist co-pilot | On every order the pharmacist sees drug interactions, the same active ingredient twice, matches with the customer's declared allergies and with what they bought in the last 30 days; out-of-stock products show the same medicine (ingredients and strength) in stock. Rules over drug data, no AI model |
+| Pharmacist co-pilot | On every order the pharmacist sees drug interactions, the same active ingredient twice, matches with the customer's declared allergies and long-term conditions and with what they bought in the last 30 days; out-of-stock or low medicines show the same medicine (ingredients and strength) in stock, in the order report too. Rules over drug data, no AI model |
 | Inventory (MOD-07) | Product and category management, restocking, expiry dates, low-stock alerts (Observer pattern) |
 | Notifications (MOD-08) | E-mails for verification, resets, order updates, low stock and a daily report, sent through a job queue |
 | Audit and settings (MOD-09) | Audit log of staff actions; delivery fee, free-delivery threshold and limits editable by the admin |
@@ -189,8 +189,12 @@ rules over drug data rather than a model:
   them is a gel, cream or nasal spray.
 - **Allergies** the customer ticked in their account (penicillin, NSAIDs, quinolones, metronidazole, paracetamol).
   Only staff see them; removing the account clears them.
+- **Long-term conditions** the customer ticked in their account (high blood pressure, heart disease, diabetes, asthma,
+  stomach ulcer, kidney or liver disease, pregnancy). A medicine is flagged only for the conditions its NHS "who can and
+  cannot take" section names (ibuprofen, diclofenac, pseudoephedrine, paracetamol); gels and creams are not flagged.
 - **Same medicine in stock**: an out-of-stock product shows products with the same ingredients and strength, on the
-  product page and in the inventory list.
+  product page and in the inventory list. In the order report, a medicine that is now out of stock or below its reorder
+  level lists them as smart alternatives the pharmacist can offer.
 
 Each product has `active_ingredients` (generic names) and `strength`, editable in the admin product form. The data
 and rules are in `server/domain/drug-knowledge.ts`; the checks are in `server/services/copilot.service.ts`, tested in

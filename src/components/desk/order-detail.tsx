@@ -28,7 +28,7 @@ export function AiNote({ decision, confidence, reason }: { decision: keyof typeo
 }
 
 const SEVERITY = { MAJOR: "Serious", MODERATE: "Check", INFO: "Note" } as const;
-const KIND = { INTERACTION: "Interaction", DUPLICATE: "Same active ingredient", ALLERGY: "Allergy" } as const;
+const KIND = { INTERACTION: "Interaction", DUPLICATE: "Same active ingredient", ALLERGY: "Allergy", CONDITION: "Long-term condition" } as const;
 
 /** Pharmacist co-pilot: automatic checks of this order against the drug data. The pharmacist still decides. */
 export function CopilotPanel({ orderId, refreshKey }: { orderId: number; refreshKey?: string }) {
@@ -47,10 +47,13 @@ export function CopilotPanel({ orderId, refreshKey }: { orderId: number; refresh
       <p className="t-caption t-muted">
         Checked {r.checked.length} {r.checked.length === 1 ? "medicine" : "medicines"} in this order
         {r.earlierMedicines > 0 && `, ${r.earlierMedicines} from the customer's orders in the last ${r.historyDays} days`} and{" "}
-        {r.allergies.length ? `the customer's allergies (${r.allergies.join("; ")})` : "the customer's allergies (none declared)"}.
+        {r.allergies.length ? `the customer's allergies (${r.allergies.join("; ")})` : "the customer's allergies (none declared)"} and{" "}
+        {r.conditions.length ? `long-term conditions (${r.conditions.join("; ")})` : "long-term conditions (none declared)"}.
       </p>
       {r.findings.length === 0 ? (
-        <p className="copilot__clear">No interactions, repeated active ingredients or allergy matches found. This list is not complete: use your own judgement.</p>
+        <p className="copilot__clear">
+          No interactions, repeated active ingredients, allergy or condition matches found. This list is not complete: use your own judgement.
+        </p>
       ) : (
         <ul className="copilot__list">
           {r.findings.map((f, i) => (
@@ -86,6 +89,23 @@ export function CopilotPanel({ orderId, refreshKey }: { orderId: number; refresh
             </li>
           ))}
         </ul>
+      )}
+      {r.alternatives.length > 0 && (
+        <div className="copilot__alts">
+          <h3 className="copilot__alts-h">Smart alternatives</h3>
+          {r.alternatives.map((a) => (
+            <p key={a.productId} className="alt-line">
+              <b>{a.name}</b> is {a.inStock === 0 ? "now out of stock" : `running low (${a.inStock} left)`}. Same active ingredient and strength in stock:{" "}
+              {a.options.map((o, i) => (
+                <span key={o.id}>
+                  {i > 0 && ", "}
+                  <Link href={`${base}/inventory?q=${encodeURIComponent(o.name)}`}>{o.name}</Link> ({o.manufacturer ?? "generic"}, {egp(o.price)}, {o.inStock} in stock)
+                </span>
+              ))}
+              .
+            </p>
+          ))}
+        </div>
       )}
       {r.notChecked.length > 0 && <p className="t-caption t-muted">No drug data for: {r.notChecked.join(", ")}.</p>}
     </section>

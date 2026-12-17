@@ -136,6 +136,53 @@ export type AllergyKey = keyof typeof ALLERGY_GROUPS;
 export const ALLERGY_KEYS = Object.keys(ALLERGY_GROUPS) as AllergyKey[];
 export const isAllergyKey = (s: unknown): s is AllergyKey => typeof s === "string" && s in ALLERGY_GROUPS;
 
+/** Long-term conditions a customer can declare in their account (shown to pharmacists only). */
+export const CONDITIONS = {
+  "high-blood-pressure": "High blood pressure",
+  "heart-disease": "Heart disease or heart failure",
+  diabetes: "Diabetes",
+  asthma: "Asthma",
+  "stomach-ulcer": "Stomach ulcer (now or in the past)",
+  "kidney-disease": "Kidney disease",
+  "liver-disease": "Liver disease",
+  pregnancy: "Pregnancy or breastfeeding",
+} as const;
+
+export type ConditionKey = keyof typeof CONDITIONS;
+export const CONDITION_KEYS = Object.keys(CONDITIONS) as ConditionKey[];
+export const isConditionKey = (s: unknown): s is ConditionKey => typeof s === "string" && s in CONDITIONS;
+
+const NHS_IBUPROFEN_WHO = { label: "NHS: who can and cannot take ibuprofen", url: "https://www.nhs.uk/medicines/ibuprofen-for-adults/" };
+const NHS_DICLOFENAC_WHO = { label: "NHS: who can and cannot take diclofenac", url: "https://www.nhs.uk/medicines/diclofenac/who-can-and-cannot-take-or-use-diclofenac/" };
+const NHS_PSEUDOEPHEDRINE_WHO = { label: "NHS: who can and cannot take pseudoephedrine", url: "https://www.nhs.uk/medicines/pseudoephedrine/" };
+const NHS_PARACETAMOL_WHO = { label: "NHS: who can and cannot take paracetamol", url: "https://www.nhs.uk/medicines/paracetamol-for-adults/" };
+
+/**
+ * Which ingredient needs care with which declared condition. Each row follows the "who can and cannot take" section
+ * of that ingredient's NHS page (checked 18 Dec 2026); an ingredient is listed only for the conditions its page names.
+ */
+export const CONDITION_RULES: { ingredient: string; conditions: ConditionKey[]; serious: ConditionKey[]; source: Source }[] = [
+  {
+    ingredient: "ibuprofen",
+    conditions: ["stomach-ulcer", "asthma", "kidney-disease", "liver-disease", "heart-disease", "pregnancy"],
+    serious: ["stomach-ulcer", "pregnancy"],
+    source: NHS_IBUPROFEN_WHO,
+  },
+  {
+    ingredient: "diclofenac",
+    conditions: ["stomach-ulcer", "high-blood-pressure", "asthma", "kidney-disease", "liver-disease", "heart-disease", "pregnancy"],
+    serious: ["stomach-ulcer", "pregnancy"],
+    source: NHS_DICLOFENAC_WHO,
+  },
+  {
+    ingredient: "pseudoephedrine",
+    conditions: ["high-blood-pressure", "heart-disease", "diabetes", "pregnancy"],
+    serious: ["pregnancy"],
+    source: NHS_PSEUDOEPHEDRINE_WHO,
+  },
+  { ingredient: "paracetamol", conditions: ["kidney-disease", "liver-disease"], serious: [], source: NHS_PARACETAMOL_WHO },
+];
+
 /** "Amoxicillin, Clavulanic acid" -> ["amoxicillin", "clavulanic acid"]: trimmed, lower-case, unique, at most 8. */
 export function parseIngredients(raw: unknown): string[] {
   const list = Array.isArray(raw) ? raw : String(raw ?? "").split(/[,;\n+]/);

@@ -1859,6 +1859,21 @@ a.stat:hover {
   }
 }
 
+.copilot__alts {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef4ff;
+  &-h {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .alt-line {
+    margin: 0 0 4px;
+  }
+}
+
 .allergy-list {
   display: grid;
   gap: 6px;

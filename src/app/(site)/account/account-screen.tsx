@@ -89,6 +89,7 @@ export function AccountScreen() {
       </section>
 
       <Allergies profile={p} />
+      <Conditions profile={p} />
 
       <Addresses />
 
@@ -127,9 +128,19 @@ export function AccountScreen() {
 }
 
 /** Declared allergies: the pharmacist co-pilot warns the pharmacist when an order contains one of them. */
-function Allergies({ profile }: { profile: Profile }) {
+/** A list of health tick boxes (allergies, long-term conditions) that only pharmacists see, saved with PUT. */
+function HealthChoices(props: {
+  id: string;
+  title: string;
+  intro: string;
+  field: "allergies" | "conditions";
+  options: { key: string; label: string }[];
+  initial: string[];
+  saveLabel: string;
+  savedMessage: string;
+}) {
   const qc = useQueryClient();
-  const [picked, setPicked] = useState<string[]>(profile.allergies);
+  const [picked, setPicked] = useState<string[]>(props.initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toggle = (key: string) => setPicked((xs) => (xs.includes(key) ? xs.filter((x) => x !== key) : [...xs, key]));
@@ -138,8 +149,8 @@ function Allergies({ profile }: { profile: Profile }) {
     setBusy(true);
     setError(null);
     try {
-      qc.setQueryData(["profile"], await api<Profile>("/account/allergies", { method: "PUT", json: { allergies: picked } }));
-      toast("Allergies saved.", "ok");
+      qc.setQueryData(["profile"], await api<Profile>(`/account/${props.field}`, { method: "PUT", json: { [props.field]: picked } }));
+      toast(props.savedMessage, "ok");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong.");
     } finally {
@@ -147,29 +158,56 @@ function Allergies({ profile }: { profile: Profile }) {
     }
   };
   return (
-    <section className="panel" aria-labelledby="allergy-h">
-      <h2 id="allergy-h" className="t-card">
-        Medicine allergies
+    <section className="panel" aria-labelledby={`${props.id}-h`}>
+      <h2 id={`${props.id}-h`} className="t-card">
+        {props.title}
       </h2>
-      <p className="t-caption t-muted">
-        Tick any medicines you are allergic to. Our pharmacists see this when they check your orders, and we warn them if an order contains one of
-        them. Only pharmacists can see it.
-      </p>
+      <p className="t-caption t-muted">{props.intro}</p>
       <form onSubmit={save} noValidate>
         <Alert>{error}</Alert>
         <fieldset className="allergy-list">
-          <legend className="visually-hidden">Allergies</legend>
-          {profile.allergyOptions.map((o) => (
+          <legend className="visually-hidden">{props.title}</legend>
+          {props.options.map((o) => (
             <label key={o.key} className="choice">
-              <input type="checkbox" name="allergies" value={o.key} checked={picked.includes(o.key)} onChange={() => toggle(o.key)} /> {o.label}
+              <input type="checkbox" name={props.field} value={o.key} checked={picked.includes(o.key)} onChange={() => toggle(o.key)} /> {o.label}
             </label>
           ))}
         </fieldset>
         <SubmitButton busy={busy} variant="ghost">
-          Save allergies
+          {props.saveLabel}
         </SubmitButton>
       </form>
     </section>
+  );
+}
+
+function Allergies({ profile }: { profile: Profile }) {
+  return (
+    <HealthChoices
+      id="allergy"
+      title="Medicine allergies"
+      intro="Tick any medicines you are allergic to. Our pharmacists see this when they check your orders, and we warn them if an order contains one of them. Only pharmacists can see it."
+      field="allergies"
+      options={profile.allergyOptions}
+      initial={profile.allergies}
+      saveLabel="Save allergies"
+      savedMessage="Allergies saved."
+    />
+  );
+}
+
+function Conditions({ profile }: { profile: Profile }) {
+  return (
+    <HealthChoices
+      id="condition"
+      title="Long-term conditions"
+      intro="Tick any that apply to you. Some medicines need care with these conditions, so we warn the pharmacist if an order contains one of them. Only pharmacists can see it."
+      field="conditions"
+      options={profile.conditionOptions}
+      initial={profile.conditions}
+      saveLabel="Save conditions"
+      savedMessage="Conditions saved."
+    />
   );
 }
 

@@ -6,7 +6,7 @@ import { config } from "../config";
 import { db, transaction, type Tx } from "../db";
 import { AccountUnavailable, InvalidCredentials, NotFoundError, TokenError, ValidationError } from "../domain/errors";
 import { OPEN_STATUSES, passwordProblems } from "../domain/rules";
-import { ALLERGY_GROUPS, ALLERGY_KEYS, isAllergyKey } from "../domain/drug-knowledge";
+import { ALLERGY_GROUPS, ALLERGY_KEYS, CONDITION_KEYS, CONDITIONS, isAllergyKey, isConditionKey } from "../domain/drug-knowledge";
 import { hashPassword, hashToken, newToken, verifyPassword } from "../lib/security";
 import * as v from "../lib/validation";
 import { UserRepository } from "../repositories/user.repository";
@@ -179,6 +179,8 @@ export class AccountService {
       createdAt: u.createdAt,
       allergies: u.allergies.filter(isAllergyKey),
       allergyOptions: ALLERGY_KEYS.map((key) => ({ key, label: ALLERGY_GROUPS[key].label })),
+      conditions: u.conditions.filter(isConditionKey),
+      conditionOptions: CONDITION_KEYS.map((key) => ({ key, label: CONDITIONS[key] })),
     };
   }
 
@@ -196,6 +198,14 @@ export class AccountService {
     const raw = Array.isArray(body.allergies) ? body.allergies : [];
     const allergies = [...new Set(raw.filter(isAllergyKey))];
     await this.users.update(userId, { allergies });
+    return this.profile(userId);
+  }
+
+  /** Long-term conditions the pharmacist co-pilot checks orders against. Only keys from CONDITIONS are kept. */
+  async updateConditions(userId: number, body: Record<string, unknown>) {
+    const raw = Array.isArray(body.conditions) ? body.conditions : [];
+    const conditions = [...new Set(raw.filter(isConditionKey))];
+    await this.users.update(userId, { conditions });
     return this.profile(userId);
   }
 
@@ -273,6 +283,7 @@ export class AccountService {
         email: `removed-${userId}@removed.invalid`,
         phone: null,
         allergies: [],
+        conditions: [],
         passwordHash: await hashPassword(newToken()),
         isActive: false,
         failedLoginCount: 0,

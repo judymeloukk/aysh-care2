@@ -24,7 +24,7 @@ function SameMedicine({ productId }: { productId: number }) {
 export function InventoryDesk() {
   const params = useSearchParams();
   const qc = useQueryClient();
-  const [kw, setKw] = useState("");
+  const [kw, setKw] = useState(params.get("q") ?? "");
   const [low, setLow] = useState(params.get("low") === "1");
   const [page, setPage] = useState(1);
   const [error, setError] = useState<string | null>(null);

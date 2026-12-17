@@ -3,17 +3,21 @@
  * over the drug data in domain/drug-knowledge.ts (no AI model):
  *   1. drug interactions between the medicines in the order, and with what the customer bought in the last 30 days;
  *   2. the same active ingredient twice (for example paracetamol in Panadol and in Congestal);
- *   3. allergies the customer declared in their account;
- * and finds the same medicine (same ingredients and strength) in stock when a product runs out.
+ *   3. allergies and long-term conditions the customer declared in their account;
+ * and, for a medicine in the order that is now out of stock or running low, finds the same medicine (same ingredients
+ * and strength) in stock, so the pharmacist can offer it.
  * The pharmacist still decides; "no findings" only means none of these rules matched.
  */
 import { db } from "../db";
 import { storeToday } from "../repositories/product.repository";
 import {
   ALLERGY_GROUPS,
+  CONDITION_RULES,
+  CONDITIONS,
   DUPLICATE_SOURCE,
   INTERACTIONS,
   isAllergyKey,
+  isConditionKey,
   isLocalForm,
   sameMedicine,
   type Severity,
@@ -23,7 +27,7 @@ import {
 export const HISTORY_DAYS = 30;
 
 export interface CopilotFinding {
-  kind: "INTERACTION" | "DUPLICATE" | "ALLERGY";
+  kind: "INTERACTION" | "DUPLICATE" | "ALLERGY" | "CONDITION";
   severity: Severity;
   title: string;
   message: string;
@@ -39,8 +43,21 @@ export interface CopilotReport {
   /** Products in the order without drug data, so nothing was checked for them. */
   notChecked: string[];
   allergies: string[];
+  conditions: string[];
   historyDays: number;
   earlierMedicines: number;
+  /** Medicines in this order that are out of stock or low now, with the same medicine in stock. */
+  alternatives: { productId: number; name: string; inStock: number; options: Alternative[] }[];
+}
+
+export interface Alternative {
+  id: number;
+  name: string;
+  manufacturer: string | null;
+  strength: string | null;
+  price: string;
+  imageUrl: string | null;
+  inStock: number;
 }
 
 interface Med {
@@ -96,8 +113,11 @@ export class CopilotService {
         id: true,
         orderDate: true,
         userId: true,
-        user: { select: { allergies: true } },
-        items: { orderBy: { id: "asc" }, select: { product: { select: productSelect } } },
+        user: { select: { allergies: true, conditions: true } },
+        items: {
+          orderBy: { id: "asc" },
+          select: { product: { select: { ...productSelect, inventory: { select: { quantityInStock: true, reorderLevel: true } } } } },
+        },
       },
     });
     if (!order) return null;
@@ -145,19 +165,48 @@ export class CopilotService {
       }
     }
 
+    const conditionKeys = order.user.conditions.filter(isConditionKey);
+    for (const m of withData) {
+      for (const rule of CONDITION_RULES) {
+        if (!m.ingredients.includes(rule.ingredient) || (m.local && rule.ingredient !== "pseudoephedrine")) continue;
+        const hits = conditionKeys.filter((k) => rule.conditions.includes(k));
+        if (!hits.length) continue;
+        const labels = hits.map((k) => CONDITIONS[k].toLowerCase());
+        findings.push({
+          kind: "CONDITION",
+          severity: hits.some((k) => rule.serious.includes(k)) ? "MAJOR" : "MODERATE",
+          title: `${m.name}: customer's ${list(labels)}`,
+          message: `The customer said in their account that they have ${list(labels)}. The NHS lists ${list(labels)} among the reasons to check before taking ${rule.ingredient}.`,
+          advice: "Ask the customer about it before supplying. Offer another option or refer them to their doctor if it is not suitable.",
+          earlierOrder: null,
+          source: rule.source,
+        });
+      }
+    }
+
     findings.sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+
+    const alternatives: CopilotReport["alternatives"] = [];
+    for (const i of order.items) {
+      const inv = i.product.inventory;
+      if (!inv || !i.product.activeIngredients.length || inv.quantityInStock > inv.reorderLevel) continue;
+      const options = await this.alternatives(i.product.id);
+      if (options.length) alternatives.push({ productId: i.product.id, name: i.product.name, inStock: inv.quantityInStock, options });
+    }
     return {
       findings,
       checked: withData.map((m) => m.name),
       notChecked: current.filter((m) => !m.ingredients.length).map((m) => m.name),
       allergies: allergyKeys.map((k) => ALLERGY_GROUPS[k].label),
+      conditions: conditionKeys.map((k) => CONDITIONS[k]),
       historyDays: HISTORY_DAYS,
       earlierMedicines: past.length,
+      alternatives,
     };
   }
 
   /** Active products with the same ingredients and strength that are in stock (for an out-of-stock product). */
-  async alternatives(productId: number) {
+  async alternatives(productId: number): Promise<Alternative[]> {
     const product = await db().product.findUnique({ where: { id: productId }, select: { id: true, activeIngredients: true, strength: true } });
     if (!product || !product.activeIngredients.length) return [];
     const candidates = await db().product.findMany({

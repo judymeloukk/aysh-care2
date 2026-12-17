@@ -90,6 +90,10 @@ customerRouter.put("/account/allergies", requireLogin, async (req, res) => {
   res.json(await accounts.updateAllergies(uid(req), req.body ?? {}));
 });
 
+customerRouter.put("/account/conditions", requireLogin, async (req, res) => {
+  res.json(await accounts.updateConditions(uid(req), req.body ?? {}));
+});
+
 customerRouter.post("/account/password", requireLogin, async (req, res) => {
   await accounts.changePassword(uid(req), req.body ?? {});
   res.json({ message: "Password changed." });

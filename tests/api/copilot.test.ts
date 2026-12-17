@@ -1,4 +1,4 @@
-// Pharmacist co-pilot: interactions, repeated active ingredients, allergies and same-medicine alternatives.
+// Pharmacist co-pilot: interactions, repeated active ingredients, allergies, long-term conditions and same-medicine alternatives.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { disconnect } from "../../server/db";
 import { admin, newCustomer, newProduct, pharmacist, uniq, type Agent } from "./helpers";
@@ -71,6 +71,42 @@ describe("pharmacist co-pilot", () => {
     expect(r.findings).toHaveLength(1);
     expect(r.findings[0]).toMatchObject({ kind: "INTERACTION", severity: "MODERATE" });
     expect(r.findings[0].earlierOrder).toMatchObject({ id: first.id, orderNumber: first.orderNumber });
+  });
+
+  it("warns about declared long-term conditions, using the NHS list for each ingredient", async () => {
+    const diclofenac = await newProduct(adminAgent, { ingredients: "diclofenac", strength: "50 mg" });
+    const gel = await newProduct(adminAgent, { ingredients: "diclofenac", form: "Gel" });
+    const paracetamol = await newProduct(adminAgent, { ingredients: "paracetamol", strength: "500 mg" });
+    const { agent, addressId } = await newCustomer();
+    const saved = await agent.put("/api/v1/account/conditions").send({ conditions: ["high-blood-pressure", "made-up", "stomach-ulcer", "stomach-ulcer"] });
+    expect(saved.status).toBe(200);
+    expect(saved.body.conditions).toEqual(["high-blood-pressure", "stomach-ulcer"]);
+    expect(saved.body.conditionOptions.length).toBeGreaterThan(5);
+
+    const r = await report((await order(agent, addressId, [diclofenac.id, gel.id, paracetamol.id])).id);
+    expect(r.conditions).toEqual(["High blood pressure", "Stomach ulcer (now or in the past)"]);
+    const conditionFindings = r.findings.filter((f) => f.kind === "CONDITION");
+    // one finding for the diclofenac tablet (both conditions); none for the gel or for paracetamol (kidney/liver only)
+    expect(conditionFindings).toHaveLength(1);
+    expect(conditionFindings[0]).toMatchObject({ severity: "MAJOR", title: `${diclofenac.name}: customer's high blood pressure and stomach ulcer (now or in the past)` });
+    expect(conditionFindings[0].source?.url).toContain("nhs.uk/medicines/diclofenac");
+  });
+
+  it("offers the same medicine in stock when a medicine in the order runs out", async () => {
+    const strength = `${Date.now() % 100000} mg`;
+    const lastPack = await newProduct(adminAgent, { ingredients: "loratadine", strength, stock: 1 });
+    const other = await newProduct(adminAgent, { ingredients: "loratadine", strength, stock: 20 });
+    const otherStrength = await newProduct(adminAgent, { ingredients: "loratadine", strength: "1 mg", stock: 20 });
+    const { agent, addressId } = await newCustomer();
+    const r = await report((await order(agent, addressId, [lastPack.id])).id);
+    expect(r.alternatives).toHaveLength(1);
+    expect(r.alternatives[0]).toMatchObject({ productId: lastPack.id, inStock: 0 });
+    const names = r.alternatives[0].options.map((o) => o.name);
+    expect(names).toContain(other.name);
+    expect(names).not.toContain(otherStrength.name);
+
+    const plenty = await report((await order(agent, addressId, [other.id])).id);
+    expect(plenty.alternatives).toHaveLength(0);
   });
 
   it("warns about a declared allergy; only known allergy groups are kept", async () => {

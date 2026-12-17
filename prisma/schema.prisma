@@ -61,6 +61,8 @@ model User {
   lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(6)
   /// Allergy groups the customer declared (keys of ALLERGY_GROUPS); only pharmacists see them.
   allergies        String[]  @default([])
+  /// Long-term conditions the customer declared (keys of CONDITIONS); only pharmacists see them.
+  conditions       String[]  @default([])
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   tokens            AuthToken[]

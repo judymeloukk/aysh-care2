@@ -65,11 +65,13 @@ export type Profile = {
   createdAt: string;
   allergies: string[];
   allergyOptions: { key: string; label: string }[];
+  conditions: string[];
+  conditionOptions: { key: string; label: string }[];
 };
 
 /** Pharmacist co-pilot (server/services/copilot.service.ts). */
 export type CopilotFinding = {
-  kind: "INTERACTION" | "DUPLICATE" | "ALLERGY";
+  kind: "INTERACTION" | "DUPLICATE" | "ALLERGY" | "CONDITION";
   severity: "MAJOR" | "MODERATE" | "INFO";
   title: string;
   message: string;
@@ -82,8 +84,10 @@ export type CopilotReport = {
   checked: string[];
   notChecked: string[];
   allergies: string[];
+  conditions: string[];
   historyDays: number;
   earlierMedicines: number;
+  alternatives: { productId: number; name: string; inStock: number; options: Alternative[] }[];
 };
 export type Alternative = { id: number; name: string; manufacturer: string | null; strength: string | null; price: string; imageUrl: string | null; inStock: number };
 
