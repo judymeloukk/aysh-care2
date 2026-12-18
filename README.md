@@ -157,6 +157,7 @@ All variables are documented in [`.env.example`](.env.example). The real `.env` 
 | `CORS_ORIGINS` | Allowed browser origins |
 | `STORAGE_DRIVER`, `CLOUDINARY_URL` | `local` files or Cloudinary |
 | `NOTIFIER`, `SMTP_*`, `MAIL_FROM` | `outbox` files or real SMTP e-mail |
+| `AUTO_VERIFY_EMAIL` | `on`: new customer accounts are active at once, with no verification e-mail; `off`: they wait for the link. Not set: on only in production with `NOTIFIER=outbox` |
 | `IDLE_SLEEP_MINUTES` | Minutes without visitors before the app goes quiet so the host can sleep it (empty = always on) |
 | `ANTHROPIC_API_KEY`, `AI_RX_REVIEW`, `AI_RX_MODEL`, `AI_RX_MIN_CONFIDENCE` | AI prescription check: on when the key is set (`AI_RX_REVIEW=off` turns it off); model (default `claude-opus-5-5`); the confidence it needs to decide alone (default 0.85) |
 
@@ -300,8 +301,11 @@ on the Free plan ($5 of usage credit a month, no card):
 If the monthly credit is not enough to keep the site up while it is being graded, move it to another host (for
 example Azure for Students) with the same `Dockerfile` and variables.
 
-E-mails are written to the server's outbox until SMTP details are added (`NOTIFIER=smtp` and the
-`SMTP_*` variables), so the demo accounts are the way to log in on the live site. The health check is `/api/health`.
+E-mails are written to the server's outbox until real e-mail is set up, so the live site does not send them. A new
+customer who registers there can therefore log in at once, without a verification link (`AUTO_VERIFY_EMAIL`, on by
+default in production with the outbox). Staff accounts are still created by the admin, and a forgotten password cannot
+be reset on the live site until e-mail is set up. Railway blocks SMTP ports below its Pro plan, so real e-mail there
+needs the Pro plan or an e-mail service that works over HTTPS. The health check is `/api/health`.
 
 ## Documentation
 

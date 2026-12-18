@@ -1,6 +1,7 @@
 // Accounts and access control (MOD-01). IDs refer to the SE test-case table (TC-01 … TC-62).
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
+import { config } from "../../server/config";
 import { disconnect } from "../../server/db";
 import { admin, agentFor, app, newCustomer, uniq } from "./helpers";
 
@@ -13,6 +14,21 @@ describe("registration", () => {
     expect(res.status).toBe(201);
     const login = await request(app).post("/api/v1/auth/login").send({ email, password: "Passw0rd1" });
     expect(login.status).toBe(403); // TC-08: not verified yet
+  });
+
+  it("TC-01b: without real e-mail (AUTO_VERIFY_EMAIL) the new account can log in at once", async () => {
+    config.autoVerifyEmail = true;
+    try {
+      const email = `auto-${uniq()}@ayshcare.test`;
+      const res = await request(app).post("/api/v1/auth/register").send({ fullName: "Demo Visitor", email, phone: "01012345678", password: "Passw0rd1", confirmPassword: "Passw0rd1" });
+      expect(res.status).toBe(201);
+      expect(res.body.active).toBe(true);
+      const login = await request(app).post("/api/v1/auth/login").send({ email, password: "Passw0rd1" });
+      expect(login.status).toBe(200);
+      expect(login.body.redirectTo).toBe("/medicine");
+    } finally {
+      config.autoVerifyEmail = false;
+    }
   });
 
   it("TC-02: refuses an e-mail address that is already registered", async () => {

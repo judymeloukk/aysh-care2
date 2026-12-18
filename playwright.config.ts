@@ -34,6 +34,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm start",
+    // The registration test reads the verification e-mail from the outbox, so new accounts must wait for it.
+    env: { AUTO_VERIFY_EMAIL: "off" },
     url: `${baseURL}/api/health`,
     reuseExistingServer: !ci,
     timeout: 180_000,

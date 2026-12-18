@@ -25,6 +25,7 @@ function pgUrl(raw: string): string {
 }
 
 const isTest = process.env.NODE_ENV === "test";
+const notifier = (process.env.NOTIFIER ?? "outbox") as "outbox" | "smtp";
 // Railway sets RAILWAY_PUBLIC_DOMAIN (<service>.up.railway.app) once the service has a public domain, so the public
 // URL and the allowed browser origin work without extra settings; BASE_URL and CORS_ORIGINS still win when set.
 const publicUrl =
@@ -46,7 +47,13 @@ export const config = {
   corsOrigins: (process.env.CORS_ORIGINS || publicUrl).split(",").map((s) => s.trim()).filter(Boolean),
   storageDriver: (process.env.STORAGE_DRIVER ?? "local") as "local" | "cloudinary",
   cloudinaryUrl: process.env.CLOUDINARY_URL ?? "",
-  notifier: (process.env.NOTIFIER ?? "outbox") as "outbox" | "smtp",
+  notifier,
+  // New customer accounts are active at once, with no verification e-mail. AUTO_VERIFY_EMAIL=on|off; when it is not
+  // set, it is on only in production with the outbox notifier: there the e-mail would go to a folder on the server
+  // that nobody can open, so the account could never be verified (the live demo, until real e-mail is set up).
+  autoVerifyEmail: process.env.AUTO_VERIFY_EMAIL
+    ? process.env.AUTO_VERIFY_EMAIL === "on"
+    : process.env.NODE_ENV === "production" && notifier === "outbox",
   smtp: {
     host: process.env.SMTP_HOST ?? "",
     port: Number(process.env.SMTP_PORT ?? 587),

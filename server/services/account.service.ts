@@ -56,8 +56,9 @@ export class AccountService {
       errors.email = "This e-mail address is already registered. Log in or reset your password.";
     }
     v.throwIf(errors);
-    const user = await this.createUser({ fullName, email, phone, password, active: false });
-    await this.sendVerification(user);
+    // Without real e-mail (config.autoVerifyEmail) the account is active at once instead of waiting for a link.
+    const user = await this.createUser({ fullName, email, phone, password, active: config.autoVerifyEmail });
+    if (!user.isActive) await this.sendVerification(user);
     return user;
   }
 

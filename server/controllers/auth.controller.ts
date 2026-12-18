@@ -28,7 +28,11 @@ export const authRouter = Router();
 
 authRouter.post("/register", authLimiter, async (req, res) => {
   const user = await accounts.register(req.body ?? {});
-  res.status(201).json({ id: user.id, message: "Check your e-mail for the verification link." });
+  res.status(201).json(
+    user.isActive
+      ? { id: user.id, active: true, message: "Your account is ready. You can log in now." }
+      : { id: user.id, active: false, message: "Check your e-mail for the verification link." },
+  );
 });
 
 authRouter.post("/verify", authLimiter, async (req, res) => {

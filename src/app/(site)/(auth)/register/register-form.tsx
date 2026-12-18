@@ -1,5 +1,6 @@
 "use client";
-// Registration (UC-01, SD-01; FR-001..FR-004): the account stays inactive until the e-mail link is opened.
+// Registration (UC-01, SD-01; FR-001..FR-004): the account stays inactive until the e-mail link is opened, except
+// where the server has no real e-mail (AUTO_VERIFY_EMAIL, the live demo): there it is active at once.
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -7,16 +8,26 @@ import { newPassword, sameAs } from "@/lib/field-rules";
 import { Alert, Field, SubmitButton, formObject, useSubmit } from "@/components/ui/kit";
 
 export function RegisterForm() {
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState<{ message: string; active: boolean } | null>(null);
   const form = useSubmit(
-    (data) => api<{ message: string }>("/auth/register", { method: "POST", json: formObject(data) }),
-    (res) => setDone(res.message),
+    (data) => api<{ message: string; active: boolean }>("/auth/register", { method: "POST", json: formObject(data) }),
+    (res) => setDone(res),
   );
+  if (done?.active)
+    return (
+      <div className="auth__card">
+        <h1 className="t-sub">Welcome to Aysh Care</h1>
+        <Alert tone="ok">{done.message}</Alert>
+        <Link href="/login" className="btn-solid btn-solid--dark w-100">
+          Log in
+        </Link>
+      </div>
+    );
   if (done)
     return (
       <div className="auth__card">
         <h1 className="t-sub">Check your e-mail</h1>
-        <Alert tone="ok">{done}</Alert>
+        <Alert tone="ok">{done.message}</Alert>
         <p>Open the link in the e-mail to activate your account, then log in. The link works for 24 hours.</p>
         <p className="auth__links">
           <Link href="/verify/resend">Send the link again</Link>
