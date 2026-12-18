@@ -31,6 +31,20 @@ describe("registration", () => {
     }
   });
 
+  it("TC-01c: an account still waiting for its link opens at log-in once AUTO_VERIFY_EMAIL is on", async () => {
+    const email = `wait-${uniq()}@ayshcare.test`;
+    await request(app).post("/api/v1/auth/register").send({ fullName: "Early Visitor", email, phone: "01012345678", password: "Passw0rd1", confirmPassword: "Passw0rd1" });
+    expect((await request(app).post("/api/v1/auth/login").send({ email, password: "Passw0rd1" })).status).toBe(403);
+    config.autoVerifyEmail = true;
+    try {
+      expect((await request(app).post("/api/v1/auth/login").send({ email, password: "Wrong0000" })).status).toBe(401);
+      expect((await request(app).post("/api/v1/auth/login").send({ email, password: "Passw0rd1" })).status).toBe(200);
+    } finally {
+      config.autoVerifyEmail = false;
+    }
+    expect((await request(app).post("/api/v1/auth/login").send({ email, password: "Passw0rd1" })).status).toBe(200); // stays active
+  });
+
   it("TC-02: refuses an e-mail address that is already registered", async () => {
     const res = await request(app).post("/api/v1/auth/register").send({ fullName: "Copy", email: "customer@ayshcare.test", phone: "01012345678", password: "Passw0rd1", confirmPassword: "Passw0rd1" });
     expect(res.status).toBe(422);

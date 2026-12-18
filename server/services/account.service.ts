@@ -122,6 +122,15 @@ export class AccountService {
       throw new InvalidCredentials();
     }
     if (!user.isActive) {
+      if ((await this.isUnverified(user)) && config.autoVerifyEmail) {
+        // Registered while the verification e-mail was still required, but the server has no real e-mail now
+        // (AUTO_VERIFY_EMAIL): the right password is enough, so the waiting link is used up and the account opens.
+        await transaction(async ({ tx }) => {
+          await tx.authToken.updateMany({ where: { userId: user.id, tokenType: "EMAIL_VERIFICATION", usedAt: null }, data: { usedAt: now } });
+          await new UserRepository(tx).update(user.id, { isActive: true });
+        });
+        return this.users.update(user.id, { failedLoginCount: 0, lockedUntil: null });
+      }
       if (await this.isUnverified(user)) {
         throw new AccountUnavailable("This account is not active yet. Open the verification link we e-mailed you, or request a new one.");
       }

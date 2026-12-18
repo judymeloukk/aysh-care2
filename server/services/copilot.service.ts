@@ -212,8 +212,9 @@ export class CopilotService {
     const candidates = await db().product.findMany({
       where: { id: { not: product.id }, isActive: true, activeIngredients: { hasEvery: product.activeIngredients }, inventory: { quantityInStock: { gt: 0 }, OR: [{ expiryDate: null }, { expiryDate: { gte: storeToday() } }] } },
       select: { id: true, name: true, manufacturer: true, strength: true, price: true, imageUrl: true, activeIngredients: true, inventory: { select: { quantityInStock: true } } },
+      // No row limit here: the strength is compared after normalising ("10 mg" = "10mg"), so a limit taken before that
+      // check could drop the only match when many products share the ingredient. The cheapest 4 matches are kept below.
       orderBy: { price: "asc" },
-      take: 10,
     });
     return candidates
       .filter((c) => sameMedicine({ ingredients: product.activeIngredients, strength: product.strength }, { ingredients: c.activeIngredients, strength: c.strength }))
